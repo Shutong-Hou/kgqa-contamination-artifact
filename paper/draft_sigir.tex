@@ -61,7 +61,8 @@ adding six external per-question prediction sets and the official GNN-RAG
 pipeline to the leaderboard leaves WebQSP negative ($-0.10$ to $-0.26$) and CWQ
 positive ($+0.19$ to $+0.32$). The correction acts on the selection
 channel only, never on coverage. All artifacts, per-question dumps, and
-preregistered decision bands are open-sourced.
+preregistered decision bands are open-sourced
+(\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
 \end{abstract}
 
 \maketitle
@@ -145,7 +146,8 @@ initial leaderboard error $\times$ pool heterogeneity, selection channel only
 (\S\ref{sec:e4}).
 \item Open artifacts: per-question dumps, frequency maps, training checkpoints of
 all control arms, reproduction scripts, and the full online appendix (proofs,
-sextuples, control-arm details, prompts) in the anonymous artifact repository.
+sextuples, control-arm details, prompts), all in the anonymous repository
+(\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
 \end{enumerate}
 
 % =====================================================================
@@ -274,11 +276,11 @@ candidate pools $C(q)$,
 verified per question by random-floor fingerprint: 1{,}627/1{,}627 and
 3{,}520/3{,}520 exact matches). All decision bands were preregistered before
 data collection (DID bands $\le3$ / 3--10 / $\ge10$pt; LLM-DID bands
-$\ge10$ / 3--10 / $<3$pt; E4 criteria J1/J2); we report band verdicts verbatim.
+$\ge10$ / 3--10 / $<3$pt; selection criteria J1/J2); we report band verdicts verbatim.
 Protocol reconstruction was anchored against published runs: full closed-loop
 reproductions hit 0.4118 and 0.4302 exactly.
 
-\subsection{Leakage capacity differs across benchmarks (E0/E1)}
+\subsection{Leakage capacity differs across benchmarks}
 \begin{table}[t]
 \centering
 \caption{Leakage capacity. $^\dagger$pipeline / raw-canonical train.
@@ -384,15 +386,36 @@ measurements: the 0.19B's 23--29pt is $\approx$ pure split memory (arm B kills
 popularity's residual to zero), the LLMs' 14--19pt has zero split-memory
 contribution. Neither subtracts from the other; the causal quantity for
 memorization is $\Delta_{BC}$, not any LLM-vs-0.19B difference.
+Table~\ref{tab:channels} summarizes the separation.
+
+\begin{table}[t]
+\centering
+\caption{The two channels, side by side. Each row is an independent measurement
+on the same exposed/clean axis; the channels are parallel, not nested.}
+\label{tab:channels}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.30\columnwidth}p{0.28\columnwidth}p{0.30\columnwidth}}
+\toprule
+ & Channel 1: split memory & Channel 2: popularity \\
+\midrule
+Leakage source & test gold recurs in train gold & world frequency / pretraining priors (+ position prior) \\
+Strikes & fine-tuned in-domain systems & zero-training LLMs \\
+Evidence & 3-arm retraining control (quasi-causal) & LLM-DID, 3 models, shared pools \\
+Size & 23--40pt DID; $\Delta_{BC}=27.42$pt & WebQSP $+14$--$19$; CWQ $+3.9$--$8.5$ \\
+Absent when & decontaminated training & synthetic benchmarks (MetaQA $\approx0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % =====================================================================
-\section{LC-Selection: Protocol and Empirical Characterization}
+\section{The Boundary of Correction}
 \label{sec:e4}
 
 \subsection{Protocol}
 Output the sextuple $(c,\rho,\kappa,\mem,\hits,\lcs)$ per system per pool;
 select/rank by \lcs. Within-pool degeneracy (Prop.~5) is a declared null control
-(NC1), not a bug.
+(NC1: the ranking within a shared pool must not change), not a bug.
 
 \subsection{H1 test: 8 systems $\times$ 3 benchmarks against clean-split truth}
 Ground truth $r^*$: coverage-conditional precision on the answer-disjoint clean
@@ -567,8 +590,14 @@ memorization, independently for popularity, with the latter absent on synthetic
 data --- and replace the hope of a universal corrected score with a falsifiable
 boundary law: correction helps where the leaderboard is wrong and pools are
 heterogeneous, hurts where it is right, and is blind to coverage everywhere.
+For benchmark maintainers the audit is three cheap metadata fields per
+leaderboard: pool coverage $c$, leakage capacity and clean residue
+($\rho,\kappa,\mem$), and per-question dumps --- without them, cross-system
+comparisons silently compare different ceilings (our GNN-RAG and ProgRAG
+readings).
 All protocols, bands, dumps, checkpoints, and the online appendix are open-sourced
-in the anonymous artifact so every number here is a command away.
+(\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/})
+so every number here is a command away.
 
 % =====================================================================
 \begin{thebibliography}{29}
