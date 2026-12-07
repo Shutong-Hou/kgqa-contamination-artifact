@@ -1,0 +1,207 @@
+% =====================================================================
+% SIGIR 2027 — Online Appendix (supplementary material)
+% Bundled with the anonymous artifact repository; NOT part of the 9-page
+% submission PDF (SIGIR counts appendix content toward the page limit).
+% =====================================================================
+\documentclass[sigconf,natbib=true,anonymous=true]{acmart}
+
+\newcommand{\hits}{\text{Hits@1}}
+\newcommand{\mem}{\text{Mem}}
+\newcommand{\lcs}{\text{LC-Score}}
+\newcommand{\Etrain}{E_{\text{train}}}
+\newtheorem{proposition}{Proposition}
+\emergencystretch=2.5em
+
+\title{Two Channels of Benchmark Contamination in Multi-Hop KGQA:\\ Online Appendix}
+
+\begin{document}
+\maketitle
+
+\appendix
+
+\section{A. Proofs}
+\label{app:proofs}
+
+\emph{Proposition 1.} If $M(q)\in C(q)$ for all non-abstain outputs, then
+$M(q)\in G(q)$ implies $G(q)\cap C(q)\neq\emptyset$; the hit event is a subset of
+the coverage event, so $r=\hits/c$ and $\hits=c\,r$. \hfill$\square$
+
+\emph{Proposition 2.} (a) $\mem(q)\in G(q)$ requires
+$\mem(q)\in C(q)\cap\Etrain\cap G(q)\neq\emptyset$, i.e.\ the $\kappa$ event;
+hence $\mem\le\kappa\le\rho$. (b) $\mem$ is a deterministic per-question argmax
+over $(C(q),G(q),\text{freq})$ with lexicographic tie-breaking; exact by
+enumeration. The counterexample for any universal lower bound:
+$C(q)=\{$gold(freq 1), distractor(freq 100)$\}$ gives $\kappa=1,\mem=0$.
+\hfill$\square$
+
+\emph{Proposition 3.} By definition $c\cdot\lcs=\hits-\mem$; rearrange.
+Equivalently $\hits=cr$, $\mem=c\,r_{\mem}$, $\lcs=r-r_{\mem}$. \hfill$\square$
+
+\emph{Proposition 4.} Substitute $\lcs=r-r_{\mem}$, $\hits=cr$: (a) $c$ scales
+$\hits$ but not $\lcs$; (b) $r_{\mem}$ shifts $\lcs$ but not $\hits$. \hfill$\square$
+
+\emph{Proposition 5.} (a) $\hits_i=c_ir$ gives strict order by $c$;
+$\lcs_i=r-r_{\mem}$ ties. (b) $\hits_i=cr$ ties;
+$\lcs_i=r-r_{\mem,i}$ orders by $-r_{\mem}$. \hfill$\square$
+
+\section{B. Full sextuples and LLM-DID details}
+\label{app:tables}
+\input{appendix_tables.tex}
+
+\section{C. Decontamination control arms (WebQSP)}
+\label{app:bullet3}
+\textbf{Frozen lists.} Kept/dropped question-ID sets were written to
+\texttt{data/bullet3\_*\_ids\_s*.json} before
+any training; both arms remove exactly 1{,}565 of 2{,}826 train questions
+(kept 1{,}261). Random-drop seeds: 42/2027/1234.
+
+\textbf{Components.} Relation head: trained from the frozen RWKV7 feature cache
+with panel-identical hyperparameters (AdamW lr $10^{-3}$, wd $10^{-4}$, cosine,
+batch 1024, patience 10, best-by-val-top5, CPU parity with the panel). Test
+top-5: panel 0.878; randomdrop arms 0.83--0.86; decontam arms 0.50--0.56 ---
+the decontam head degradation is itself informative (the removed questions are
+disproportionately multi-relation: 3{,}466 vs.\ 7{,}217--8{,}288 feature rows
+from the same 1{,}261 kept questions), and is why the main paper's
+\S3.3 reports the double reading (B2 5.53pt primary; B $\le0$pt bound).
+Listwise verifier: panel-identical (epochs 1, lr $10^{-5}$, group logsumexp loss,
+feat\_norm double) on the frozen beam-200 walker candidate groups.
+
+\textbf{Closed-loop evaluation.} Canonical protocol (beam 200, top-15 relations,
+128 children, 2 hops, ban-generic, verifier-top 200, $\beta{=}2.0$,
+$\gamma{=}0.5$), machinery imported read-only from the original evaluation code;
+anchors reproduce published 0.4118 (vt100) and 0.4302 (vt200 s1234) exactly.
+Absolute scores (hits1, $n{=}1627$): decontam 0.229--0.245, randomdrop
+0.376--0.395, decontamv 0.312--0.341, randomdropv 0.385--0.413 (panel reference
+0.4118--0.4302). All 12 checkpoints embed their validation curves, loss
+trajectories, and group/positive counts (disclosure triple).
+
+\section{D. Clean-split construction and pool regeneration}
+\label{app:clean}
+Clean splits retain test questions with $G(q)\cap\Etrain=\emptyset$
+(WebQSP 588, CWQ 1{,}391, MetaQA 407; verified per question against the frozen
+frequency maps; $\Etrain$ = RoG-split train gold entities, per-question
+deduplicated). The MetaQA 8-system row uses a full-test regeneration of the
+published p110-plain protocol (walker closed loop, beam 200, top-15, 3 hops,
+plain prompt, top-100 stored): $n=14{,}274$, hits1 0.5277 vs.\ published 0.5745
+($-4.7$pt checkpoint drift: the surviving verifier blob's validation accuracy
+0.5921 $\neq$ the recorded 0.6026, so the original blob is unrecoverable; the
+surviving walker head was re-anchored on the identical stride-7 sample, ids
+2000/2000 matching the published dump). All eight systems share this regenerated
+pool, so the row is internally consistent; published MetaQA headline numbers
+($\mem$ 0.2695, DID 27.0pt) remain anchored to the published s2000 dump.
+
+\textbf{Dual-track consistency.} Because MetaQA now carries two instrument
+settings, we report both side by side:
+
+\begin{table}[h]
+\centering
+\caption{MetaQA dual tracks. The leakage-capacity reading (Mem excess $+14.9$
+vs.\ $+18.7$pt over floor) is consistent across tracks; the in-domain DID
+shrinks on the full test because clean questions on MetaQA are intrinsically
+easier for the regenerated system (clean $r_{\text{sys}}$ 0.371) plus checkpoint
+drift. All main-paper \S5 ranking rows use the regenerated pool exclusively.}
+\label{tab:dualtrack}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+ & published s2000 dump & regenerated full test \\
+\midrule
+$n$ / clean residue & 2{,}000 / 52 & 14{,}274 / 407 \\
+coverage $c$ & 0.992 & 0.984 \\
+exposed rate $\rho$ & 0.974 & 0.972 \\
+$\mem$ (random-floor excess) & 0.2695 ($+14.9$pt) & 0.2904 ($+18.7$pt) \\
+hits1 (0.19B, checkpoint drift) & 0.556 & 0.528 \\
+in-domain DID & 27.0pt ($z{=}5.35$) & 8.3pt \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{E. Reproduction and audit notes}
+\label{app:repro}
+\textbf{Anchors.} Closed-loop reproductions match published 0.4118/0.4302
+exactly; panel DID band 23.3--29.0 reproduced 5/5 seeds; shared-pool design
+verified by per-question random-floor fingerprints (1{,}627/1{,}627 and
+3{,}520/3{,}520 exact matches between LLM and 0.19B dumps).
+\textbf{Environments.} Inference: the project conda environment (torch
+2.5.1+cu121). Qwen3-4B requires transformers $\ge4.51$ and was run in an
+isolated venv inheriting the same torch (base env untouched). One transient
+CUDA crash (qwen3 CWQ pool50) was re-run cleanly (exit 0, 3{,}520/3{,}520).
+\textbf{Audit trail.} A Kendall-$\tau$ implementation defect (permutation
+vs.\ rank-vector input) was caught in independent audit, fixed, and
+cross-verified by two recomputations (scipy formula and inline pair counting);
+the defect was conservative (it understated the CWQ correction gain), and all
+reported $\tau$ are audited tau-b values with average ties. Every E4 metric was
+rebuilt from raw dumps by an independent script (128/128 cells, zero
+mismatches). Preregistrations (bands frozen before data):
+\texttt{plan/bullet3\_decontam\_prereg.md}, \texttt{plan/e2\_prereg.md},
+\texttt{plan/e4\_prereg.md}. Per-question dumps: \texttt{results/e2\_dump/}
+(24 runs), \texttt{results/e4\_dump/} (3 benchmarks),
+\texttt{results/bullet3\_*\_dump.jsonl} (14 runs); checkpoints of all control
+arms with embedded disclosure triples. All paths above are relative to the
+anonymous artifact repository root (mirrored from the local workspace;
+\texttt{results/}, \texttt{code/}, \texttt{plan/}, \texttt{paper/}).
+\textbf{Bucket and external analyses.} Within-benchmark buckets and the
+14/15-system leaderboards come from \texttt{code/e4\_buckets.py} $\rightarrow$
+\texttt{results/e4\_buckets.json} (bucket metadata caches:
+\texttt{data/\{ds\}\_bucket\_meta.json}, BFS hops over stored subgraphs, cap 4;
+hop$=-1$ buckets excluded as structurally signal-free, $c\approx0$). The six
+external prediction sets are the released \texttt{ext\_*\_preds.jsonl} files
+(BERT/T5/Qwen readers on path/plain prompts, 1{,}627 WebQSP questions each),
+joined to the shared panel pool by question id; their out-of-pool rates are
+disclosed per system. The GNN-RAG row uses its official
+\texttt{predictions.jsonl} (rearev-sbert release) joined to its own released
+candidate pools; the CWQ pool is reconstructed from the release's
+\texttt{test.info} and MID$\to$name table (index join verified on
+3{,}430/3{,}531 rows; the remaining 101 are mojibake rows joined by released
+order), where 26\% of candidates lack a surface form and are scored under their
+raw MID (coverage and memorization correspondingly conservative) and 7 of
+3{,}531 rows have an empty pool.
+
+\section{F. Prompts and decoding}
+\label{app:prompt}
+All zero-training LLM results use temperature 0 (greedy), max 24 new tokens,
+the model's own chat template, and (Qwen3 only) \texttt{enable\_thinking=False}.
+System prompt (verbatim): \emph{``You are a precise question answering
+assistant.''} User template (verbatim; \texttt{\{cands\}} is the numbered
+candidate list \texttt{1.\ ...\ 2.\ ...} in stored pool order, one entity per
+line):
+
+\begin{quote}\small\ttfamily
+Answer the question by choosing ONE entity from the numbered candidate list
+below. Use only the list; do not use outside knowledge.\\[2pt]
+Question: \{q\}\\[2pt]
+Candidates:\\
+\{cands\}\\[2pt]
+Reply with ONLY the number of the correct candidate (e.g. 7).
+\end{quote}
+Parsing takes the first integer in the reply and validates it against the pool
+range; invalid or missing integers count as abstain (scored miss, rate
+disclosed per run in Appendix B). The 0.19B pipeline uses the published panel
+prompts (plain relation-sequence prompt for the walker; listwise verifier
+prompt \emph{Question:/Candidate:/Is this the final answer?}) unchanged.
+
+\section{G. Recommendations for benchmark maintainers}
+\label{app:maintainers}
+The audit is cheap and repeatable; we recommend three metadata fields be
+reported with every KGQA (and, by extension, any candidate-constrained QA)
+leaderboard:
+\begin{enumerate}
+\item \textbf{Coverage $c$} of the disclosed candidate pool --- the fraction of
+the score that is reachable at all; without it, cross-system comparisons
+compare different ceilings (our CWQ and GNN-RAG readings).
+\item \textbf{Mem-score and leakage capacity} ($\rho,\kappa$) against the train
+split, plus the \emph{clean residue} $|\{q: G(q)\cap\Etrain=\emptyset\}|/|Q|$ ---
+the headroom of the memorization channel and the power of any future clean-split
+analysis (MetaQA: 2.85\%).
+\item \textbf{Per-question dumps} in a fixed schema (id, gold, ordered pool,
+prediction) --- they make the decomposition recomputable, enable external
+re-reads, and cost nothing (ProgRAG's gains are unrecomputable for exactly this
+reason).
+\end{enumerate}
+Release \lcs{} alongside Hits@1 as a second column rather than a replacement:
+per the main paper's \S5 it is the right column precisely when the leaderboard's
+raw ordering is suspect and pools differ; it is the wrong column where raw
+ordering is already reliable or coverage is saturated.
+
+\end{document}

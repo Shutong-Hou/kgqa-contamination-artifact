@@ -1,0 +1,32 @@
+{
+ "tag": "metaqa_p110_anchor_verifier",
+ "dataset": "metaqa",
+ "backing": "rwkv7",
+ "split": "test",
+ "mode": "anchor",
+ "fuse": "verifier",
+ "n": 2000,
+ "n_skipped": 0,
+ "hits1": 0.582,
+ "top100": 0.9935,
+ "in_cand_top100": 0.9895,
+ "protocol": {
+  "beam": 200,
+  "topk_rel": 15,
+  "max_children": 128,
+  "max_hops": 3,
+  "ban_generic": true,
+  "policy": "model",
+  "search": "entity",
+  "length_mode": "all",
+  "score_norm": "mean",
+  "head_feat_norm": "double",
+  "verifier_fusion": true,
+  "verifier_top": 200,
+  "beta": 2.0,
+  "gamma": 0.5,
+  "stride": 7,
+  "limit": 2000
+ },
+ "sec_elapsed": 428.2
+}

@@ -1,0 +1,9 @@
+{
+ "tag": "llama3.2-3b_metaqa_pool50",
+ "n": 2000,
+ "sec_per_q": 0.22202876257896423,
+ "parse_ok_rate": 0.6985,
+ "hits1": 0.1765,
+ "covered": 0.9815,
+ "exposed_rate": 0.974
+}

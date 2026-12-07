@@ -1,0 +1,9 @@
+{
+ "tag": "qwen3-4b_metaqa_pool50",
+ "n": 2000,
+ "sec_per_q": 0.19540772128105163,
+ "parse_ok_rate": 0.969,
+ "hits1": 0.232,
+ "covered": 0.9815,
+ "exposed_rate": 0.974
+}

@@ -1,0 +1,7 @@
+{
+ "n_test": 14274,
+ "n_clean": 407,
+ "clean_rate": 0.028513,
+ "stride_2000_ref": 52,
+ "note": "freq map = pipeline 口径 freq_train_metaqa.json"
+}
