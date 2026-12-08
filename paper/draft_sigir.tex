@@ -107,11 +107,12 @@ line's gap is almost pure split memorization (decontamination kills it; populari
 has no residual effect on it). Zero-training LLMs, whose split-memorization
 contribution is exactly zero, nonetheless gain 14--19 points on exposed questions
 on WebQSP --- a popularity/world-knowledge channel, which we further show is
-absent on the synthetic MetaQA (fictional movie entities carry no real-world
-popularity prior) and partially position-mediated (LLMs inherit the retriever's
-popularity-ordered list: 57--79\% of their picks fall in the pool's top-10 on
-WebQSP). The channels are parallel measurements, not nested quantities; they
-cannot be subtracted from each other.
+undetectable on the synthetic MetaQA (fictional movie entities carry no
+real-world popularity prior) and partially position-mediated: an
+order-randomization ablation puts the position-prior share at 33--65\% (upper
+bound, 56--77\% of picks sit in the pool's top-10 on WebQSP) with a significant
+order-independent remainder. The channels are parallel measurements, not nested
+quantities; they cannot be subtracted from each other.
 
 Third, we \emph{characterize when correction helps and when it actively hurts}.
 Using answer-disjoint clean splits as ground truth, we compare the raw-Hits@1
@@ -612,7 +613,8 @@ Reliable reasoning needs reliable rulers. We establish an exact, exactly
 recomputable decomposition of
 multi-hop KGQA scores, measure two contamination channels that strike different
 system generations by different mechanisms --- quasi-causally for split
-memorization, independently for popularity, with the latter absent on synthetic
+memorization, independently for popularity (about half a position prior, the
+rest order-independent), with the latter undetectable on synthetic
 data --- and replace the hope of a universal corrected score with a falsifiable
 boundary law: correction helps where the leaderboard is wrong and pools are
 heterogeneous, hurts where it is right, and is blind to coverage everywhere.
