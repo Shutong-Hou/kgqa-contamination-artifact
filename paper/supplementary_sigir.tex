@@ -133,12 +133,12 @@ cross-verified by two recomputations (scipy formula and inline pair counting);
 the defect was conservative (it understated the CWQ correction gain), and all
 reported $\tau$ are audited tau-b values with average ties. Every E4 metric was
 rebuilt from raw dumps by an independent script (128/128 cells, zero
-mismatches). Preregistrations (bands frozen before data):
-\texttt{plan/bullet3\_decontam\_prereg.md}, \texttt{plan/e2\_prereg.md},
-\texttt{plan/e4\_prereg.md}. Per-question dumps: \texttt{results/e2\_dump/}
-(24 runs), \texttt{results/e4\_dump/} (3 benchmarks),
-\texttt{results/bullet3\_*\_dump.jsonl} (14 runs); checkpoints of all control
-arms with embedded disclosure triples. All paths above are relative to the
+mismatches). Four preregistrations (bands frozen before data) ship in
+\texttt{plan/}: the decontamination-control, LLM-DID, selection-experiment, and
+order-shuffle protocols. Per-question dumps ship in \texttt{results/}:
+\texttt{e2\_dump/} (24 ordered and 18 shuffled runs), \texttt{e4\_dump/}
+(3 benchmarks), and the bullet-3 control dumps (14 runs); all control-arm
+checkpoints embed their disclosure triples. All paths above are relative to the
 anonymous artifact repository root (mirrored from the local workspace;
 \texttt{results/}, \texttt{code/}, \texttt{plan/}, \texttt{paper/}).
 \textbf{Bucket and external analyses.} Within-benchmark buckets and the
@@ -181,7 +181,64 @@ disclosed per run in Appendix B). The 0.19B pipeline uses the published panel
 prompts (plain relation-sequence prompt for the walker; listwise verifier
 prompt \emph{Question:/Candidate:/Is this the final answer?}) unchanged.
 
-\section{G. Recommendations for benchmark maintainers}
+\section{G. Order-randomization ablation (position mediation)}
+\label{app:shuffle}
+Protocol preregistered in \texttt{plan/e2shuffle\_prereg.md} before any shuffled
+data. Scope: WebQSP, the three zero-training LLMs, the stored panel pools at
+$k{=}100$ and $50$, decoding as in Appendix~F. Pool \emph{content} is kept; only
+the order is replaced by a per-question seeded Fisher--Yates permutation
+(seeds 42/2026/2027), giving 18 full runs (3 models $\times$ 2 budgets
+$\times$ 3 seeds). Content invariance is an integrity gate checked per question
+against the ordered dumps (pool size, coverage, exposed, $\kappa$, random floor,
+Mem choice): zero mismatches. LLM-DID is recomputed with the Appendix-B formula;
+the prereg band A (shuffled 95\% CI excludes 0 and
+$\text{DID}_{\text{shuf}}\ge\frac12\text{DID}_{\text{orig}}$ on $\ge2/3$ models
+at the primary budget) obtains, so the main paper keeps the ``partially
+position-mediated'' reading with the share quantified.
+The position share is the upper-bound estimate
+$(\text{DID}_{\text{orig}}-\text{DID}_{\text{shuf}})/\text{DID}_{\text{orig}}$:
+under shuffle the gold's position is content-independent, so the shuffled DID
+measures order-independent selection; the one residual confound is a
+number-position bias toward early indices (below), which is content-neutral
+across the exposed/clean split and cancels in the DID.
+
+\begin{table}[h]
+\centering
+\caption{Order-randomization ablation (WebQSP). $\text{DID}_{\text{shuf}}$ is the
+mean over shuffle seeds 42/2026/2027 ($\pm$std); per-seed values in
+\texttt{results/e2\_shuffle.json}. top-10 = share of picks with index $<10$ in
+the presented order.}
+\label{tab:shuffle}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llccccc}
+\toprule
+Model & pool & DID$_{\text{orig}}$ & DID$_{\text{shuf}}$ & per-seed & top-10 orig/shuf & share \\
+\midrule
+Qwen2.5-7B & 100 & $+0.191$ & $+0.102{\pm}0.016$ & .087/.099/.119 & 71\% / 22\% & 47\% \\
+Qwen2.5-7B & 50 & $+0.172$ & $+0.112{\pm}0.018$ & .095/.130/.110 & 71\% / 29\% & 35\% \\
+Qwen3-4B & 100 & $+0.153$ & $+0.054{\pm}0.004$ & .052/.058/.051 & 56\% / 6\% & 65\% \\
+Qwen3-4B & 50 & $+0.141$ & $+0.068{\pm}0.015$ & .064/.084/.055 & 61\% / 14\% & 52\% \\
+Llama-3.2-3B & 100 & $+0.142$ & $+0.073{\pm}0.005$ & .069/.078/.070 & 76\% / 36\% & 49\% \\
+Llama-3.2-3B & 50 & $+0.115$ & $+0.077{\pm}0.016$ & .064/.071/.095 & 77\% / 46\% & 33\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Number-position bias.} Under shuffling the pick rate of indices 1--10
+falls from 56--77\% to 6--46\%, but remains above the 10\% uniform rate for
+Qwen2.5 (21--30\%) and Llama (34--47\%) and falls below it for Qwen3 (6--15\%):
+Qwen2.5/Llama carry a bias toward early list numbers, Qwen3 mildly avoids them.
+Because the shuffled order is content-independent, this bias adds no
+exposed/clean differential; absolute shuffled accuracy is therefore not a
+bias-free measure of intrinsic selection quality.
+\textbf{What survives.} The order-independent DID is 5.4--11.2pt and
+significantly positive in all six configurations --- channel two is not an
+artifact of the retriever's ordering, and roughly half of its magnitude is a
+position prior. Dumps: \texttt{results/e2\_dump/*\_shuf*.jsonl};
+summary: \texttt{results/e2\_shuffle.json}.
+
+\section{H. Recommendations for benchmark maintainers}
 \label{app:maintainers}
 The audit is cheap and repeatable; we recommend three metadata fields be
 reported with every KGQA (and, by extension, any candidate-constrained QA)

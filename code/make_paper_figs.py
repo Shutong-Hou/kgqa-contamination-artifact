@@ -26,7 +26,7 @@ LABEL = {"indomain_0.19B": "0.19B\n(walker+verifier)", "qwen2.5-7b": "Qwen2.5-7B
          "qwen3-4b": "Qwen3-4B", "llama3.2-3b": "Llama3.2-3B"}
 
 # ---------------- figure 1 ----------------
-fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.4))
+fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.4), sharey=True)
 for ax, ds in zip(axes, ("webqsp", "cwq", "metaqa")):
     sel = [r for r in rows if r["dataset"] == ds
            and ((r["pool"] == "full" and ds == "cwq") or
@@ -44,6 +44,15 @@ for ax, ds in zip(axes, ("webqsp", "cwq", "metaqa")):
            color="#2c6fbb", alpha=0.8)
     for i, h in enumerate(hits):
         ax.text(i, h + 0.012, f"{h:.3f}", ha="center", fontsize=7.5)
+    # in-bar value labels: Mem at red-segment center, c*LC at blue-segment center
+    # (a negative residual is drawn downward from the memory bar and labeled with sign)
+    for i, (m, l) in enumerate(zip(mems, lcs)):
+        if m >= 0.033:
+            ax.text(i, m / 2, f"{m:.2f}", ha="center", va="center",
+                    fontsize=6.3, color="white", fontweight="bold")
+        if abs(l) >= 0.033:
+            ax.text(i, m + l / 2, f"{l:+.2f}", ha="center", va="center",
+                    fontsize=6.3, color="white", fontweight="bold")
     ax.set_xticks(list(x))
     ax.set_xticklabels([LABEL[r["model"]] for r in sel], fontsize=7.5)
     ax.set_title({"webqsp": "WebQSP (pool100)", "cwq": "CWQ (pool200)",
