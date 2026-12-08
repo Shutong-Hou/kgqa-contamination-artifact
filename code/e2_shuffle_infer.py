@@ -29,9 +29,9 @@ LOGS.mkdir(parents=True, exist_ok=True)
 
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
 MODELS = {
-    "qwen2.5-7b": r"E:\models\Qwen2.5-7B-Instruct",
-    "qwen3-4b": r"E:\models\Qwen3-4B",
-    "llama3.2-3b": r"E:\models\Llama-3.2-3B-Instruct",
+    "qwen2.5-7b": str(Path(os.environ.get("MODELDIR", "models")) / "Qwen2.5-7B-Instruct"),
+    "qwen3-4b": str(Path(os.environ.get("MODELDIR", "models")) / "Qwen3-4B"),
+    "llama3.2-3b": str(Path(os.environ.get("MODELDIR", "models")) / "Llama-3.2-3B-Instruct"),
 }
 
 SYS_PROMPT = "You are a precise question answering assistant."

@@ -3,7 +3,7 @@
 r"""E2 inference: zero-training LLMs over the SAME frozen candidate pools (per-question records).
 
 Prereg: work/plan/e2_prereg.md (frozen 2026-12-05).
-- Models: Qwen2.5-7B-Instruct / Qwen3-4B / Llama-3.2-3B-Instruct (local dirs on E:\models,
+- Models: Qwen2.5-7B-Instruct / Qwen3-4B / Llama-3.2-3B-Instruct (local dirs under $MODELDIR,
   downloaded from ModelScope mirror of the official HF repos; temperature=0 greedy,
   Qwen3 thinking disabled via chat template kwarg).
 - Pools: EXACTLY the stored panel pools (webqsp: dump pred top-k; cwq: walker beam cand
@@ -33,9 +33,9 @@ LOGS.mkdir(parents=True, exist_ok=True)
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
 BUNDLE = Path(r"<REFDATA>")
 MODELS = {
-    "qwen2.5-7b": r"E:\models\Qwen2.5-7B-Instruct",
-    "qwen3-4b": r"E:\models\Qwen3-4B",
-    "llama3.2-3b": r"E:\models\Llama-3.2-3B-Instruct",
+    "qwen2.5-7b": str(Path(os.environ.get("MODELDIR", "models")) / "Qwen2.5-7B-Instruct"),
+    "qwen3-4b": str(Path(os.environ.get("MODELDIR", "models")) / "Qwen3-4B"),
+    "llama3.2-3b": str(Path(os.environ.get("MODELDIR", "models")) / "Llama-3.2-3B-Instruct"),
 }
 
 SYS_PROMPT = "You are a precise question answering assistant."

@@ -38,3 +38,8 @@ dumps (not redistributed for licensing reasons); set the REFDATA
 environment variable to a local copy to re-run them end to end.
 All result files needed to verify the paper's numbers are included.
 
+Note: scripts marked REFDATA read the upstream pipeline's original
+dumps (not redistributed for licensing reasons); set the REFDATA
+environment variable to a local copy to re-run them end to end.
+All result files needed to verify the paper's numbers are included.
+
