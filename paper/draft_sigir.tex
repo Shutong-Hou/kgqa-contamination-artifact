@@ -63,8 +63,8 @@ all conclusions are pool-conditional --- $\lcs$ measures selection under one
 fixed retrieval configuration and is not comparable across retrievers. We
 translate the diagnosis into CLEAR, a post-hoc evaluation protocol (coverage
 conditioning, clean-residue ranking with rank intervals, candidate-order
-averaging) validated on 15 ranking experiments without retraining or benchmark
-rewriting. All
+averaging) that improves ranking agreement with clean-selection truth by up to
+0.32 Kendall-$\tau$ without retraining or benchmark rewriting. All
 artifacts, per-question dumps, and preregistered decision bands are open-sourced
 (\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
 \end{abstract}
@@ -196,7 +196,10 @@ controls, and it yields a protocol. Fano-style capacity bounds
 \cite{kgragpitfalls2025} audits dataset quality without decomposition.
 KGQA methods themselves (ToG \cite{tog2023}, PoG \cite{pog2024}, RoG
 \cite{rog2023}, GNN-RAG \cite{gnnrag2024}, SubgraphRAG \cite{subgraphrag2024})
-are the population being audited.
+are the population being audited. To our knowledge, this is the first unified,
+post-hoc evaluation protocol for KGQA that jointly addresses coverage bias,
+split memorization, and candidate-order position bias, grounded in an exact
+algebraic decomposition.
 
 % =====================================================================
 \section{Preliminaries and Exactly Recomputable Decomposition}
@@ -577,7 +580,10 @@ clean-selection ability than raw Hits@1 (12 wins, 2 ties, 1 loss) and than \lcs{
 remains a \emph{diagnostic} ($\mem,\kappa,\rho$ and exposure gap $\Delta$): it
 isolates memorization for inspection but subtracts a pool-dependent baseline; the
 protocol separates diagnosis from ranking (C1--C3 and the report card in
-Table~\ref{tab:clear}).
+Table~\ref{tab:clear}). Consistent with the boundary regularity of
+\S\ref{sec:e4}, CLEAR's gain is largest where the raw leaderboard is most
+misleading (CWQ, $\Delta\tau=+0.323$) and smallest where it is already accurate
+(WebQSP, $+0.091$), with no benchmark-level regression.
 
 \paragraph{The protocol in five steps.} (1) Declare the target axis: selection or
 end-to-end. (2) Compute coverage $c$, Hits@1 and coverage-conditional precision
@@ -637,7 +643,9 @@ resolvability and power. On the 8-system CWQ leaderboard, where raw ranking is m
 inverted, CLEAR's clean ranking places qwen2.5-7b-R2 first ($r^*=0.368$, rank CI
 $[1,1]$) and qwen3-4b-R2 second ($0.304$, $[2,2]$), while both in-domain 0.19B
 systems fall from raw ranks 1--2 to 6--7 ($\Delta=0.37$--$0.40$ vs.\ 0.04--0.10 for
-LLMs). On
+LLMs). This reversal is not cosmetic: the raw ranking rewards exposure to training
+answers, while CLEAR rewards generalizable selection ability --- the property a
+leaderboard is intended to measure. On
 15-system WebQSP, \texttt{ext-BERT-plain} drops from rank 5 to 13 ($\Delta=0.28$)
 while GNN-RAG stays first ($[1,1]$). Rank intervals replace point-rank
 pseudo-precision with tiers: WebQSP's top-2 have $r^*=0.565$ and $0.559$ with rank
@@ -739,6 +747,10 @@ channel's floor there (14--19pt) and $\sim$1/6 of the memorization channel
 only that leaderboard deltas of this size live inside the measured channel
 variance bands.
 
+Together, these case studies show that without coverage and leakage metadata,
+headline scores can be misleading about both absolute capability and relative
+ranking.
+
 % =====================================================================
 \section{Limitations}
 \label{sec:limits}
@@ -749,9 +761,10 @@ property; all sextuples are tied to disclosed retrieval configs. (3) The
 zero-training LLM gap is a popularity/world-knowledge channel --- never labeled
 split memorization; the order-randomization ablation bounds the position-prior
 share at 33--65\% (upper bound), leaving a significant order-independent
-component. (4) \lcs{} corrects the memorization channel, quantifies the popularity
-channel, brackets the raw score; it does not correct coverage and cannot, within
-a shared pool, separate systems (Prop.~5). (5) MetaQA's clean residue (407)
+component. (4) \lcs{} isolates the memorization channel for diagnosis, quantifies
+the popularity channel and brackets the raw score; it is not a standalone ranking
+correction, does not correct coverage and cannot, within a shared pool, separate
+systems (Prop.~5). (5) MetaQA's clean residue (407)
 bounds its LLM-DID precision; we exclude MetaQA from the popularity-channel
 claim. (6) Pool-size asymmetry: CWQ's 0.19B native dump stores top-100 (LLM R1
 = 200); its checkpoint identity is unrecorded though its score matches the
@@ -759,7 +772,9 @@ published family (0.239--0.268); used for relative ranking only. (7) Test sizes
 1{,}627/3{,}520/14{,}274 vs.\ canonical 1{,}628/3{,}531/$-$. (8) CLEAR's
 clean-residue ranking is power-limited on small residues (MetaQA resolves only
 4--7pt gaps); candidate-order averaging is validated on WebQSP LLM candidate
-lists, and pipeline-level order randomization remains future work.
+lists, and pipeline-level order randomization remains future work. (9) This work
+focuses on candidate-constrained ranking evaluations; it does not address
+open-generation QA systems where answers are not bounded by a retrieval pool.
 
 % =====================================================================
 \section{Conclusion}
@@ -776,7 +791,9 @@ heterogeneous, hurts where it is right, and is blind to coverage everywhere.
 The decomposition itself is not tied to KGQA: any evaluation that ranks systems
 constrained to a candidate pool --- open-domain QA over retrieved passages,
 dense-retrieval reranking, recommendation top-$k$ --- admits the same
-$\hits=\mem+c\cdot\lcs$ audit with its own frequency baseline. For benchmark
+$\hits=\mem+c\cdot\lcs$ audit with its own frequency baseline. Immediate future
+work includes validating the CLEAR protocol on open-domain QA benchmarks, where
+the same coverage--memorization--selection decomposition applies directly. For benchmark
 maintainers the resulting protocol is mechanical: declare the target axis; report
 $(c,r)$ with $c$ separate; rank by coverage-conditional precision $r$, or by
 clean-residue $r^*$ with bootstrap rank intervals where the residue is
