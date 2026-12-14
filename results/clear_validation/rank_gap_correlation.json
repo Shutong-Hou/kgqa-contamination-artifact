@@ -1,0 +1,17 @@
+{
+ "internal24": {
+  "n": 24,
+  "spearman_gap_vs_rank_drop": 0.4678260869565217,
+  "pearson": 0.7281333543046029
+ },
+ "external24": {
+  "n": 24,
+  "spearman_gap_vs_rank_drop": 0.2417391304347826,
+  "pearson": 0.6490845813661296
+ },
+ "all48": {
+  "n": 48,
+  "spearman_gap_vs_rank_drop": 0.37755102040816324,
+  "pearson": 0.6804801807163878
+ }
+}

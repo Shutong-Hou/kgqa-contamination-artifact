@@ -60,7 +60,11 @@ The direction survives external validity: adding six external per-question
 prediction sets and the official GNN-RAG pipeline leaves WebQSP negative and CWQ
 positive. The correction acts on the selection channel only, never on coverage;
 all conclusions are pool-conditional --- $\lcs$ measures selection under one
-fixed retrieval configuration and is not comparable across retrievers. All
+fixed retrieval configuration and is not comparable across retrievers. We
+translate the diagnosis into CLEAR, a post-hoc evaluation protocol (coverage
+conditioning, clean-residue ranking with rank intervals, candidate-order
+averaging) validated on 15 ranking experiments without retraining or benchmark
+rewriting. All
 artifacts, per-question dumps, and preregistered decision bands are open-sourced
 (\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
 \end{abstract}
@@ -147,6 +151,10 @@ falsifies the ``universal improvement'' reading of \lcs-based selection and
 replaces it with a boundary characterization: correction benefit $\approx$
 initial leaderboard error $\times$ pool heterogeneity, selection channel only
 (\S\ref{sec:e4}).
+\item A model-agnostic evaluation protocol, CLEAR, turning the audit into
+practice: coverage conditioning, clean-residue ranking with bootstrap rank
+intervals and a power rule, and candidate-order averaging, validated across 15
+ranking experiments and external leaderboards (\S\ref{sec:clear}).
 \item Open artifacts: per-question dumps, frequency maps, training checkpoints of
 all control arms, reproduction scripts, and the full online appendix (proofs,
 sextuples, control-arm details, prompts), all in the anonymous repository
@@ -557,6 +565,149 @@ on all three benchmarks (within-pool \lcs{} order $=$ Hits order). These
 observations \emph{support} the channel-targeted reading.
 
 % =====================================================================
+\section{From Diagnosis to Protocol: CLEAR}
+\label{sec:clear}
+
+We turn the diagnostic findings into \textsc{Clear} (Coverage-, Leakage-Exposure-,
+order-Randomized evaluation), a model-agnostic, zero-retraining, zero-rewriting
+evaluation protocol for candidate-constrained ranking. Validated across 15 audited
+ranking experiments on three benchmarks, CLEAR ranks consistently closer to
+clean-selection ability than raw Hits@1 (12 wins, 2 ties, 1 loss) and than \lcs{}
+(13 wins, 2 ties, 0 losses), with no model modification or new annotation. \lcs{}
+remains a \emph{diagnostic} ($\mem,\kappa,\rho$ and exposure gap $\Delta$): it
+isolates memorization for inspection but subtracts a pool-dependent baseline; the
+protocol separates diagnosis from ranking (C1--C3 and the report card in
+Table~\ref{tab:clear}).
+
+\paragraph{The protocol in five steps.} (1) Declare the target axis: selection or
+end-to-end. (2) Compute coverage $c$, Hits@1 and coverage-conditional precision
+$r=\hits/c$ per system. (3) Compute $\mem,\kappa,\rho$, and on the answer-disjoint
+clean residue $Q_0$ the clean precision $r^*$ with a bootstrap rank interval and
+exposure gap $\Delta$. (4) For candidate-list LLM evaluation, average over $K{=}3$
+seeded candidate permutations. (5) Publish the report card and declare ties where
+rank intervals overlap.
+
+\paragraph{C1: condition on coverage.} Report the pair $(c,r)$ instead of one
+scalar. Across the 15 ranking experiments (3 benchmarks $\times$ 8 systems,
+external 14/15-system WebQSP and 9-system CWQ leaderboards, hop/length buckets and
+pool splits; experiments share questions, so per-experiment paired-bootstrap CIs
+are reported rather than treating win counts as independent replication), $r$
+ranks closer to clean-selection truth $r^*$ than raw Hits@1 on 12 experiments
+(2 ties, 1 loss; mean $\Delta\tau=+0.107$) and than \lcs{} on 13 (2 ties, 0 losses;
+mean $\Delta\tau=+0.191$; 1000 resamples $\times$ 3 seeds). At benchmark level
+(Table~\ref{tab:clearbench}), point estimates improve on raw Hits@1 in all three;
+R's gain is largest where the raw leaderboard is most misleading (CWQ,
+$\tau_A=-0.109$: $+0.323$; coverage conditioning alone lifts $\tau$ to $+0.214$)
+and smallest where it is already accurate (WebQSP, $\tau_A=+0.909$: $+0.091$),
+qualitatively matching the boundary regularity of \S\ref{sec:e4} (paired-bootstrap
+CIs exclude 0 for CWQ $R{-}A$ and WebQSP $R{-}B$). This locates the boundary of
+\S\ref{sec:e4}: subtracting $\mem$ is pool-dependent, whereas coverage conditioning
+is the stable factor. When the declared target is end-to-end rather than selection,
+report $\hits^*=c_{\text{clean}}r^*$ and $c_{\text{clean}}$ explicitly; on that axis
+raw Hits@1 remains closer on WebQSP/CWQ, hence the mandatory target-axis declaration
+and no claim of a universal scalar.
+
+\begin{table}[t]
+\centering
+\caption{Benchmark-level ranking agreement with clean-selection truth $r^*$
+(8 systems); $\tau_R$ is the ranking $\tau$ of $r=\hits/c$. $\Delta\tau_{R-A}$ and
+$\Delta\tau_{R-B}$ are paired-bootstrap point differences; full 95\% CIs and all
+15 experiments are in the online appendix.}
+\label{tab:clearbench}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Benchmark & raw $\tau_A$ & $\tau_R$ (r-ranking) & $\Delta\tau_{R-A}$ & $\Delta\tau_{R-B}$ \\
+\midrule
+WebQSP & $+0.909$ & $+1.000$ & $+0.091$ & $+0.429$ \\
+CWQ & $-0.109$ & $+0.214$ & $+0.323$ & $0.000$ \\
+MetaQA & $+0.691$ & $+0.786$ & $+0.095$ & $+0.143$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{C2: condition on exposure.} Let $Q_0=\{q:G(q)\cap\Etrain=\emptyset\}$ be
+the clean residue. On $Q_0$, $\mem=0$ by definition, so the memorization channel is
+removed exactly. Report clean coverage-conditional precision
+$r^*_i=P[\text{hit}\mid\text{covered},q\in Q_0]$ with a bootstrap rank interval and
+exposure gap $\Delta_i=r^{\text{exp}}_i-r^*_i$ as the channel-one tax. C2 defines
+the target estimand rather than competing with it; its validation is materiality,
+resolvability and power. On CWQ, where raw ranking is most inverted, CLEAR's clean
+leaderboard places qwen2.5-7b-R2 first ($r^*=0.368$, rank CI $[1,1]$) and
+qwen3-4b-R2 second ($0.304$, $[2,2]$), while both in-domain 0.19B systems fall from
+raw ranks 1--2 to 6--7 ($\Delta=0.37$--$0.40$ vs.\ 0.04--0.10 for LLMs). On
+15-system WebQSP, \texttt{ext-BERT-plain} drops from rank 5 to 13 ($\Delta=0.28$)
+while GNN-RAG stays first ($[1,1]$). Rank intervals replace point-rank
+pseudo-precision with tiers: WebQSP's top-2 have $r^*=0.565$ and $0.559$ with rank
+CIs $[1,2]$ and $[1,2]$ ($P(\text{top-1})=0.70,0.29$)---a statistical tie, not a
+supportable \#1/\#2. Clean residue is the bottleneck: resolving a gap $\delta$
+needs $n_{\text{cc}}\gtrsim 2p(1-p)(1.96/\delta)^2$ per arm; at our coverage sizes
+the 95\% minimum detectable gap is 7.6--7.9pt (WebQSP, $n_{\text{cc}}\approx310$),
+3.2--6.3pt (CWQ, 451--847), and 4.0--6.7pt (MetaQA, $\approx400$). Below threshold,
+report $r$ with its interval and mark fine ranks unresolved.
+
+\paragraph{C3: average over candidate order.} For candidate-list LLM evaluation,
+run each question under $K$ seeded candidate permutations and average; this
+transfers the result-randomization logic of position-bias estimation
+\cite{wang2016selection} to candidate-list LLM scoring. The 18
+shuffled WebQSP runs (3 models $\times$ 2 pools $\times$ 3 seeds) show candidate
+order carries a position prior bounded at 33--65\% of the channel-two gap: top-10
+concentration falls 56--77\%$\to$6--46\% and LLM-DID falls 11.5--19.1pt$\to$5.4--11.2pt
+(all CIs exclude 0), leaving a significant order-independent component. Under
+independent seeds, averaging $K$ orders reduces order-noise variance by $1-1/K$
+(66.7\% at $K{=}3$; SE by 42.3\%); $K{=}4$ adds only 8.3pp for 33\% more inference.
+Across runs the shuffled-score SD is 0.10--1.39$\times$ the binomial sampling SE and
+single-order rankings are unstable (ordered-vs-3-seed-mean $\tau=0.60$--$0.73$), so
+we recommend $K{=}3$ as the cost-benefit knee.
+
+\begin{table}[t]
+\centering
+\caption{CLEAR report card (one row per system). A reference implementation
+generates this card from per-question dumps.}
+\label{tab:clear}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.21\columnwidth}p{0.46\columnwidth}p{0.19\columnwidth}}
+\toprule
+Field & Operational role & Status \\
+\midrule
+target axis & selection ($r$) vs.\ end-to-end ($\hits$) & required \\
+$c$, $c_{\text{clean}}$ & coverage, separate from selection & required \\
+$r^*$ (K-order avg.) & primary score; CI + rank interval & required \\
+$\hits^*$, $\Delta$ & clean end-to-end; channel-one tax & required \\
+$\mem,\kappa,\rho$ & leakage diagnostics, not a subtracted scalar & recommended \\
+position share & ordered vs.\ shuffled gap (channel two) & optional (LLM) \\
+power flag & unresolved ranks if $n_{\text{cc}}$ too small & required \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Example row} (0.19B, WebQSP): selection axis; $c=0.647$, $c_{\text{clean}}=0.536$;
+$r^*=0.457$ ($95\%$ CI $[0.401,0.511]$, rank CI $[4,7]$); $\hits^*=0.245$,
+$\Delta=+0.257$; $\mem=0.039$, $\kappa=0.441$, $\rho=0.639$; position share N/A
+(non-LLM); min resolvable gap 7.8pt.
+
+\paragraph{Relation to existing remedies.} Retraining-based decontamination and
+dataset rebuilding change the model or the benchmark; paraphrase and inference-time
+methods intervene before scoring; single corrected scalars address at most one
+channel. CLEAR is post-hoc, model-agnostic, works on existing per-question dumps,
+and covers coverage, split memorization and candidate-order position together,
+grounded in an exact identity rather than an empirical heuristic. The same three
+conditionings extend beyond KGQA to any candidate-constrained ranking task
+(open-domain QA over retrieved passages, passage reranking, top-$k$ recommendation)
+with task-specific candidate pools; cross-domain validation remains future work.
+Adopting CLEAR requires only per-question prediction dumps and candidate-pool
+metadata---no training, data collection or model modification; the reference
+implementation generates the full report card automatically.
+
+Together C1 fixes what the scalar mixes (coverage), C2 removes channel one where
+its residue exists, and C3 removes the position-prior half of channel two. If the
+clean residue is too small, the protocol falls back to $r$ with its interval and
+never claims a fine ranking; \lcs{} stays a diagnostic, not a standalone corrected
+score.
+
+% =====================================================================
 \section{Re-reading Published Scores}
 \label{sec:reread}
 
@@ -604,7 +755,10 @@ bounds its LLM-DID precision; we exclude MetaQA from the popularity-channel
 claim. (6) Pool-size asymmetry: CWQ's 0.19B native dump stores top-100 (LLM R1
 = 200); its checkpoint identity is unrecorded though its score matches the
 published family (0.239--0.268); used for relative ranking only. (7) Test sizes
-1{,}627/3{,}520/14{,}274 vs.\ canonical 1{,}628/3{,}531/$-$.
+1{,}627/3{,}520/14{,}274 vs.\ canonical 1{,}628/3{,}531/$-$. (8) CLEAR's
+clean-residue ranking is power-limited on small residues (MetaQA resolves only
+4--7pt gaps); candidate-order averaging is validated on WebQSP LLM candidate
+lists, and pipeline-level order randomization remains future work.
 
 % =====================================================================
 \section{Conclusion}
@@ -622,21 +776,21 @@ The decomposition itself is not tied to KGQA: any evaluation that ranks systems
 constrained to a candidate pool --- open-domain QA over retrieved passages,
 dense-retrieval reranking, recommendation top-$k$ --- admits the same
 $\hits=\mem+c\cdot\lcs$ audit with its own frequency baseline. For benchmark
-maintainers the resulting protocol is mechanical. Measure $c$ and $\mem$ first:
-if the raw ranking is already accurate on the clean residue, leave the
-leaderboard alone; if $\mem$ is large and pools are heterogeneous, the \lcs{}
-ranking is the more honest read; where coverage saturates, neither score
-separates systems (Prop.~5). The audit metadata is three cheap fields per
-leaderboard: pool coverage $c$, leakage capacity and clean residue
-($\rho,\kappa,\mem$), and per-question dumps --- without them, cross-system
-comparisons silently compare different ceilings (our GNN-RAG and ProgRAG
-readings).
+maintainers the resulting protocol is mechanical: declare the target axis; report
+$(c,r)$ with $c$ separate; rank by coverage-conditional precision $r$, or by
+clean-residue $r^*$ with bootstrap rank intervals where the residue is
+sufficiently large; report $\mem,\kappa,\rho$ and the exposure gap as
+diagnostics; and average LLM candidate selection over $K{=}3$ candidate orders.
+The audit metadata is three cheap fields per leaderboard: pool coverage $c$,
+leakage capacity and clean residue ($\rho,\kappa,\mem$), and per-question dumps
+--- without them, cross-system comparisons silently compare different ceilings
+(our GNN-RAG and ProgRAG readings).
 All protocols, bands, dumps, checkpoints, and the online appendix are open-sourced
 (\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/})
 so every number here is a command away.
 
 % =====================================================================
-\begin{thebibliography}{29}
+\begin{thebibliography}{30}
 \bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}. arXiv:2511.10240.
 \bibitem{rog2023} Luo et al. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
 \bibitem{gnnrag2024} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning. arXiv:2405.20139.
@@ -666,6 +820,7 @@ so every number here is a command away.
 \bibitem{oren2024} Oren, Meister, Chatterji, Ladhak, and Hashimoto. Proving Test Set Contamination in Black Box Language Models. \emph{ICLR 2024}. arXiv:2310.17623.
 \bibitem{yang2023} Yang et al. Rethinking Benchmark and Contamination for Language Models with Rephrased Samples. arXiv:2311.04850.
 \bibitem{balloccu2024} Balloccu et al. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}. arXiv:2402.03927.
+\bibitem{wang2016selection} Wang, Bendersky, Metzler, and Najork. Learning to Rank with Selection Bias in Personal Search. \emph{SIGIR 2016}.
 \end{thebibliography}
 
 \end{document}

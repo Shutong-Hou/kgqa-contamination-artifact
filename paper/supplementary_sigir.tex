@@ -256,9 +256,40 @@ prediction) --- they make the decomposition recomputable, enable external
 re-reads, and cost nothing (ProgRAG's gains are unrecomputable for exactly this
 reason).
 \end{enumerate}
-Release \lcs{} alongside Hits@1 as a second column rather than a replacement:
-per the main paper's \S5 it is the right column precisely when the leaderboard's
-raw ordering is suspect and pools differ; it is the wrong column where raw
-ordering is already reliable or coverage is saturated.
+Report the CLEAR card rather than a single scalar: the pair $(c,r)$ (or clean
+$r^*$ with bootstrap rank intervals where the clean residue has power), the
+exposure gap, and the leakage-capacity diagnostics ($\mem,\kappa,\rho$); average
+LLM candidate selection over $K{=}3$ candidate orders. \lcs{} remains a diagnostic
+column, not a standalone corrected score.
+
+\section{I. CLEAR validation details}
+\label{app:clear}
+All CLEAR validation uses the frozen audited dumps; paired bootstrap resamples
+questions jointly across systems (1000 resamples $\times$ seeds 42/2026/2027;
+widest 95\% CI). Table~\ref{tab:boot15} reports all 15 ranking experiments (3
+benchmarks $\times$ 8 systems, external 14/15-system WebQSP, 9-system CWQ,
+hop/length buckets and pool splits). Table~\ref{tab:alt_hstar} reports the
+alternative end-to-end truth (clean Hits@1$^*$): raw Hits@1 tracks it better on
+WebQSP/CWQ because this axis includes coverage, which is why CLEAR requires an
+explicit target-axis declaration. Tables~\ref{tab:ext_webqsp_15sys} and
+\ref{tab:ext_cwq_9sys} report the clean-residue leaderboards on external systems
+with bootstrap rank intervals and exposure gaps.
+
+\textbf{Power rule.} Resolving a gap $\delta$ at 95\% confidence requires
+$n_{\text{cc}}\gtrsim 2p(1-p)(1.96/\delta)^2$ covered clean questions per arm.
+At our measured coverage sizes the 95\% minimum detectable gap (two-proportion
+normal approximation, $p$ at each system's clean precision) is 7.6--7.9pt on
+WebQSP ($n_{\text{cc}}\approx310$), 3.2--6.3pt on CWQ ($n_{\text{cc}}=451$--$847$),
+and 4.0--6.7pt on MetaQA ($n_{\text{cc}}\approx400$). A binomial simulation on
+clean-residue subsamples gives empirical 95\% CI coverage 0.919--1.000
+(slightly conservative under finite-population subsampling; 400 trials per size).
+Order-randomization diagnostics (18 WebQSP runs): shuffled-score SD is
+0.10--1.39$\times$ the binomial sampling SE; cross-seed Kendall $\tau$ is 1.00
+(Hits@1) and 0.822 ($r^*$), ordered-vs-3-seed-mean $\tau$ is 0.60 and 0.73;
+averaging $K$ orders reduces order-noise variance by $1-1/K$ (66.7\% at $K{=}3$,
+SE by 42.3\%). Reference implementation: \texttt{code/clear\_protocol.py};
+generated cards: \texttt{results/CLEAR\_CARDS.md}.
+
+\input{clear_appendix_tables.tex}
 
 \end{document}

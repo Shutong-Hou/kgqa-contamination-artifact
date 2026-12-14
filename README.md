@@ -1,13 +1,17 @@
-﻿# Artifact: Two Channels of Benchmark Contamination in Multi-Hop KGQA (anonymous)
+# Artifact: Two Channels of Benchmark Contamination in Multi-Hop KGQA (anonymous)
 
 Layout (all paths in the paper's appendices are relative to this root):
 - code/    : audit, inference, analysis, and figure scripts (python, stdlib + torch/transformers/matplotlib)
 - plan/    : preregistrations (decision bands frozen before data) + preregistration documents
 - paper/   : LaTeX submission source (SIGIR), online appendix, auto-generated
              appendix tables, figures
-- results/ : summary csv/json + per-question dumps (e2_dump 24 ordered + 18 shuffle runs, e4_dump, e4_metaqa_full, bullet3_* 14+ runs)
+- results/ : summary csv/json + per-question dumps (e2_dump 24 ordered + 18 shuffle
+             runs, e4_dump, e4_metaqa_full, bullet3_* 14+ runs)
 - data/    : frozen decontamination/randomdrop ID lists, bucket metadata caches
 - logs/    : audit logs
+- results/clear_validation/ : CLEAR protocol validation JSONs (15-experiment bootstrap,
+  external clean leaderboards, order randomization, power simulation); run
+  code/clear_protocol.py to regenerate results/CLEAR_CARDS.md
 
 Reproduction order:
 1. env: python3 + torch/transformers (Qwen3-4B needs transformers>=4.51 in an isolated venv)
@@ -37,9 +41,3 @@ Note: scripts marked REFDATA read the upstream pipeline's original
 dumps (not redistributed for licensing reasons); set the REFDATA
 environment variable to a local copy to re-run them end to end.
 All result files needed to verify the paper's numbers are included.
-
-Note: scripts marked REFDATA read the upstream pipeline's original
-dumps (not redistributed for licensing reasons); set the REFDATA
-environment variable to a local copy to re-run them end to end.
-All result files needed to verify the paper's numbers are included.
-
