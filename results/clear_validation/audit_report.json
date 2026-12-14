@@ -1,0 +1,306 @@
+{
+ "passed": 75,
+ "total": 75,
+ "checks": [
+  {
+   "ok": true,
+   "msg": "bootstrap_validation contains 15 experiments (got 15)"
+  },
+  {
+   "ok": true,
+   "msg": "R-vs-A win/tie/loss matches summary [12, 2, 1]"
+  },
+  {
+   "ok": true,
+   "msg": "R-vs-B win/tie/loss matches summary [13, 2, 0]"
+  },
+  {
+   "ok": true,
+   "msg": "mean deltas match per-experiment values"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute webqsp_8sys tau_A: +0.909241 vs +0.909241"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute webqsp_8sys tau_B: +0.571429 vs +0.571429"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute webqsp_8sys tau_R: +1.000000 vs +1.000000"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute cwq_8sys tau_A: -0.109109 vs -0.109109"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute cwq_8sys tau_B: +0.214286 vs +0.214286"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute cwq_8sys tau_R: +0.214286 vs +0.214286"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute metaqa_8sys tau_A: +0.691023 vs +0.691023"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute metaqa_8sys tau_B: +0.642857 vs +0.642857"
+  },
+  {
+   "ok": true,
+   "msg": "independent recompute metaqa_8sys tau_R: +0.785714 vs +0.785714"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_8sys"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_14sys"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_15sys"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_hop1"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_hop2"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_qlen_short"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_qlen_mid"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_qlen_long (point just outside CI border: webqsp_qlen_long)"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_pool_trunc"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for webqsp_pool_full"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for cwq_8sys"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for cwq_9sys"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for cwq_hop1"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for cwq_hop2"
+  },
+  {
+   "ok": true,
+   "msg": "CI sane / covers point delta for metaqa_8sys"
+  },
+  {
+   "ok": true,
+   "msg": "external leaderboards have 15 and 9 systems"
+  },
+  {
+   "ok": true,
+   "msg": "external CWQ9 clean rank: GNN-RAG 1, qwen2.5-R2 2, 0.19B-R1 8"
+  },
+  {
+   "ok": true,
+   "msg": "internal 8-system CWQ clean rank matches paper (Q2.5-R2 1, Q3-R2 2, 0.19B 6-7)"
+  },
+  {
+   "ok": true,
+   "msg": "sub-bucket validation has 9 buckets"
+  },
+  {
+   "ok": true,
+   "msg": "sub-buckets: top raw != clean in 7/9 (expected 7)"
+  },
+  {
+   "ok": true,
+   "msg": "order validation ordered/shuffled means match dumps for all 6 configs"
+  },
+  {
+   "ok": true,
+   "msg": "power simulation coverage in [0.90,1.0]: 0.919-1.000"
+  },
+  {
+   "ok": true,
+   "msg": "LongHop: 1391 test, 1316 overlap (rho=0.9461), 75 clean"
+  },
+  {
+   "ok": true,
+   "msg": "all python files parse (bad: [])"
+  },
+  {
+   "ok": true,
+   "msg": "all cite keys defined (missing: [])"
+  },
+  {
+   "ok": true,
+   "msg": "wang2016selection cited and defined"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains 12wins,2ties,1loss"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains 13wins,2ties,0losses"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains +0.107"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains +0.191"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains WebQSP&$+0.909$&$+1.000$&$+0.091$&$+0.429$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains CWQ&$-0.109$&$+0.214$&$+0.323$&$0.000$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains MetaQA&$+0.691$&$+0.786$&$+0.095$&$+0.143$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains [0.401,0.511]"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains rankCI$[4,7]$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains 7.8pt"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains $r^*=0.368$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains 0.304"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains $[2,2]$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains \\texttt{ext-BERT-plain}"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has no stale example CI [0.407,0.514]"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has no stale r=-0.85/slope -0.64"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF is 8 pages (got 8)"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains fromdiagnosistoprotocol"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains clear"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains 12wins,2ties,1loss"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains 13wins,2ties,0losses"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains 0.401,0.511"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains 7.8pt"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text contains anonymous.4open"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF has no ?? and no stale CI"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF is 6 pages (got 6)"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains clearr"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains subbuckets"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains longhop"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains webqsp,15systems"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains cwq,9systems"
+  },
+  {
+   "ok": true,
+   "msg": "main compile log clean"
+  },
+  {
+   "ok": true,
+   "msg": "artifact leak scan clean (leaks: [])"
+  },
+  {
+   "ok": true,
+   "msg": "artifact has clear_protocol.py"
+  },
+  {
+   "ok": true,
+   "msg": "artifact has CLEAR_CARDS.md"
+  },
+  {
+   "ok": true,
+   "msg": "artifact CLEAR card example row matches main paper [0.401,0.511], rank [4,7]"
+  }
+ ]
+}

@@ -290,6 +290,22 @@ averaging $K$ orders reduces order-noise variance by $1-1/K$ (66.7\% at $K{=}3$,
 SE by 42.3\%). Reference implementation: \texttt{code/clear\_protocol.py};
 generated cards: \texttt{results/CLEAR\_CARDS.md}.
 
+\textbf{C2 sub-buckets.} Table~\ref{tab:subbuckets} repeats the clean-residue
+leaderboard within hop, question-length and pool-size buckets. As the power rule
+predicts, sub-buckets are small ($n_{\text{cc}}$ 34--281 on WebQSP, 205--437 on
+CWQ): the clean top differs from the raw top in 7/9 buckets, but rank intervals
+are wide (e.g., WebQSP long-question bucket: clean top rank CI $[1,5]$, only
+3/28 system pairs statistically resolved) and minimum detectable gaps are
+8--24pt (WebQSP) and 4--10pt (CWQ). We therefore report sub-buckets as a
+power-limited robustness check, not as fine-grained ranking claims.
+
+\textbf{Fourth-benchmark capacity check.} On LongHop-KG (5--12 hops, Wikidata
+QIDs; 11,349 train / 1,391 test), exact answer-entity overlap gives
+$\rho=0.946$ (1,316/1,391 test answers in train gold) and a clean residue of
+75/1,391 (5.4\%). No per-question system dumps exist for this benchmark in our
+artifact, so no CLEAR card is claimed; the check shows the high-leakage capacity
+profile extends to an additional multi-hop benchmark.
+
 \input{clear_appendix_tables.tex}
 
 \end{document}

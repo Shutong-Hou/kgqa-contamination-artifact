@@ -633,10 +633,11 @@ removed exactly. Report clean coverage-conditional precision
 $r^*_i=P[\text{hit}\mid\text{covered},q\in Q_0]$ with a bootstrap rank interval and
 exposure gap $\Delta_i=r^{\text{exp}}_i-r^*_i$ as the channel-one tax. C2 defines
 the target estimand rather than competing with it; its validation is materiality,
-resolvability and power. On CWQ, where raw ranking is most inverted, CLEAR's clean
-leaderboard places qwen2.5-7b-R2 first ($r^*=0.368$, rank CI $[1,1]$) and
-qwen3-4b-R2 second ($0.304$, $[2,2]$), while both in-domain 0.19B systems fall from
-raw ranks 1--2 to 6--7 ($\Delta=0.37$--$0.40$ vs.\ 0.04--0.10 for LLMs). On
+resolvability and power. On the 8-system CWQ leaderboard, where raw ranking is most
+inverted, CLEAR's clean ranking places qwen2.5-7b-R2 first ($r^*=0.368$, rank CI
+$[1,1]$) and qwen3-4b-R2 second ($0.304$, $[2,2]$), while both in-domain 0.19B
+systems fall from raw ranks 1--2 to 6--7 ($\Delta=0.37$--$0.40$ vs.\ 0.04--0.10 for
+LLMs). On
 15-system WebQSP, \texttt{ext-BERT-plain} drops from rank 5 to 13 ($\Delta=0.28$)
 while GNN-RAG stays first ($[1,1]$). Rank intervals replace point-rank
 pseudo-precision with tiers: WebQSP's top-2 have $r^*=0.565$ and $0.559$ with rank
