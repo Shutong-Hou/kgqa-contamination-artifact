@@ -44,6 +44,16 @@ $\hits$ but not $\lcs$; (b) $r_{\mem}$ shifts $\lcs$ but not $\hits$. \hfill$\sq
 $\lcs_i=r-r_{\mem}$ ties. (b) $\hits_i=cr$ ties;
 $\lcs_i=r-r_{\mem,i}$ orders by $-r_{\mem}$. \hfill$\square$
 
+\emph{Proposition 6.} (a) For $q\in Q_0$ we have $G(q)\cap\Etrain=\emptyset$;
+since $\mem(q)\in C(q)\cap(\Etrain\cup\{\bot\})$, a hit $\mem(q)\in G(q)$ is
+impossible, hence $\mem=0$ on $Q_0$. Restricting Proposition 1 to $Q_0$ gives
+$\hits=c\cdot r$ with $r^*=r|_{Q_0}$. (b) Fix $q$ with pool $C(q)$ and apply a
+uniform random permutation. A position-only policy selects a uniformly random
+element of $C(q)$, so its expected hit is $|G(q)\cap C(q)|/|C(q)|$, the
+random-within-pool floor; any excess is content-dependent. For $K$ independent
+permutations with order-induced variance $\sigma^2$, the mean has variance
+$\sigma^2/K$. \hfill$\square$
+
 \section{B. Full sextuples and LLM-DID details}
 \label{app:tables}
 \input{appendix_tables.tex}
@@ -288,7 +298,11 @@ Order-randomization diagnostics (18 WebQSP runs): shuffled-score SD is
 (Hits@1) and 0.822 ($r^*$), ordered-vs-3-seed-mean $\tau$ is 0.60 and 0.73;
 averaging $K$ orders reduces order-noise variance by $1-1/K$ (66.7\% at $K{=}3$,
 SE by 42.3\%). Reference implementation: \texttt{code/clear\_protocol.py};
-generated cards: \texttt{results/CLEAR\_CARDS.md}.
+generated cards: \texttt{results/CLEAR\_CARDS.md}. Identity/NC1 audit: the
+decomposition residual is at most $5.6\times10^{-17}$ across all 15 experiments
+and 9 sub-buckets, and the within-pool null control passes on all 29
+shared-pool groups (pool-signature grouping; CWQ's 0.19B native pool is a
+separate group from the LLM walker pool).
 
 \textbf{C2 sub-buckets.} Table~\ref{tab:subbuckets} repeats the clean-residue
 leaderboard within hop, question-length and pool-size buckets. As the power rule

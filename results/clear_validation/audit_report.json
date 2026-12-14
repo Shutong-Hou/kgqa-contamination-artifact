@@ -1,6 +1,6 @@
 {
- "passed": 75,
- "total": 75,
+ "passed": 82,
+ "total": 82,
  "checks": [
   {
    "ok": true,
@@ -144,6 +144,14 @@
   },
   {
    "ok": true,
+   "msg": "identity max residual < 1e-12 (got 5.55e-17)"
+  },
+  {
+   "ok": true,
+   "msg": "NC1 passes on all 29 shared-pool groups (groups=29, failures=0)"
+  },
+  {
+   "ok": true,
    "msg": "LongHop: 1391 test, 1316 overlap (rho=0.9461), 75 clean"
   },
   {
@@ -213,6 +221,26 @@
   {
    "ok": true,
    "msg": "main tex contains \\texttt{ext-BERT-plain}"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token Candidate-constrainedrankingunderliesevaluation"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token Task-agnosticscope"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token Clean-residueandorder-averagingproperties"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token 29shared-poolgroups"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token graph-neuralretrieval"
   },
   {
    "ok": true,

@@ -1,0 +1,113 @@
+{
+ "n_experiments": 15,
+ "max_abs_residual_overall": 5.551115123125783e-17,
+ "nc1_groups_checked": 29,
+ "nc1_failures": [],
+ "per_experiment": [
+  {
+   "experiment": "webqsp_8sys",
+   "n_q": 1627,
+   "n_systems": 8,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_14sys",
+   "n_q": 1627,
+   "n_systems": 14,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_15sys",
+   "n_q": 1627,
+   "n_systems": 15,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 3
+  },
+  {
+   "experiment": "webqsp_hop1",
+   "n_q": 1057,
+   "n_systems": 8,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_hop2",
+   "n_q": 489,
+   "n_systems": 8,
+   "max_abs_residual": 0.0,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_qlen_short",
+   "n_q": 564,
+   "n_systems": 8,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_qlen_mid",
+   "n_q": 564,
+   "n_systems": 8,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_qlen_long",
+   "n_q": 499,
+   "n_systems": 8,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "webqsp_pool_trunc",
+   "n_q": 125,
+   "n_systems": 8,
+   "max_abs_residual": 0.0,
+   "nc1_groups": 1
+  },
+  {
+   "experiment": "webqsp_pool_full",
+   "n_q": 1502,
+   "n_systems": 8,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 2
+  },
+  {
+   "experiment": "cwq_8sys",
+   "n_q": 3520,
+   "n_systems": 8,
+   "max_abs_residual": 2.7755575615628914e-17,
+   "nc1_groups": 4
+  },
+  {
+   "experiment": "cwq_9sys",
+   "n_q": 3520,
+   "n_systems": 9,
+   "max_abs_residual": 2.7755575615628914e-17,
+   "nc1_groups": 5
+  },
+  {
+   "experiment": "cwq_hop1",
+   "n_q": 1341,
+   "n_systems": 9,
+   "max_abs_residual": 5.551115123125783e-17,
+   "nc1_groups": 5
+  },
+  {
+   "experiment": "cwq_hop2",
+   "n_q": 1466,
+   "n_systems": 9,
+   "max_abs_residual": 2.7755575615628914e-17,
+   "nc1_groups": 5
+  },
+  {
+   "experiment": "metaqa_8sys",
+   "n_q": 14274,
+   "n_systems": 8,
+   "max_abs_residual": 0.0,
+   "nc1_groups": 2
+  }
+ ]
+}

@@ -33,12 +33,13 @@ Exactly Recomputable Decomposition, Measurement, and the Boundary of Correction}
 
 \begin{document}
 \begin{abstract}
-Multi-hop knowledge-graph question answering (KGQA) leaderboards rank systems by
-Hits@1 on test splits whose answer entities recur in training data. We show that
-this score admits an \emph{exact}, recomputable decomposition
+Candidate-constrained ranking underlies evaluation from multi-hop knowledge-graph
+question answering (KGQA) to open-domain QA and reranking, and its standard
+Hits@1 score conflates coverage, memorization, and selection ability. We show that
+any such score admits an \emph{exact}, recomputable decomposition
 $\hits = \mem + c\cdot\lcs$, where $c$ is candidate coverage and $\mem$ is the
 score of a zero-training frequency lookup over the candidate pool. Auditing three
-standard benchmarks, we find the leakage channels are \emph{not} uniform:
+standard KGQA benchmarks, we find the leakage channels are \emph{not} uniform:
 on MetaQA-3hop a zero-training lookup recovers 27.0\% of Hits@1 and nearly all
 test answers appear in training gold; on WebQSP/CWQ the memorization channel
 instead dominates a fine-tuned 0.19B system's apparent selection advantage
@@ -196,10 +197,14 @@ controls, and it yields a protocol. Fano-style capacity bounds
 \cite{kgragpitfalls2025} audits dataset quality without decomposition.
 KGQA methods themselves (ToG \cite{tog2023}, PoG \cite{pog2024}, RoG
 \cite{rog2023}, GNN-RAG \cite{gnnrag2024}, SubgraphRAG \cite{subgraphrag2024})
-are the population being audited. To our knowledge, this is the first unified,
-post-hoc evaluation protocol for KGQA that jointly addresses coverage bias,
-split memorization, and candidate-order position bias, grounded in an exact
-algebraic decomposition.
+are the population being audited. Prior work has individually observed answer
+overlap, coverage bias, or LLM position preference in separate tasks; our
+contribution is not to discover these phenomena but to unify them into one exact
+algebraic decomposition, quantify both channels with quasi-causal controls,
+characterize the boundary of correction, and deliver a zero-cost, post-hoc
+protocol applicable to existing prediction dumps. To our knowledge, this is the
+first unified post-hoc evaluation protocol for KGQA that jointly addresses
+coverage bias, split memorization, and candidate-order position bias.
 
 % =====================================================================
 \section{Preliminaries and Exactly Recomputable Decomposition}
@@ -229,6 +234,12 @@ out-of-candidate rate is reported. \lcs{} is a \emph{within-pool} measure: it
 quantifies selection quality under one fixed retrieval configuration, and
 neither \mem{} nor \lcs{} is comparable across retrievers or pool budgets.
 
+\emph{Task-agnostic scope}: the definitions above use only $(Q,G,C,M)$ and a
+frequency source; KGQA instantiates the source with train-gold entities, while
+other candidate-constrained tasks (e.g., open-domain QA) may substitute corpus or
+entity frequency. Propositions 1--5 depend only on set relations and therefore
+hold verbatim for any candidate-constrained ranking task.
+
 \begin{proposition}[Coverage decomposition]
 If $M(q)\in C(q)$ for all non-abstain outputs, $\hits = c\cdot r$.
 \end{proposition}
@@ -251,12 +262,23 @@ to $r_{\mem}$ while \lcs{} shifts by $-\Delta r_{\mem}$.
 (b) Same $c$, same $r$, $r_{\mem,1}<r_{\mem,2}$: Hits@1 ties, \lcs{} prefers
 system 1.
 \end{proposition}
+\begin{proposition}[Clean-residue and order-averaging properties]
+(a) On the answer-disjoint clean residue $Q_0=\{q:G(q)\cap\Etrain=\emptyset\}$,
+$\mem=0$ for every system and $\hits=c\cdot r$ holds with $r^*=r|_{Q_0}$.
+(b) Under uniform random candidate permutations, a position-only policy has
+expected hit equal to the random-within-pool floor; averaging $K$ independent
+permutations reduces any order-dependent variance component to $1/K$ of its
+single-order value.
+\end{proposition}
 Proofs are one-to-three lines each (online appendix). Propositions 1--3 are definitional
 identities; their value is exposing the two levers --- coverage and memory ---
 that a raw score silently mixes. Proposition 5 has an immediate consequence we
 exploit in \S\ref{sec:e4}: \emph{within a shared candidate pool, \lcs-based
 ranking coincides with Hits@1 ranking}; all correction leverage across systems
-must come from pool differences.
+must come from pool differences. The identity holds to floating-point precision
+across all 15 ranking experiments and 9 sub-buckets (max absolute residual
+$5.6\times10^{-17}$), and the within-pool null control passes on all 29
+shared-pool groups (online appendix).
 
 \begin{figure*}[t]
 \centering
@@ -576,7 +598,10 @@ order-Randomized evaluation), a model-agnostic, zero-retraining, zero-rewriting
 evaluation protocol for candidate-constrained ranking. Validated across 15 audited
 ranking experiments on three benchmarks, CLEAR ranks consistently closer to
 clean-selection ability than raw Hits@1 (12 wins, 2 ties, 1 loss) and than \lcs{}
-(13 wins, 2 ties, 0 losses), with no model modification or new annotation. \lcs{}
+(13 wins, 2 ties, 0 losses), with no model modification or new annotation. The
+experiments span recurrent (RWKV7 walker), transformer reader/encoder
+(BERT/T5/Qwen), graph-neural retrieval (GNN-RAG) and instruction-tuned LLM
+systems. \lcs{}
 remains a \emph{diagnostic} ($\mem,\kappa,\rho$ and exposure gap $\Delta$): it
 isolates memorization for inspection but subtracts a pool-dependent baseline; the
 protocol separates diagnosis from ranking (C1--C3 and the report card in
@@ -772,7 +797,8 @@ published family (0.239--0.268); used for relative ranking only. (7) Test sizes
 1{,}627/3{,}520/14{,}274 vs.\ canonical 1{,}628/3{,}531/$-$. (8) CLEAR's
 clean-residue ranking is power-limited on small residues (MetaQA resolves only
 4--7pt gaps); candidate-order averaging is validated on WebQSP LLM candidate
-lists, and pipeline-level order randomization remains future work. (9) This work
+lists, and pipeline-level order randomization remains future work; tiny pools
+(median 3, as in GNN-RAG) offer negligible correction leverage. (9) This work
 focuses on candidate-constrained ranking evaluations; it does not address
 open-generation QA systems where answers are not bounded by a retrieval pool.
 
