@@ -1,6 +1,6 @@
 {
- "passed": 82,
- "total": 82,
+ "passed": 88,
+ "total": 88,
  "checks": [
   {
    "ok": true,
@@ -152,6 +152,22 @@
   },
   {
    "ok": true,
+   "msg": "judge identity residual <1e-12 (got 5.55e-17)"
+  },
+  {
+   "ok": true,
+   "msg": "judge DID positive with CIs excluding 0 in all orders"
+  },
+  {
+   "ok": true,
+   "msg": "judge position concentration drops under shuffling"
+  },
+  {
+   "ok": true,
+   "msg": "adding judge to 9-system leaderboard leaves tau_R = 1.0"
+  },
+  {
+   "ok": true,
    "msg": "LongHop: 1391 test, 1316 overlap (rho=0.9461), 75 clean"
   },
   {
@@ -244,6 +260,10 @@
   },
   {
    "ok": true,
+   "msg": "main tex contains framework/theory token listwiseLLM-judgepilot"
+  },
+  {
+   "ok": true,
    "msg": "main tex has no stale example CI [0.407,0.514]"
   },
   {
@@ -309,6 +329,10 @@
   {
    "ok": true,
    "msg": "supplementary PDF contains cwq,9systems"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains llmasjudgepilot"
   },
   {
    "ok": true,

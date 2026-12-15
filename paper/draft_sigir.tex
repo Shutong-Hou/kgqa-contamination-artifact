@@ -693,7 +693,11 @@ independent seeds, averaging $K$ orders reduces order-noise variance by $1-1/K$
 (66.7\% at $K{=}3$; SE by 42.3\%); $K{=}4$ adds only 8.3pp for 33\% more inference.
 Across runs the shuffled-score SD is 0.10--1.39$\times$ the binomial sampling SE and
 single-order rankings are unstable (ordered-vs-3-seed-mean $\tau=0.60$--$0.73$), so
-we recommend $K{=}3$ as the cost-benefit knee.
+we recommend $K{=}3$ as the cost-benefit knee. An independent listwise LLM-judge
+pilot (Qwen2.5-7B-Instruct, WebQSP pool-50, 1{,}627 questions; online appendix)
+reproduces the pattern: top-10 picks fall from 76\% to 31--34\%, first-position
+picks from 41\% to 5\%, and judge LLM-DID from 16.4pt to 9.8--10.8pt (all shuffled
+CIs exclude 0; identity residual $5.6\times10^{-17}$).
 
 \begin{table}[t]
 \centering

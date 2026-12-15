@@ -322,4 +322,43 @@ profile extends to an additional multi-hop benchmark.
 
 \input{clear_appendix_tables.tex}
 
+\section{J. LLM-as-judge pilot (WebQSP, pool-50)}
+\label{app:judge}
+Protocol frozen in the artifact (\texttt{llm\_judge/prereg.md}): Qwen2.5-7B-Instruct (same
+zero-training LLM) is used as a listwise judge over the stored WebQSP top-50 panel
+pool, prompted to output the top-5 candidate numbers in ranked order; the first
+number is scored as the selected answer (parse rate 99.2\%). All 1,627 test
+questions were run under the stored order and two seeded candidate-order
+permutations (42 and 2026); pool content was verified unchanged per question
+(integrity mismatches = 0).
+
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{LLM-as-judge pilot (Qwen2.5-7B-Instruct, WebQSP pool-50, $n{=}1{,}627$).
+$c=0.644$ and $\mem=0.077$ are pool properties; LC$=$Hits@1$/c$--Mem$/c$.
+DID $=$ [hit(exp)$-$hit(clean)]$-$[rand(exp)$-$rand(clean)], bootstrap 95\% CI
+(1000 resamples $\times$ 3 seeds). Identity residual $|$Hits$-({\mem}+c\cdot$LC$)|$
+$\le 5.6\times10^{-17}$ in all orders.}
+\label{tab:judge}
+\begin{tabular}{lcccccc}
+\toprule
+Order & Hits@1 & top-10 rate & first-pos rate & $r^*$ & exposure gap & DID (pt) [95\% CI] \\
+\midrule
+stored order & 0.446 & 0.761 & 0.408 & 0.597 & $+0.136$ & 16.4 [11.4, 21.3] \\
+shuffled 42 & 0.337 & 0.314 & 0.052 & 0.471 & $+0.076$ & 9.8 [5.1, 14.7] \\
+shuffled 2026 & 0.318 & 0.337 & 0.051 & 0.423 & $+0.103$ & 10.8 [6.3, 15.3] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The judge replicates the candidate-order pattern: top-10 picks fall from 76.1\% to
+31.4--33.7\%, first-position picks from 40.8\% to 5.1\%, and the judge LLM-DID falls
+from 16.4pt to 9.8--10.8pt (all shuffled CIs exclude 0); the position-share upper
+bound is 37.0\% and a significant order-independent component remains. The judge's
+clean-residue precision ($r^*=0.597$) exceeds the single-choice Qwen2.5-7B-R2
+system on the same pool ($0.565$), and adding the judge to the WebQSP leaderboard
+leaves $\tau_R=1.000$ while raw $\tau_A$ moves from $0.909$ to $0.930$ and LC
+$\tau_B$ from $0.571$ to $0.556$. This is a single-model, single-benchmark pilot;
+it validates mechanism transfer, not a general LLM-judge claim.
+
 \end{document}
