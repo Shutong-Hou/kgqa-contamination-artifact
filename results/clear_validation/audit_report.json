@@ -1,6 +1,6 @@
 {
- "passed": 88,
- "total": 88,
+ "passed": 92,
+ "total": 92,
  "checks": [
   {
    "ok": true,
@@ -184,6 +184,10 @@
   },
   {
    "ok": true,
+   "msg": "LLM-era evaluation bias references cited and defined"
+  },
+  {
+   "ok": true,
    "msg": "main tex contains 12wins,2ties,1loss"
   },
   {
@@ -240,7 +244,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token Candidate-constrainedrankingunderliesevaluation"
+   "msg": "main tex contains framework/theory token retrieval-augmentedgeneration,LLM-as-judgeassessment"
   },
   {
    "ok": true,
@@ -260,7 +264,15 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token listwiseLLM-judgepilot"
+   "msg": "main tex contains framework/theory token LLM-as-judgepilot"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token EvaluationbiasesintheLLMera"
+  },
+  {
+   "ok": true,
+   "msg": "main tex abstract has LLM-era opening"
   },
   {
    "ok": true,
@@ -272,7 +284,7 @@
   },
   {
    "ok": true,
-   "msg": "main PDF is 8 pages (got 8)"
+   "msg": "main PDF is 9 pages (got 9)"
   },
   {
    "ok": true,
@@ -336,7 +348,11 @@
   },
   {
    "ok": true,
-   "msg": "main compile log clean"
+   "msg": "supplementary PDF contains correctiontargetscompared"
+  },
+  {
+   "ok": true,
+   "msg": "main compile log clean (negligible vbox: [1.11176])"
   },
   {
    "ok": true,

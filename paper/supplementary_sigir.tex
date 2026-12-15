@@ -320,6 +320,26 @@ $\rho=0.946$ (1,316/1,391 test answers in train gold) and a clean residue of
 artifact, so no CLEAR card is claimed; the check shows the high-leakage capacity
 profile extends to an additional multi-hop benchmark.
 
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Correction targets compared at the 8-system benchmark level (truth $r^*$;
+$\Delta\tau$ is versus raw Hits@1 on the same benchmark). ``diagnostic'' means the
+channel is measured but not used as a single subtracted ranking scalar. CLEAR's C2
+defines the clean-selection target rather than competing with it, and C3 is
+validated by candidate-order randomization (Table~\ref{tab:judge}).}
+\label{tab:methodcompare}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Coverage & Memory & Position & WebQSP $\Delta\tau$ & CWQ $\Delta\tau$ & MetaQA $\Delta\tau$ & Note \\
+\midrule
+Raw Hits@1 & --- & --- & --- & 0 & 0 & 0 & baseline \\
+R $=$ Hits@1$/c$ (C1) & yes & diagnostic & --- & $+0.091$ & $+0.323$ & $+0.095$ & 12W/2T/1L over 15 exps; worst $-0.042$ \\
+LC-Score & --- & diagnostic & --- & $-0.338$ & $+0.323$ & $-0.048$ & harmful on WebQSP \\
+CLEAR (C1+C2+C3) & yes & yes (C2) & yes (C3) & --- & --- & --- & C2 target $r^*$; C3 order-avg (judge DID 16.4$\to$9.8/10.8pt) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \input{clear_appendix_tables.tex}
 
 \section{J. LLM-as-judge pilot (WebQSP, pool-50)}

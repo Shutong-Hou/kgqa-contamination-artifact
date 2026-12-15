@@ -33,13 +33,14 @@ Exactly Recomputable Decomposition, Measurement, and the Boundary of Correction}
 
 \begin{document}
 \begin{abstract}
-Candidate-constrained ranking underlies evaluation from multi-hop knowledge-graph
-question answering (KGQA) to open-domain QA and reranking, and its standard
-Hits@1 score conflates coverage, memorization, and selection ability. We show that
-any such score admits an \emph{exact}, recomputable decomposition
-$\hits = \mem + c\cdot\lcs$, where $c$ is candidate coverage and $\mem$ is the
-score of a zero-training frequency lookup over the candidate pool. Auditing three
-standard KGQA benchmarks, we find the leakage channels are \emph{not} uniform:
+In the era of large language models, candidate-constrained ranking underlies
+evaluation across retrieval-augmented generation, LLM-as-judge assessment, and
+multi-hop knowledge-graph question answering (KGQA); its standard Hits@1 score
+conflates coverage, memorization, and selection ability. Any such score admits
+an \emph{exact}, recomputable decomposition $\hits = \mem + c\cdot\lcs$, where
+$c$ is coverage and $\mem$ is a zero-training frequency lookup over the candidate
+pool. Auditing three standard KGQA benchmarks, we find the leakage channels are
+\emph{not} uniform:
 on MetaQA-3hop a zero-training lookup recovers 27.0\% of Hits@1 and nearly all
 test answers appear in training gold; on WebQSP/CWQ the memorization channel
 instead dominates a fine-tuned 0.19B system's apparent selection advantage
@@ -205,6 +206,13 @@ characterize the boundary of correction, and deliver a zero-cost, post-hoc
 protocol applicable to existing prediction dumps. To our knowledge, this is the
 first unified post-hoc evaluation protocol for KGQA that jointly addresses
 coverage bias, split memorization, and candidate-order position bias.
+
+\paragraph{Evaluation biases in the LLM era.} LLM-as-judge protocols inherit
+position and self-preference biases \cite{zheng2023judge,wang2023fair}, while RAG
+evaluation couples retrieval quality with answer quality \cite{ragas2023}. These
+works identify individual biases; our decomposition separates coverage,
+memorization and position in one exact identity and adds a post-hoc protocol that
+also applies to candidate-list LLM scoring (pilot in \S\ref{sec:clear}).
 
 % =====================================================================
 \section{Preliminaries and Exactly Recomputable Decomposition}
@@ -693,11 +701,20 @@ independent seeds, averaging $K$ orders reduces order-noise variance by $1-1/K$
 (66.7\% at $K{=}3$; SE by 42.3\%); $K{=}4$ adds only 8.3pp for 33\% more inference.
 Across runs the shuffled-score SD is 0.10--1.39$\times$ the binomial sampling SE and
 single-order rankings are unstable (ordered-vs-3-seed-mean $\tau=0.60$--$0.73$), so
-we recommend $K{=}3$ as the cost-benefit knee. An independent listwise LLM-judge
-pilot (Qwen2.5-7B-Instruct, WebQSP pool-50, 1{,}627 questions; online appendix)
-reproduces the pattern: top-10 picks fall from 76\% to 31--34\%, first-position
-picks from 41\% to 5\%, and judge LLM-DID from 16.4pt to 9.8--10.8pt (all shuffled
-CIs exclude 0; identity residual $5.6\times10^{-17}$).
+we recommend $K{=}3$ as the cost-benefit knee.
+
+\paragraph{LLM-as-judge pilot.} A listwise judge (Qwen2.5-7B-Instruct, WebQSP
+pool-50, 1{,}627 questions; online appendix) does not escape this discipline:
+under the stored order Hits@1 is 0.446, top-10 picks are 76\%, first-position
+picks 41\%, and judge LLM-DID is 16.4pt [11.4, 21.3]; under two shuffled orders
+Hits@1 falls to 0.337/0.318, top-10 to 31--34\%, first-position to 5\%, and DID to
+9.8/10.8pt (CIs exclude 0), giving a position-share upper bound of 37\%. Judge
+clean precision ($r^*=0.597$) exceeds single-choice Qwen2.5-R2 on the same pool
+($0.565$); adding the judge to the leaderboard keeps $\tau_R=1.000$ while $\tau_A$
+moves $0.909\to0.930$ and $\tau_B$ $0.571\to0.556$; identity residual is
+$5.6\times10^{-17}$. LLM-as-judge therefore transfers rather than eliminates
+position and popularity priors; order averaging mitigates this class of artifacts
+without new annotation.
 
 \begin{table}[t]
 \centering
@@ -823,7 +840,9 @@ constrained to a candidate pool --- open-domain QA over retrieved passages,
 dense-retrieval reranking, recommendation top-$k$ --- admits the same
 $\hits=\mem+c\cdot\lcs$ audit with its own frequency baseline. Immediate future
 work includes validating the CLEAR protocol on open-domain QA benchmarks, where
-the same coverage--memorization--selection decomposition applies directly. For benchmark
+the same coverage--memorization--selection decomposition applies directly; the
+framework also offers a standardized path to calibrating RAG evaluation,
+LLM-as-judge assessment, and recommendation ranking in the LLM era. For benchmark
 maintainers the resulting protocol is mechanical: declare the target axis; report
 $(c,r)$ with $c$ separate; rank by coverage-conditional precision $r$, or by
 clean-residue $r^*$ with bootstrap rank intervals where the residue is
@@ -838,7 +857,7 @@ All protocols, bands, dumps, checkpoints, and the online appendix are open-sourc
 so every number here is a command away.
 
 % =====================================================================
-\begin{thebibliography}{30}
+\begin{thebibliography}{33}
 \bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}. arXiv:2511.10240.
 \bibitem{rog2023} Luo et al. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
 \bibitem{gnnrag2024} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning. arXiv:2405.20139.
@@ -869,6 +888,9 @@ so every number here is a command away.
 \bibitem{yang2023} Yang et al. Rethinking Benchmark and Contamination for Language Models with Rephrased Samples. arXiv:2311.04850.
 \bibitem{balloccu2024} Balloccu et al. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}. arXiv:2402.03927.
 \bibitem{wang2016selection} Wang, Bendersky, Metzler, and Najork. Learning to Rank with Selection Bias in Personal Search. \emph{SIGIR 2016}.
+\bibitem{zheng2023judge} Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. \emph{NeurIPS 2023}. arXiv:2306.05685.
+\bibitem{wang2023fair} Wang et al. Large Language Models are not Fair Evaluators. \emph{ACL 2024}. arXiv:2305.17926.
+\bibitem{ragas2023} Es et al. RAGAS: Automated Evaluation of Retrieval Augmented Generation. arXiv:2309.15217.
 \end{thebibliography}
 
 \end{document}
