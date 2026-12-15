@@ -1,6 +1,6 @@
 {
- "passed": 92,
- "total": 92,
+ "passed": 94,
+ "total": 94,
  "checks": [
   {
    "ok": true,
@@ -165,6 +165,10 @@
   {
    "ok": true,
    "msg": "adding judge to 9-system leaderboard leaves tau_R = 1.0"
+  },
+  {
+   "ok": true,
+   "msg": "NQ-open capacity: 3610 val, 2292 exposed (rho=0.6349), 1318 clean"
   },
   {
    "ok": true,
@@ -349,6 +353,10 @@
   {
    "ok": true,
    "msg": "supplementary PDF contains correctiontargetscompared"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains naturalquestionsopen"
   },
   {
    "ok": true,

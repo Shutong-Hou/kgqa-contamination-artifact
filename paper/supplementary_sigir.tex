@@ -320,6 +320,14 @@ $\rho=0.946$ (1,316/1,391 test answers in train gold) and a clean residue of
 artifact, so no CLEAR card is claimed; the check shows the high-leakage capacity
 profile extends to an additional multi-hop benchmark.
 
+{\sloppy
+\textbf{Cross-domain capacity check (NQ-open).} On the NaturalQuestions-open
+validation split (87,925 train / 3,610 validation; normalized answer-string
+overlap), $\rho=0.635$ (2,292/3,610) and clean residue 1,318 (36.5\%)---the same
+answer-overlap regime as WebQSP ($\rho=0.639$). The release has no candidate pools
+or system dumps, so this is a channel-one capacity diagnostic only; full
+decomposition validation on open-domain QA remains future work.\par}
+
 \begin{table*}[t]
 \centering\scriptsize\setlength{\tabcolsep}{4pt}
 \caption{Correction targets compared at the 8-system benchmark level (truth $r^*$;

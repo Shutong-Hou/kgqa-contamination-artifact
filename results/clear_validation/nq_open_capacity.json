@@ -1,0 +1,43 @@
+{
+ "dataset": "google-research-datasets/nq_open",
+ "n_train": 87925,
+ "n_val": 3610,
+ "unique_train_normalized_answers": 57358,
+ "rho_answer_overlap": 0.6349030470914128,
+ "n_exposed": 2292,
+ "n_clean": 1318,
+ "clean_rate": 0.36509695290858724,
+ "clean_examples": [
+  {
+   "q": "when did the isle of wight become an island",
+   "answers": [
+    "during the last ice age"
+   ]
+  },
+  {
+   "q": "what is the hot coffee mod in san andreas",
+   "answers": [
+    "a normally inaccessible mini-game"
+   ]
+  },
+  {
+   "q": "what is the maximum data rate for the 802.11a standard select one",
+   "answers": [
+    "54 mbit/s"
+   ]
+  },
+  {
+   "q": "who sang i ran all the way home",
+   "answers": [
+    "the impalas"
+   ]
+  },
+  {
+   "q": "where did the last name wallace come from",
+   "answers": [
+    "a scottish surname"
+   ]
+  }
+ ],
+ "note": "answer-string overlap normalized (lowercase/whitespace); no candidate pools/system dumps in nq_open."
+}
