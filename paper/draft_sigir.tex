@@ -35,40 +35,27 @@ Exactly Recomputable Decomposition, Measurement, and the Boundary of Correction}
 \begin{abstract}
 In the era of large language models, candidate-constrained ranking underlies
 evaluation across retrieval-augmented generation, LLM-as-judge assessment, and
-multi-hop knowledge-graph question answering (KGQA); its standard Hits@1 score
-conflates coverage, memorization, and selection ability. Any such score admits
-an \emph{exact}, recomputable decomposition $\hits = \mem + c\cdot\lcs$, where
-$c$ is coverage and $\mem$ is a zero-training frequency lookup over the candidate
-pool. Auditing three standard KGQA benchmarks, we find the leakage channels are
-\emph{not} uniform:
-on MetaQA-3hop a zero-training lookup recovers 27.0\% of Hits@1 and nearly all
-test answers appear in training gold; on WebQSP/CWQ the memorization channel
-instead dominates a fine-tuned 0.19B system's apparent selection advantage
-(in-domain difference-in-differences of 23--40 points, 5/5 seeds), and a
-decontamination control upgrades this to a quasi-causal estimate. Zero-training
-LLMs, which never saw the train split, still score 14--19 points higher on
-exposed questions on WebQSP --- evidence of a second, popularity/world-knowledge
-channel that is mechanistically distinct from split memorization (half of its
-magnitude survives candidate-order randomization) and, we show, undetectable on
-a synthetic benchmark. Finally we \emph{characterize the
-boundary} of a coverage-normalized correction ($\lcs$-based model selection):
-across three leakage regimes the correction's effect on ranking agreement tracks
-how wrong the raw leaderboard already is ($r=-0.97$ over benchmarks, $r=-0.77$
-over ten ranking experiments including within-benchmark buckets): it is
-significantly harmful where raw ranking is near-perfect (WebQSP,
-$\Delta\tau=-0.34$), significantly beneficial where the leaderboard is polluted
-(CWQ, $\Delta\tau=+0.32$), and leverage-free where coverage saturates (MetaQA).
-The direction survives external validity: adding six external per-question
-prediction sets and the official GNN-RAG pipeline leaves WebQSP negative and CWQ
-positive. The correction acts on the selection channel only, never on coverage;
-all conclusions are pool-conditional --- $\lcs$ measures selection under one
-fixed retrieval configuration and is not comparable across retrievers. We
-translate the diagnosis into CLEAR, a post-hoc evaluation protocol (coverage
-conditioning, clean-residue ranking with rank intervals, candidate-order
-averaging) that improves ranking agreement with clean-selection truth by up to
-0.32 Kendall-$\tau$ without retraining or benchmark rewriting. All
-artifacts, per-question dumps, and preregistered decision bands are open-sourced
-(\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
+multi-hop KGQA; its Hits@1 conflates coverage, memorization, and selection. Any
+such score admits an \emph{exact}, recomputable decomposition
+$\hits=\mem+c\cdot\lcs$, where $c$ is coverage and $\mem$ is a deterministic,
+model-independent frequency lookup. Auditing three standard KGQA benchmarks,
+leakage channels are \emph{not} uniform: on MetaQA-3hop a zero-training lookup
+recovers 27.0\% of Hits@1 and 99.95\% of test answers occur in training gold; on
+WebQSP/CWQ an in-domain system's exposed-clean gap is 23--40 points (5/5 seeds),
+and decontamination makes this quasi-causal (5.5pt with decontaminated verifier,
+$\le0$pt full, vs.\ 23.4pt under equal-size random removal). Zero-training LLMs,
+with zero split memorization, still gain 14--19 points on exposed WebQSP
+questions --- a popularity/world-knowledge channel half of which survives
+candidate-order randomization and is undetectable on synthetic MetaQA (clean
+$n{=}407$). We \emph{characterize the boundary} of $\lcs$-based correction:
+benefit tracks raw leaderboard error ($r=-0.97$ across benchmarks, $r=-0.77$
+across ten experiments): harmful on WebQSP ($\Delta\tau=-0.34$), beneficial on
+CWQ ($+0.32$), leverage-free on MetaQA; it acts on selection only and is
+pool-conditional. CLEAR turns the diagnosis into a post-hoc protocol (coverage
+conditioning, clean-residue rank intervals, order averaging), improving
+agreement with clean-selection truth by up to 0.32 Kendall-$\tau$ without
+retraining or benchmark rewriting. Artifacts and preregistered bands are
+open-sourced (\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
 \end{abstract}
 
 \maketitle
@@ -248,6 +235,13 @@ other candidate-constrained tasks (e.g., open-domain QA) may substitute corpus o
 entity frequency. Propositions 1--5 depend only on set relations and therefore
 hold verbatim for any candidate-constrained ranking task.
 
+The contribution is not the algebra alone: $\mem$ is deterministic and
+model-independent (no estimation error), so it is an exact reference point ---
+the score any system must beat to show positive selection beyond frequency
+lookup. It is a reporting baseline, not a universal lower bound (Prop.~2 allows
+$\lcs<0$); treating $(c,\mem,\lcs)$ as mandatory reporting yields both the
+direction diagnostic and the boundary characterization below.
+
 \begin{proposition}[Coverage decomposition]
 If $M(q)\in C(q)$ for all non-abstain outputs, $\hits = c\cdot r$.
 \end{proposition}
@@ -371,16 +365,16 @@ identical hyperparameters; kept/dropped ID lists frozen before training):
 confound excluded.}
 \label{tab:arms}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{llc}
 \toprule
 Arm & Configuration & DID (mean$\pm$std, pt) \\
 \midrule
 A & leaked panel (published, 5 seeds) & $26.47\pm2.23$ \\
-\textbf{B} & \textbf{decontam} (train Qs overlapping test gold dropped) & $\mathbf{-0.95\pm2.09}$ \\
-C & randomdrop (equal-size random removal) & $23.38\pm3.97$ \\
-B2 & panel walker + decontam verifier only & $5.53\pm0.68$ \\
-B2$'$ & panel walker + randomdrop verifier & $24.72\pm3.79$ \\
+\textbf{B} & \textbf{decontam} (drop overlapping train Qs) & $\mathbf{-0.95\pm2.09}$ \\
+C & randomdrop (equal-size removal) & $23.38\pm3.97$ \\
+decontam-verifier & walker + decontam verifier & $5.53\pm0.68$ \\
+randomdrop-verifier & walker + randomdrop verifier & $24.72\pm3.79$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -411,10 +405,10 @@ is exactly zero, this gap can only be the popularity/world-knowledge channel.
 On CWQ the same measurement yields 3.9--8.5pt (mixed band; all positive,
 all CIs exclude 0; Llama's raw $+4.9$pt decomposes to $+3.8$pt selection-only
 after removing a 23\% abstention-asymmetry component). On MetaQA the full-test
-recomputation (clean $n=407$) yields $\approx0$ for all models
-($+5.6/-6.6$pt at most, several negative): \textbf{the popularity channel is
-undetectable on a synthetic benchmark} (statistical power is bounded by the
-407-question clean residue, \S\ref{sec:limits}). The construction explains why. MetaQA is
+recomputation (clean $n=407$) is statistically undetectable for all models
+($+5.6/-6.6$pt at most, several negative; underpowered, not evidence of absence,
+\S\ref{sec:limits}). We therefore rest the negative-control reading on the
+construction rather than on a $p$-value. MetaQA is
 generated from a fixed set of relation-chain templates over a \emph{completed}
 movie KG: (i) answer entities are movie titles whose real-world salience never
 enters the candidate-pool ordering --- the pool is ordered by the pipeline's own
@@ -423,7 +417,7 @@ entities so aggressively that $\rho(\text{train})=0.974$ (0.9995 against the
 raw-canonical train split) --- channel one is maximized \emph{by construction}
 while channel two is zeroed. MetaQA thus serves as a designed negative control
 for channel two: the same three models that show $+14$--$19$pt on WebQSP's
-real-world entity distribution show no gap on MetaQA's fictional one. This
+real-world entity distribution show no detectable gap on MetaQA's fictional one. This
 bounds channel two's scope and is exactly the kind of regime statement our
 framework predicts.
 
@@ -468,7 +462,7 @@ Leakage source & test gold recurs in train gold & world frequency / pretraining 
 Strikes & fine-tuned in-domain systems & zero-training LLMs \\
 Evidence & 3-arm retraining control (quasi-causal) & LLM-DID, 3 models, shared pools; order-shuffle ablation \\
 Size & 23--40pt DID; $\Delta_{BC}=27.42$pt & WebQSP $+14$--$19$; CWQ $+3.9$--$8.5$ \\
-Absent when & decontaminated training & synthetic benchmarks (MetaQA $\approx0$) \\
+Absent when & decontaminated training & synthetic benchmarks (MetaQA undetectable, $n{=}407$) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -796,6 +790,14 @@ variance bands.
 Together, these case studies show that without coverage and leakage metadata,
 headline scores can be misleading about both absolute capability and relative
 ranking.
+
+Selection-channel gains are orthogonal to the memorization channel we measure.
+A reranker that does not alter the candidate pool can improve \lcs{} on a
+contaminated benchmark; we therefore report contamination estimates and
+selection estimates separately, and recommend that any reranking result be
+accompanied by its answer-disjoint counterpart. An anonymized companion
+submission shares the underlying benchmark data and backbone but reports no
+results in common with this paper.
 
 % =====================================================================
 \section{Limitations}

@@ -1,6 +1,6 @@
 {
- "passed": 94,
- "total": 94,
+ "passed": 96,
+ "total": 96,
  "checks": [
   {
    "ok": true,
@@ -276,6 +276,14 @@
   },
   {
    "ok": true,
+   "msg": "main tex contains framework/theory token Selection-channelgainsareorthogonal"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token anonymizedcompanionsubmission"
+  },
+  {
+   "ok": true,
    "msg": "main tex abstract has LLM-era opening"
   },
   {
@@ -360,7 +368,7 @@
   },
   {
    "ok": true,
-   "msg": "main compile log clean (negligible vbox: [1.11176])"
+   "msg": "main compile log clean (negligible vbox: [])"
   },
   {
    "ok": true,
