@@ -368,7 +368,7 @@
   },
   {
    "ok": true,
-   "msg": "main compile log clean (negligible vbox: [])"
+   "msg": "main compile log clean (negligible vbox: [1.11176])"
   },
   {
    "ok": true,

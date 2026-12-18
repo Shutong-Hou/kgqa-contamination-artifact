@@ -46,8 +46,8 @@ and decontamination makes this quasi-causal (5.5pt with decontaminated verifier,
 $\le0$pt full, vs.\ 23.4pt under equal-size random removal). Zero-training LLMs,
 with zero split memorization, still gain 14--19 points on exposed WebQSP
 questions --- a popularity/world-knowledge channel half of which survives
-candidate-order randomization and is undetectable on synthetic MetaQA (clean
-$n{=}407$). We \emph{characterize the boundary} of $\lcs$-based correction:
+candidate-order randomization and is undetectable on synthetic MetaQA (power
+limited by the 407-question clean residue). We \emph{characterize the boundary} of $\lcs$-based correction:
 benefit tracks raw leaderboard error ($r=-0.97$ across benchmarks, $r=-0.77$
 across ten experiments): harmful on WebQSP ($\Delta\tau=-0.34$), beneficial on
 CWQ ($+0.32$), leverage-free on MetaQA; it acts on selection only and is
@@ -305,6 +305,13 @@ which is itself the paper's When-result.
 % =====================================================================
 \section{Measuring the Two Channels}
 \label{sec:measure}
+
+The selection channel and the memorization channel are additive and can be
+reported independently. A reranker that does not alter the candidate pool has a
+Mem component identically zero, so its LC-Score gain is not the contamination
+measured in this study. We therefore report contamination and selection-channel
+estimates separately, and pair any reranking claim with its answer-disjoint
+counterpart.
 
 \subsection{Protocol and preregistration}
 Three benchmarks (WebQSP \cite{webqsp2016}: 1{,}627 test; CWQ
@@ -802,7 +809,8 @@ results in common with this paper.
 % =====================================================================
 \section{Limitations}
 \label{sec:limits}
-(1) Quasi-causal, not randomized: arm B's decontamination removes
+This section quantifies contamination and localizes the improvable part to the
+selection channel. (1) Quasi-causal, not randomized: arm B's decontamination removes
 disproportionately multi-relation questions; hence the double reading
 (5.53pt primary, $\le0$pt bound). (2) $c$ is a pipeline property, not a dataset
 property; all sextuples are tied to disclosed retrieval configs. (3) The
