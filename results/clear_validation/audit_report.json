@@ -1,6 +1,6 @@
 {
- "passed": 96,
- "total": 96,
+ "passed": 99,
+ "total": 99,
  "checks": [
   {
    "ok": true,
@@ -172,6 +172,14 @@
   },
   {
    "ok": true,
+   "msg": "independent final audit errors = 0 (got [])"
+  },
+  {
+   "ok": true,
+   "msg": "independent freq maps exactly match train.jsonl gold"
+  },
+  {
+   "ok": true,
    "msg": "LongHop: 1391 test, 1316 overlap (rho=0.9461), 75 clean"
   },
   {
@@ -284,6 +292,10 @@
   },
   {
    "ok": true,
+   "msg": "main tex contains framework/theory token PoolmismatchonCWQ"
+  },
+  {
+   "ok": true,
    "msg": "main tex abstract has LLM-era opening"
   },
   {
@@ -368,7 +380,7 @@
   },
   {
    "ok": true,
-   "msg": "main compile log clean (negligible vbox: [1.11176])"
+   "msg": "main compile log clean (negligible vbox: [])"
   },
   {
    "ok": true,

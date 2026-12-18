@@ -320,10 +320,12 @@ Freebase and a movie KG. Systems: an in-domain pipeline (RWKV7-Goose-0.19B
 \cite{rwkv2025} walker + listwise verifier, published checkpoints; two retrieval
 budgets R1/R2) and three zero-training LLMs (Qwen2.5-7B-Instruct
 \cite{qwen2024}, Qwen3-4B \cite{qwen3_2025},
-Llama-3.2-3B-Instruct \cite{llama32_2024}; temperature 0; identical shared
-candidate pools $C(q)$,
-verified per question by random-floor fingerprint: 1{,}627/1{,}627 and
-3{,}520/3{,}520 exact matches). All decision bands were preregistered before
+Llama-3.2-3B-Instruct \cite{llama32_2024}; temperature 0). The three LLMs share
+identical candidate pools $C(q)$ per budget, verified per question by
+random-floor fingerprint (1{,}627/1{,}627 WebQSP; 3{,}520/3{,}520 CWQ); the
+0.19B pipeline uses its native pool, which matches the LLM pool on WebQSP but
+differs in candidate content on CWQ (disclosed in \S\ref{sec:limits}). All
+decision bands were preregistered before
 data collection (DID bands $\le3$ / 3--10 / $\ge10$pt; LLM-DID bands
 $\ge10$ / 3--10 / $<3$pt; selection criteria J1/J2); we report band verdicts verbatim.
 Protocol reconstruction was anchored against published runs: full closed-loop
@@ -822,9 +824,12 @@ the popularity channel and brackets the raw score; it is not a standalone rankin
 correction, does not correct coverage and cannot, within a shared pool, separate
 systems (Prop.~5). (5) MetaQA's clean residue (407)
 bounds its LLM-DID precision; we exclude MetaQA from the popularity-channel
-claim. (6) Pool-size asymmetry: CWQ's 0.19B native dump stores top-100 (LLM R1
-= 200); its checkpoint identity is unrecorded though its score matches the
-published family (0.239--0.268); used for relative ranking only. (7) Test sizes
+claim. (6) Pool mismatch on CWQ: the three LLMs share pools, but CWQ's 0.19B
+native dump stores top-100 (LLM R1 = 200) and differs in candidate content
+(random-floor fingerprint mismatch 3{,}214/3{,}520 at R1, 812/3{,}520 at R2);
+WebQSP pools match. Its checkpoint identity is unrecorded though its score
+matches the published family (0.239--0.268); CWQ cross-system comparisons are
+relative ranking only. (7) Test sizes
 1{,}627/3{,}520/14{,}274 vs.\ canonical 1{,}628/3{,}531/$-$. (8) CLEAR's
 clean-residue ranking is power-limited on small residues (MetaQA resolves only
 4--7pt gaps); candidate-order averaging is validated on WebQSP LLM candidate
