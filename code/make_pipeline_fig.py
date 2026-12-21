@@ -148,13 +148,13 @@ text(16.2, 45.7, r"Rank $A$ (Hits@1) vs $B$ (LC-Score) vs clean truth $r^*$",
 # three outcome pills: one per benchmark regime
 _outcomes = [
     (16.2, RED, RED_BG, RED_BD, "WebQSP", "rank worsens"),
-    (42.7, GREEN, GREEN_BG, GREEN_BD, "CWQ", r"helps, $\Delta\tau=+0.53$"),
+    (42.7, GREEN, GREEN_BG, GREEN_BD, "CWQ", "helps, Δτ = +0.53"),
     (69.2, "#5d6d7e", "#f4f6f8", "#d5dce4", "MetaQA", "neutral · low power"),
 ]
 for _x, _col, _bg, _bd, _name, _verdict in _outcomes:
-    card(_x, 39.4, 24.3, 4.6, _bg, _bd, lw=0.85, radius=1.0)
-    text(_x + 12.15, 42.55, _name, 6.35, _col, "bold", ha="center")
-    text(_x + 12.15, 40.55, _verdict, 5.75, _col, ha="center")
+    card(_x, 39.1, 24.3, 5.1, _bg, _bd, lw=0.85, radius=1.0)
+    text(_x + 12.15, 42.75, _name, 6.35, _col, "bold", ha="center")
+    text(_x + 12.15, 40.45, _verdict, 5.75, _col, ha="center")
 
 text(50, 37.5,
      "CWQ matched LLM panel; MetaQA residue underpowered (n = 407)",
