@@ -317,9 +317,10 @@ shared-pool groups (online appendix).
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig1_decomposition.pdf}
-\Description{Stacked bar chart of Hits@1 = Mem + c times LC-Score for four systems on WebQSP, CWQ, and MetaQA; MetaQA has a large Mem component while WebQSP and CWQ have small Mem bars.}
+\Description{Stacked bar chart of Hits@1 = Mem + c times LC-Score for four systems on WebQSP, CWQ, and MetaQA; MetaQA has a large Mem component while WebQSP and CWQ have small Mem bars; negative residuals on MetaQA are shown as hatched caps subtracted from Mem.}
 \caption{Exact decomposition $\hits=\mem+c\cdot\lcs$ per system (red: $\mem$;
-blue: $c\cdot\lcs$); bars sum to Hits@1.}
+blue: $c\cdot\lcs$; hatched caps: negative residuals subtracted from $\mem$);
+solid bar height is Hits@1.}
 \label{fig:decomp}
 \end{figure*}
 
