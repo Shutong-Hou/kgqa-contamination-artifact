@@ -40,7 +40,7 @@ plt.rcParams.update({
 WORK = Path(__file__).resolve().parents[1]
 OUT_PDF = WORK / "paper" / "fig_pipeline.pdf"
 OUT_SVG = WORK / "paper" / "fig_pipeline.svg"
-OUT_PNG = Path(r"C:\temp\fig_pipeline_preview.png")
+OUT_PNG = WORK / "fig_pipeline_preview.png"
 
 # --- palette (muted, color-blind-safe, harmonized with Fig. 2/3) --------------
 INK = "#1c2733"
