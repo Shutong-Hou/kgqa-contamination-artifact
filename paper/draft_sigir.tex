@@ -168,8 +168,8 @@ on language models \cite{carlini2021}, corpus documentation and decontamination
 \cite{dodge2021}, contamination detection from model behavior
 \cite{sainz2023,golchin2023,oren2024,yang2023}, surveys of the static-to-dynamic
 benchmark landscape \cite{xusurvey2024,chensurvey2025}, leakage through shared
-evaluation items \cite{balloccu2024}, and deliberate
-memorization-vs-generalization analyses \cite{jacovi2023}. Sainz et al.\
+evaluation items \cite{balloccu2024}, and controlled
+memorization-vs-exploitation analyses \cite{magar2022,jacovi2023}. Sainz et al.\
 \cite{sainz2023} call for benchmark-specific contamination measurement; we
 provide a per-question, exactly recomputable measurement and a post-hoc
 protocol. These operate at the
@@ -203,7 +203,11 @@ overlap, coverage bias, or LLM position preference in separate tasks; our
 contribution is not to discover these phenomena but to unify them into one exact
 algebraic decomposition, quantify both channels with quasi-causal controls,
 characterize the boundary of correction, and deliver a zero-cost, post-hoc
-protocol applicable to existing prediction dumps. To our knowledge, this is the
+protocol applicable to existing prediction dumps. Concurrent post-hoc
+score-correction methods aim to adjust scores or rankings directly; our
+contribution is not another corrected scalar but a boundary characterization of
+when correction helps or hurts, together with a protocol that separates diagnosis
+from ranking. To our knowledge, this is the
 first unified post-hoc evaluation protocol for KGQA that jointly addresses
 coverage bias, split memorization, and candidate-order position bias.
 
@@ -303,16 +307,12 @@ shared-pool groups (online appendix).
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig1_decomposition.pdf}
-\caption{The exact decomposition in numbers: red $=$ memory channel
-($\mem$), blue $=$ coverage-scaled residual selection ($c\cdot\lcs$); bars sum to
-the system's Hits@1 (identity exact; displayed values rounded). Mem values are
-printed under each bar and $c\cdot\lcs$ values inside the blue segment; a
-negative residual is drawn downward from the memory bar (two MetaQA LLMs select
-below the frequency lookup). LLM bars within a budget share candidate pools; the
-0.19B bar uses its native pool (matches WebQSP, differs on CWQ, \S\ref{sec:limits}).
-MetaQA's memory bar is $\sim$half the score; WebQSP/CWQ memory bars are small ---
-the leakage profiles are qualitatively different, motivating the two-channel
-reading of \S\ref{sec:measure}.}
+\Description{Stacked bar chart of Hits@1 = Mem + c times LC-Score for four systems on WebQSP, CWQ, and MetaQA; MetaQA has a large Mem component while WebQSP and CWQ have small Mem bars.}
+\caption{Exact decomposition per system: red $=$ Mem (memory channel), blue $=$
+$c\cdot\lcs$ (residual selection); bars sum to the system's Hits@1. Mem values
+are printed under each bar; a negative residual is drawn downward (two MetaQA
+LLMs select below the frequency lookup). LLM bars share pools per budget; the
+0.19B bar uses its native pool (matches WebQSP, differs on CWQ, \S\ref{sec:limits}).}
 \label{fig:decomp}
 \end{figure*}
 
@@ -382,7 +382,7 @@ $\rho$ (train-gold overlap) & 0.639 & 0.605 & 0.974 / 0.9995$^\dagger$ \\
 $\kappa$ (reachable) & 0.441 & 0.430 & 0.966 \\
 $\mem$ (freq lookup) & 0.039 & 0.030 & \textbf{0.270} \\
 random-within-pool floor & 0.030 & 0.008 & 0.120 \\
-$\mem$ excess over floor & $+0.95$pt & $+2.2$pt & $\mathbf{+14.9}$pt \\
+$\mem$ excess over floor & $+0.98$pt & $+2.2$pt & $\mathbf{+14.9}$pt \\
 coverage $c_{\text{full}}$ & 0.763 & 0.721 & 0.999$^\ddagger$ \\
 clean residue & 588/1627 & 1391/3520 & 407/14{,}274 \\
 \bottomrule
@@ -440,7 +440,8 @@ removes disproportionately multi-relation questions (1{,}261 kept questions yiel
 the quasi-causal claim in double form: \textbf{5.53pt (B2, confound-free)} as the
 primary quantity --- inside the prereg 3--10pt mixed band --- with
 $\le0$pt (B) as the aggressive bound. After decontamination, exposed and clean
-hit rates are statistically indistinguishable (0.234 vs.\ 0.225).
+hit rates are statistically indistinguishable (five-seed means 0.241 vs.\ 0.226;
+all per-seed $z$ tests ns).
 
 \subsection{Channel two: training-side familiarity on zero-training LLMs (LLM-DID)}
 \label{sec:e2b}
@@ -454,9 +455,10 @@ design --- world popularity/knowledge and pretraining-corpus exposure of public
 WebQSP items --- and we do not separate them (the MetaQA control is consistent
 with both: fictional entities have neither). We therefore call channel two
 \emph{training-side familiarity} and do not claim it is purely world knowledge.
-On CWQ the same measurement yields 3.9--8.5pt (mixed band; all positive,
-all CIs exclude 0; Llama's raw $+4.9$pt decomposes to $+3.8$pt selection-only
-after removing a 23\% abstention-asymmetry component). On MetaQA the full-test
+On CWQ the same measurement yields 3.9--8.5pt at R1 (3.9--10.0pt across both
+budgets; mixed band; all positive, all CIs exclude 0; Llama's R2 raw $+4.9$pt
+decomposes to $+3.8$pt selection-only after removing a 23\%
+abstention-asymmetry component). On MetaQA the full-test
 recomputation (clean $n=407$) is statistically undetectable for all models
 ($+5.6/-6.6$pt at most, several negative; underpowered, not evidence of absence,
 \S\ref{sec:limits}). We therefore rest the negative-control reading on the
@@ -506,6 +508,7 @@ Table~\ref{tab:channels} summarizes the separation.
 on the same exposed/clean axis; the channels are parallel, not nested.}
 \label{tab:channels}
 \footnotesize
+\renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{p{0.30\columnwidth}p{0.28\columnwidth}p{0.30\columnwidth}}
 \toprule
@@ -514,7 +517,7 @@ on the same exposed/clean axis; the channels are parallel, not nested.}
 Leakage source & test gold recurs in train gold & training-side familiarity: world frequency / pretraining priors ($\approx$half position prior) \\
 Strikes & fine-tuned in-domain systems & zero-training LLMs \\
 Evidence & 3-arm retraining control (quasi-causal) & LLM-DID, 3 models, shared pools; order-shuffle ablation \\
-Size & 23--29pt WebQSP (5 seeds); 39.6pt CWQ (1 ckpt); $\Delta_{BC}=27.42$pt & WebQSP $+14$--$19$; CWQ $+3.9$--$8.5$ \\
+Size & 23--29pt WebQSP; 39.6pt CWQ; $\Delta_{BC}=27.42$pt & WebQSP $+14$--$19$; CWQ $+3.9$--$10.0$ \\
 Absent when & decontaminated training & synthetic benchmarks (MetaQA undetectable, $n{=}407$) \\
 \bottomrule
 \end{tabular}
@@ -540,37 +543,41 @@ paired bootstrap over questions, 3 seeds.
 
 \begin{table*}[t]
 \centering
-\caption{Three-regime result. Preregistered criteria: J1 ($\Delta\tau>0$ on
-$\ge2/3$ benchmarks with pooled CI excluding 0) and J2 (top-1 selection strictly
-better on $\ge2/3$) both \textbf{fail} --- the correction is regime-dependent,
-not universal. $P(\Delta>0)$ is the bootstrap probability that the correction
-helps (1000 resamples $\times$ seeds 42/2026/2027). MetaQA $\mem=0.290$ is the
-regenerated full-test pool (Table~\ref{tab:capacity}'s 0.270 is the published
-s2000 sample). With 8 systems $\tau$ is a function of 28 pairs, so bootstrap
-distributions are discrete; CWQ's point estimate ($+0.323$) lies near its 97.5th
-percentile ($+0.326$; resampling mean 0.262), so we report its probability as a
-bound.}
+\caption{Correction effect against clean-selection truth. J1/J2 (preregistered)
+both fail: correction is regime-dependent, not universal.}
 \label{tab:regime}
 \small
-\begin{tabular}{llcccc}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc}
 \toprule
-Regime & Benchmark & $\tau_A$ & $\tau_B$ & $\Delta\tau$ & 95\% CI, $P(\Delta>0)$ \\
+Panel & Benchmark & $\tau_A$ & $\tau_B$ & $\Delta\tau$ & 95\% CI, $P(\Delta>0)$ \\
 \midrule
 low leak & WebQSP ($\mem$ 0.039) & $+0.909$ & $+0.571$ & $\mathbf{-0.338}$ & $[-0.411,-0.098]$, 0.004 \\
 mid leak & CWQ ($\mem$ 0.030) & $-0.109$ & $+0.214$ & $\mathbf{+0.323}$ & $[+0.175,+0.326]$, $>0.999$ \\
 high leak & MetaQA ($\mem$ 0.290) & $+0.691$ & $+0.643$ & $\mathbf{-0.048}$ & $[-0.121,+0.025]$, 0.056--0.073 \\
+\midrule
+matched pool & CWQ LLM panel (6 systems) & $+0.333$ & $+0.867$ & $\mathbf{+0.533}$ & $[+0.267,+0.533]$, $>0.999$ \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+J1: $\Delta\tau>0$ on $\ge2/3$ benchmarks with pooled CI excluding 0; J2: top-1
+selection strictly better on $\ge2/3$. $P(\Delta>0)$ is the bootstrap probability
+that correction helps (1000 resamples $\times$ seeds 42/2026/2027). MetaQA
+$\mem=0.290$ uses the regenerated full-test pool (Table~\ref{tab:capacity}'s
+0.270 is the published s2000 sample). With 8 systems $\tau$ depends on 28 pairs,
+so bootstrap tails are discrete; CWQ's $+0.323$ lies near its 97.5th percentile
+($+0.326$; resampling mean 0.262), hence the bound.
+\end{minipage}
 \end{table*}
 
-\paragraph{When it hurts (WebQSP).} The raw leaderboard is already near-perfect
+\paragraph{When it hurts (WebQSP)} The raw leaderboard is already near-perfect
 ($\tau_A=+0.91$); the correction's division by $c$ and its memory subtraction
 then act as a noise amplifier: top-50 truncation concentrates frequent entities
 ($\mem$ 0.039$\to$0.077), and $B$ penalizes the smaller pool. The top-1
 ``failure'' here is a pseudo-verdict: the true-best and runner-up systems differ
 by $+0.006$ in $r^*$ (CI $[-0.021,+0.033]$, $P=0.67$) --- indistinguishable.
 
-\paragraph{When it helps (CWQ).} The full panel is genuinely polluted: the
+\paragraph{When it helps (CWQ)} The full panel is genuinely polluted: the
 0.19B system tops raw Hits@1 (0.2676) while its clean $r^*$ is near the bottom
 (0.1524/0.1888 for R1/R2). $B$ still ranks 0.19B-R2 first (its small pool yields
 a high LC of 0.386), so the gain does not come from demoting the in-domain
@@ -579,7 +586,7 @@ system; it comes from better ordering of the six LLM systems and their budgets
 $r^*=0.368$, leading by 6.4pt, $P=0.996$): the correction magnitude is
 insufficient against a 6-point truth gap. Here J2's failure is real.
 
-\paragraph{Matched-pool check (CWQ).} Because the CWQ 0.19B pool differs from
+\paragraph{Matched-pool check (CWQ)} Because the CWQ 0.19B pool differs from
 the LLM pool (Limitation~6), we repeat the ranking on the matched-pool LLM panel
 (6 systems: 3 models $\times$ 2 budgets; pools shared per budget). The benefit
 is larger, not smaller: $\tau_A=+0.333\to\tau_B=+0.867$, $\Delta\tau=+0.533$
@@ -594,7 +601,7 @@ rankings $A$ and $B$ both score $\tau\approx0.25$ against common-support truth
 $+0.323$ is thus a conservative, pool-confounded estimate; the matched-pool
 estimate is $+0.533$.
 
-\paragraph{When it has no leverage (MetaQA).} Coverage is near-saturated
+\paragraph{When it has no leverage (MetaQA)} Coverage is near-saturated
 ($c=0.984$; the completed-KG construction saturates it deliberately) and pools
 are shared, so by Prop.~5 the correction's cross-pool
 leverage is limited; worse, \lcs{} cannot distinguish ``high $\mem$ = pollution''
@@ -627,14 +634,12 @@ it does not, and provably cannot, correct coverage.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig2_regime.pdf}
-\caption{The three-regime pattern: the correction helps wherever the leaderboard
-is already polluted (right half) and hurts wherever the raw ranking is accurate
-(left half). Circles: benchmark-level 8-system rankings
-(tau-b with average ties; bars = widest bootstrap 95\% CIs over seeds
-42/2026/2027). Squares: within-benchmark buckets (graph hop / question-length tertile;
-WebQSP and CWQ; two pool-size splits omitted, see text). Least-squares over all
-ten points: slope
-$-0.51$, $r=-0.77$ ($r=-0.97$ over the three benchmark points alone).}
+\Description{Scatter plot of correction effect Delta tau versus raw-ranking agreement tau_A for three benchmarks and seven within-benchmark buckets; the fitted line has a negative slope.}
+\caption{Correction effect $\Delta\tau$ (positive = correction helps) versus
+raw-ranking agreement $\tau_A$. Circles: benchmark-level 8-system rankings
+(tau-b; bars: widest bootstrap 95\% CIs over seeds 42/2026/2027); squares:
+within-benchmark buckets (two pool-size splits omitted). Least-squares over ten
+points: slope $-0.51$, $r=-0.77$ ($r=-0.97$ over the three benchmark points).}
 \label{fig:regime}
 \end{figure}
 
@@ -653,9 +658,9 @@ free-form readers dilute the pool-constrained scoring that makes the LC division
 bite hardest. The direction survives external validity; the magnitude is a
 property of pool-constrained systems.
 
-\paragraph{Power.} Clean splits are the bottleneck: the observed 95\% CI widths
-are $\pm0.16$pt (WebQSP, $n_{\text{clean}}{=}588$), $\pm0.08$ (CWQ, 1{,}391),
-$\pm0.07$ (MetaQA, 407) around $\Delta\tau$, and MetaQA's clean residue (2.85\%)
+\paragraph{Power.} Clean splits are the bottleneck: the observed 95\% CI
+half-widths around $\Delta\tau$ are $\pm0.16$ (WebQSP, $n_{\text{clean}}{=}588$),
+$\pm0.08$ (CWQ, 1{,}391), $\pm0.07$ (MetaQA, 407), and MetaQA's clean residue (2.85\%)
 caps what any clean-split method can resolve there. A pooled clean test over
 WebQSP$+$CWQ ($n{=}1{,}979$ clean questions, standard metrics averaged across
 benchmarks) gives $\tau_A=+0.036$, $\tau_B=+0.071$, $\Delta\tau=+0.035$ ---
@@ -880,7 +885,7 @@ published two-year gain on WebQSP ($+4.7$ with GPT-4o-mini; $+2.8$ with
 Gemma2-9B) is smaller than the training-side familiarity channel's floor there
 (14--19pt) and $\sim$1/6 of the memorization channel
 ($\Delta_{BC}=27.42$pt); on CWQ its headline gain ($+11.1$) exceeds channel two
-(3.9--8.5) but is under a third of channel one (39.6). We do not claim its gains
+(3.9--10.0) but is under a third of channel one (39.6). We do not claim its gains
 \emph{are} leakage --- per-question attribution is impossible without dumps ---
 only that leaderboard deltas of this size live inside the measured channel
 variance bands.
@@ -973,7 +978,7 @@ All protocols, bands, dumps, checkpoints, and the online appendix are open-sourc
 so every number here is a command away.
 
 % =====================================================================
-\begin{thebibliography}{37}
+\begin{thebibliography}{38}
 \bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}. arXiv:2511.10240.
 \bibitem{rog2023} Luo et al. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
 \bibitem{gnnrag2024} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning. arXiv:2405.20139.
@@ -997,14 +1002,15 @@ so every number here is a command away.
 \bibitem{llama32_2024} Llama 3.2: Revolutionizing Multimodal AI with Lighter Models, On-Device and Server. Meta AI.
 \bibitem{carlini2021} Carlini et al. Extracting Training Data from Large Language Models. \emph{USENIX Security 2021}. arXiv:2102.07360.
 \bibitem{dodge2021} Dodge et al. Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus. \emph{EMNLP 2021}. arXiv:2101.00027.
+\bibitem{magar2022} Magar and Schwartz. Data Contamination: From Memorization to Exploitation. \emph{ACL 2022 (Short Papers)}, pp. 157--165. arXiv:2203.08242.
+\bibitem{sainz2023} Sainz, Campos, Garc\'ia-Ferrero, Etxaniz, Lopez de Lacalle, and Agirre. NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for each Benchmark. \emph{Findings of EMNLP 2023}, pp. 10776--10787. arXiv:2310.18018.
 \bibitem{jacovi2023} Jacovi, Caciularu, Goldberg, and Goldman. Stop Uploading Test Data in Plain Text: Memorization, Generalization, and the History of Benchmark Data Contamination. \emph{EMNLP 2023}. arXiv:2305.18517.
-\bibitem{sainz2023} Sainz et al. NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for each Benchmark. \emph{Findings of EMNLP 2023}. arXiv:2310.18018.
 \bibitem{golchin2023} Golchin and Surdeanu. Time Travel in LLMs: Tracing Data Contamination in Large Language Models. \emph{ICLR 2024}. arXiv:2308.08493.
 \bibitem{oren2024} Oren, Meister, Chatterji, Ladhak, and Hashimoto. Proving Test Set Contamination in Black Box Language Models. \emph{ICLR 2024}. arXiv:2310.17623.
 \bibitem{yang2023} Yang et al. Rethinking Benchmark and Contamination for Language Models with Rephrased Samples. arXiv:2311.04850.
-\bibitem{balloccu2024} Balloccu et al. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}. arXiv:2402.03927.
 \bibitem{xusurvey2024} Xu, Guan, Greene, and Kechadi. Benchmark Data Contamination of Large Language Models: A Survey. arXiv:2406.04244, 2024.
-\bibitem{chensurvey2025} Chen, Chen, Li, Jiang, Wan, He, Ran, Gu, Li, Xie, and Ray. Benchmarking Large Language Models Under Data Contamination: A Survey from Static to Dynamic Evaluation. \emph{EMNLP 2025}, pp. 10080--10098.
+\bibitem{chensurvey2025} Chen, Chen, Li, Jiang, Wan, He, Ran, Gu, Li, Xie, and Ray. Benchmarking Large Language Models Under Data Contamination: A Survey from Static to Dynamic Evaluation. \emph{EMNLP 2025}, pp. 10080--10098. DOI:10.18653/v1/2025.emnlp-main.511.
+\bibitem{balloccu2024} Balloccu et al. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}. arXiv:2402.03927.
 \bibitem{zobel1998} Zobel. How Reliable Are the Results of Large-Scale Information Retrieval Experiments? \emph{SIGIR 1998}, pp. 307--314.
 \bibitem{buckley2004} Buckley and Voorhees. Retrieval Evaluation with Incomplete Information. \emph{SIGIR 2004}, pp. 25--32.
 \bibitem{wang2016selection} Wang, Bendersky, Metzler, and Najork. Learning to Rank with Selection Bias in Personal Search. \emph{SIGIR 2016}.

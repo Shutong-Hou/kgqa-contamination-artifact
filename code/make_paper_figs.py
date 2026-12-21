@@ -103,15 +103,21 @@ bpts = [p for p in pts if p[5] == "benchmark"]
 kpts = [p for p in pts if p[5] == "bucket"]
 xs = [p[1] for p in pts]
 ys = [p[2] for p in pts]
+bench_off = {"WebQSP": (-14, -14, "right"), "CWQ": (10, 8, "left"),
+             "MetaQA": (10, 8, "left")}
 for (name, x, y, lo, hi, _), col in zip(bpts, ["#c0392b", "#27ae60", "#8e44ad"]):
     ax.errorbar(x, y, yerr=[[y - lo], [hi - y]], fmt="o", ms=10, capsize=5, color=col,
                 ecolor=col, elinewidth=1.6, zorder=4)
-    ax.annotate(name, (x, y), textcoords="offset points", xytext=(12, 7), fontsize=9,
-                fontweight="bold")
+    dx, dy, ha = bench_off.get(name, (12, 7, "left"))
+    ax.annotate(name, (x, y), textcoords="offset points", xytext=(dx, dy), fontsize=9,
+                fontweight="bold", ha=ha)
+bucket_off = {"len:short": (-6, 8, "right"), "hop=1": (-6, -13, "right"),
+              "len:long": (6, 8, "left"), "len:mid": (6, 9, "left")}
 for name, x, y, lo, hi, _ in kpts:
     ax.plot(x, y, "s", ms=6, color="#2c6fbb", alpha=0.75, zorder=3)
-    ax.annotate(name, (x, y), textcoords="offset points", xytext=(6, -12), fontsize=7,
-                color="#2c6fbb")
+    dx, dy, ha = bucket_off.get(name, (6, -12, "left"))
+    ax.annotate(name, (x, y), textcoords="offset points", xytext=(dx, dy), fontsize=7,
+                color="#2c6fbb", ha=ha)
 mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
 sxx = sum((x - mx) ** 2 for x in xs)
 sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
@@ -124,13 +130,11 @@ ax.plot(xx, [slope * v + inter for v in xx], "--", color="0.35", lw=1.2, zorder=
 ax.axhline(0, color="k", lw=0.7, alpha=0.5)
 ax.text(0.03, 0.05, f"$r(\\Delta\\tau,\\ \\tau_A) = {r:.2f}$   "
         f"(3 benchmarks + {len(kpts)} buckets)", transform=ax.transAxes, fontsize=9.5)
-ax.text(0.97, 0.92, "LC helps", transform=ax.transAxes, ha="right", fontsize=9.5,
-        color="#27ae60")
-ax.text(0.97, 0.10, "LC hurts", transform=ax.transAxes, ha="right", fontsize=9.5,
-        color="#c0392b")
 ax.set_xlabel(r"raw-ranking agreement with clean truth, $\tau_A$", fontsize=9.5)
 ax.set_ylabel(r"correction effect, $\Delta\tau=\tau_B-\tau_A$", fontsize=9.5)
 ax.set_title("Correction benefit tracks the leaderboard's initial error", fontsize=10)
+ax.set_xlim(min(xs) - 0.18, max(xs) + 0.14)
+ax.set_ylim(-0.46, 0.40)
 ax.tick_params(labelsize=8.5)
 ax.grid(alpha=0.25, lw=0.5)
 fig.tight_layout()
