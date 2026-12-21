@@ -58,6 +58,10 @@ $\sigma^2/K$. \hfill$\square$
 \label{app:tables}
 \input{appendix_tables.tex}
 
+Table~\ref{tab:sextuple} lists full sextuples; Table~\ref{tab:llmdid} reports
+LLM-DID with bootstrap 95\% CI (widest over seeds 42/2026/2027), two-proportion
+$z$, and abstention rate.
+
 \section{C. Decontamination control arms (WebQSP)}
 \label{app:bullet3}
 \textbf{Frozen lists.} Kept/dropped question-ID sets were written to
@@ -106,11 +110,7 @@ settings, we report both side by side:
 
 \begin{table}[h]
 \centering
-\caption{MetaQA dual tracks. The leakage-capacity reading (Mem excess $+14.9$
-vs.\ $+18.7$pt over floor) is consistent across tracks; the in-domain DID
-shrinks on the full test because clean questions on MetaQA are intrinsically
-easier for the regenerated system (clean $r_{\text{sys}}$ 0.371) plus checkpoint
-drift. All main-paper \S5 ranking rows use the regenerated pool exclusively.}
+\caption{MetaQA dual instrument tracks.}
 \label{tab:dualtrack}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -127,6 +127,11 @@ in-domain DID & 27.0pt ($z{=}5.35$) & 8.3pt \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Mem excess ($+14.9$ vs.\ $+18.7$pt) is consistent across tracks; the in-domain
+DID shrinks on the full test because clean questions are intrinsically easier for
+the regenerated system (clean $r_{\text{sys}}$ 0.371) plus checkpoint drift. All
+main-paper \S5 ranking rows use the regenerated pool exclusively.
 
 \section{E. Reproduction and audit notes}
 \label{app:repro}
@@ -241,10 +246,7 @@ across the exposed/clean split and cancels in the DID.
 
 \begin{table}[h]
 \centering
-\caption{Order-randomization ablation (WebQSP). $\text{DID}_{\text{shuf}}$ is the
-mean over shuffle seeds 42/2026/2027 ($\pm$std); per-seed values in
-\texttt{results/e2\_shuffle.json}. top-10 = share of picks with index $<10$ in
-the presented order.}
+\caption{Order-randomization ablation on WebQSP.}
 \label{tab:shuffle}
 \scriptsize
 \setlength{\tabcolsep}{2.5pt}
@@ -261,6 +263,9 @@ Llama-3.2-3B & 50 & $+0.115$ & $+0.077{\pm}0.016$ & .064/.071/.095 & 77\% / 46\%
 \bottomrule
 \end{tabular}
 \end{table}
+
+$\text{DID}_{\text{shuf}}$ is the mean over seeds 42/2026/2027 ($\pm$std);
+top-10 is the share of picks with index $<10$ in the presented order.
 
 \textbf{Number-position bias.} Under shuffling the pick rate of indices 1--10
 falls from 56--77\% to 6--46\%, but remains above the 10\% uniform rate for
@@ -299,19 +304,20 @@ exposure gap, and the leakage-capacity diagnostics ($\mem,\kappa,\rho$); average
 LLM candidate selection over $K{=}3$ candidate orders. \lcs{} remains a diagnostic
 column, not a standalone corrected score.
 
-\clearpage
 \section{I. CLEAR validation details}
 \label{app:clear}
 All CLEAR validation uses the frozen audited dumps; paired bootstrap resamples
 questions jointly across systems (1000 resamples $\times$ seeds 42/2026/2027;
-widest 95\% CI). Table~\ref{tab:boot15} reports all 15 ranking experiments (3
-benchmarks $\times$ 8 systems, external 14/15-system WebQSP, 9-system CWQ,
+widest 95\% CI). Table~\ref{tab:boot15} reports all 15 ranking experiments
+($R=\hits/c$; truth $r^*$; $\tau_A,\tau_B,\tau_R$ for raw Hits@1, LC-Score, $R$;
+3 benchmarks $\times$ 8 systems, external 14/15-system WebQSP, 9-system CWQ,
 hop/length buckets and pool splits). Table~\ref{tab:alt_hstar} reports the
 alternative end-to-end truth (clean Hits@1$^*$): raw Hits@1 tracks it better on
 WebQSP/CWQ because this axis includes coverage, which is why CLEAR requires an
 explicit target-axis declaration. Tables~\ref{tab:ext_webqsp_15sys} and
 \ref{tab:ext_cwq_9sys} report the clean-residue leaderboards on external systems
-with bootstrap rank intervals and exposure gaps.
+($r^*$ with 95\% bootstrap CI, exposure gap $\Delta=r^{\exp}-r^*$, rank shift
+raw$\to$clean, and bootstrap rank CI).
 
 \textbf{Power rule.} Resolving a gap $\delta$ at 95\% confidence requires
 $n_{\text{cc}}\gtrsim 2p(1-p)(1.96/\delta)^2$ covered clean questions per arm.
@@ -343,14 +349,13 @@ Prop.~5). The full 8-system panel gives $+0.323$; its common-support clean subse
 ($n=384$, all 8 cover) gives $\tau_A=+0.250$, $\tau_B=+0.255$ for the full-test
 rankings, while re-ranking on that subset equalizes coverage ($c=1$, $\mem=0$)
 and both rankings equal the truth order ($\tau=0.964$, tie-capped maximum).
+Truth order: qwen2.5-R2 $>$ qwen3-R2 $>$ qwen2.5-R1 $>$ llama-R2 $>$ qwen3-R1
+$>$ llama-R1; $A$ ranks R1 before R2 within each model, and $B$ recovers R2
+before R1 within each model ($\tau_B=0.867$).
 
 \begin{table}[t]
 \centering
-\caption{Matched-pool CWQ LLM panel. Truth order: qwen2.5-R2 $>$ qwen3-R2 $>$"
-qwen2.5-R1 $>$ llama-R2 $>$ qwen3-R1 $>$ llama-R1. $A$ (Hits@1) order is
-R1-before-R2 within every model; $B$ (LC) order recovers R2-before-R1 within
-every model and differs from truth only by swapping qwen3-R1 and llama-R2
-($\tau_B=0.867$).}
+\caption{Matched-pool CWQ LLM panel.}
 \label{tab:matchedpool}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -375,7 +380,10 @@ CWQ): the clean top differs from the raw top in 7/9 buckets, but rank intervals
 are wide (e.g., WebQSP long-question bucket: clean top rank CI $[1,5]$, only
 3/28 system pairs statistically resolved) and minimum detectable gaps are
 8--24pt (WebQSP) and 4--10pt (CWQ). We therefore report sub-buckets as a
-power-limited robustness check, not as fine-grained ranking claims.
+power-limited robustness check, not as fine-grained ranking claims. Table names:
+Q2.5 $=$ Qwen2.5-7B, Q3 $=$ Qwen3-4B, L3.2 $=$ Llama-3.2-3B, 0.19B $=$ in-domain
+pipeline; ``resolved'' $=$ system pairs whose bootstrap order is decisive
+($P\ge0.95$); min gap $=$ 95\% two-proportion minimum detectable gap.
 
 \textbf{Fourth-benchmark capacity check.} On LongHop-KG (5--12 hops, Wikidata
 QIDs; 11,349 train / 1,391 test), exact answer-entity overlap gives
@@ -392,13 +400,15 @@ answer-overlap regime as WebQSP ($\rho=0.639$). The release has no candidate poo
 or system dumps, so this is a channel-one capacity diagnostic only; full
 decomposition validation on open-domain QA remains future work.\par}
 
+Table~\ref{tab:methodcompare} compares targets at the 8-system benchmark level;
+$\Delta\tau$ is versus raw Hits@1, and ``diagnostic'' means measured but not used
+as a single subtracted scalar. CLEAR's C2 defines the clean-selection target
+rather than competing with it, and C3 is validated by candidate-order
+randomization (Table~\ref{tab:judge}).
+
 \begin{table*}[t]
 \centering\scriptsize\setlength{\tabcolsep}{4pt}
-\caption{Correction targets compared at the 8-system benchmark level (truth $r^*$;
-$\Delta\tau$ is versus raw Hits@1 on the same benchmark). ``diagnostic'' means the
-channel is measured but not used as a single subtracted ranking scalar. CLEAR's C2
-defines the clean-selection target rather than competing with it, and C3 is
-validated by candidate-order randomization (Table~\ref{tab:judge}).}
+\caption{Correction targets compared at the 8-system benchmark level.}
 \label{tab:methodcompare}
 \begin{tabular}{lccccccc}
 \toprule
@@ -414,6 +424,7 @@ CLEAR (C1+C2+C3) & yes & yes (C2) & yes (C3) & --- & --- & --- & C2 target $r^*$
 
 \input{clear_appendix_tables.tex}
 
+\clearpage
 \section{J. LLM-as-judge pilot (WebQSP, pool-50)}
 \label{app:judge}
 Protocol frozen in the artifact (\texttt{llm\_judge/prereg.md}): Qwen2.5-7B-Instruct (same
@@ -426,11 +437,7 @@ permutations (42 and 2026); pool content was verified unchanged per question
 
 \begin{table*}[t]
 \centering\scriptsize\setlength{\tabcolsep}{4pt}
-\caption{LLM-as-judge pilot (Qwen2.5-7B-Instruct, WebQSP pool-50, $n{=}1{,}627$).
-$c=0.644$ and $\mem=0.077$ are pool properties; LC$=$Hits@1$/c$--Mem$/c$.
-DID $=$ [hit(exp)$-$hit(clean)]$-$[rand(exp)$-$rand(clean)], bootstrap 95\% CI
-(1000 resamples $\times$ 3 seeds). Identity residual $|$Hits$-({\mem}+c\cdot$LC$)|$
-$\le 5.6\times10^{-17}$ in all orders.}
+\caption{LLM-as-judge pilot on WebQSP pool-50.}
 \label{tab:judge}
 \begin{tabular}{lcccccc}
 \toprule
@@ -442,6 +449,10 @@ shuffled 2026 & 0.318 & 0.337 & 0.051 & 0.423 & $+0.103$ & 10.8 [6.3, 15.3] \\
 \bottomrule
 \end{tabular}
 \end{table*}
+
+Pool properties: $c=0.644$, $\mem=0.077$. DID $=$ (hit(exp) $-$ hit(clean))
+$-$ (rand(exp) $-$ rand(clean)), with bootstrap 95\% CI (1000 resamples
+$\times$ 3 seeds); identity residual $\le 5.6\times10^{-17}$ in all orders.
 
 The judge replicates the candidate-order pattern: top-10 picks fall from 76.1\% to
 31.4--33.7\%, first-position picks from 40.8\% to 5.1\%, and the judge LLM-DID falls

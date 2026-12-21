@@ -158,6 +158,14 @@ sextuples, control-arm details, prompts), all in the anonymous repository
 (\url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}).
 \end{enumerate}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_pipeline.pdf}
+\Description{Flow diagram of the audit and CLEAR pipeline: per-question dumps and a frequency map feed the exact decomposition; the two channels are measured; the boundary of correction is characterized; CLEAR turns the diagnosis into a protocol.}
+\caption{Audit and CLEAR pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
 % =====================================================================
 \section{Related Work}
 \label{sec:related}
@@ -308,11 +316,8 @@ shared-pool groups (online appendix).
 \centering
 \includegraphics[width=0.92\textwidth]{fig1_decomposition.pdf}
 \Description{Stacked bar chart of Hits@1 = Mem + c times LC-Score for four systems on WebQSP, CWQ, and MetaQA; MetaQA has a large Mem component while WebQSP and CWQ have small Mem bars.}
-\caption{Exact decomposition per system: red $=$ Mem (memory channel), blue $=$
-$c\cdot\lcs$ (residual selection); bars sum to the system's Hits@1. Mem values
-are printed under each bar; a negative residual is drawn downward (two MetaQA
-LLMs select below the frequency lookup). LLM bars share pools per budget; the
-0.19B bar uses its native pool (matches WebQSP, differs on CWQ, \S\ref{sec:limits}).}
+\caption{Exact decomposition $\hits=\mem+c\cdot\lcs$ per system (red: $\mem$;
+blue: $c\cdot\lcs$); bars sum to Hits@1.}
 \label{fig:decomp}
 \end{figure*}
 
@@ -366,11 +371,8 @@ configurations.
 \subsection{Leakage capacity differs across benchmarks}
 \begin{table}[t]
 \centering
-\caption{Leakage capacity. $^\dagger$pipeline (RoG) / raw-canonical train split.
-$^\ddagger$stride-2000 sample instrument; the regenerated full-test pool gives
-coverage 0.984 and $\mem=0.290$ (online appendix). On MetaQA a zero-training
-lookup takes $\sim$half the published score (0.270 vs.\ 0.556 Hits@1),
-2.24$\times$ the random floor $f$.}
+\caption{Leakage capacity per benchmark ($^\dagger$pipeline / raw-canonical
+train; $^\ddagger$stride-2000 sample).}
 \label{tab:capacity}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -389,6 +391,12 @@ clean residue & 588/1627 & 1391/3520 & 407/14{,}274 \\
 \end{tabular}
 \end{table}
 
+Table~\ref{tab:capacity} reports capacity; on MetaQA a zero-training lookup takes
+$\sim$half the published score (0.270 vs.\ 0.556), $2.24\times$ the random floor
+$f$. Figure~\ref{fig:decomp} visualizes the decomposition (negative residual $=$
+below the frequency lookup); the 0.19B bar uses its native pool (matches WebQSP,
+differs on CWQ).
+
 \subsection{Channel one: split memorization in the fine-tuned line (quasi-causal)}
 \label{sec:bullet3}
 On the standard test, exposed $-$ clean coverage-conditional-precision gaps
@@ -403,13 +411,11 @@ total exposed--clean difference attributed to split memorization by the
 three-arm design. To rule out
 popularity/difficulty confounds we retrain three arms on WebQSP (5 seeds each:
 42/1234/2027/3407/777; identical hyperparameters; kept/dropped ID lists frozen
-before training):
+before training; prereg band: DID$_B\le3$pt excludes a popularity confound):
 
 \begin{table}[t]
 \centering
-\caption{Three-arm decontamination control (WebQSP; all arms aligned to the same
-5 seeds 42/1234/2027/3407/777). Prereg band: DID$_B\le3$pt $\Rightarrow$ popularity
-confound excluded.}
+\caption{Three-arm decontamination control on WebQSP (five seeds per arm).}
 \label{tab:arms}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -504,8 +510,7 @@ Table~\ref{tab:channels} summarizes the separation.
 
 \begin{table}[t]
 \centering
-\caption{The two channels, side by side. Each row is an independent measurement
-on the same exposed/clean axis; the channels are parallel, not nested.}
+\caption{The two contamination channels.}
 \label{tab:channels}
 \footnotesize
 \renewcommand{\arraystretch}{1.08}
@@ -543,8 +548,7 @@ paired bootstrap over questions, 3 seeds.
 
 \begin{table*}[t]
 \centering
-\caption{Correction effect against clean-selection truth. J1/J2 (preregistered)
-both fail: correction is regime-dependent, not universal.}
+\caption{Correction effect against clean-selection truth (J1/J2 both fail).}
 \label{tab:regime}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc}
@@ -560,13 +564,9 @@ matched pool & CWQ LLM panel (6 systems) & $+0.333$ & $+0.867$ & $\mathbf{+0.533
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\textwidth}\footnotesize
-J1: $\Delta\tau>0$ on $\ge2/3$ benchmarks with pooled CI excluding 0; J2: top-1
-selection strictly better on $\ge2/3$. $P(\Delta>0)$ is the bootstrap probability
-that correction helps (1000 resamples $\times$ seeds 42/2026/2027). MetaQA
-$\mem=0.290$ uses the regenerated full-test pool (Table~\ref{tab:capacity}'s
-0.270 is the published s2000 sample). With 8 systems $\tau$ depends on 28 pairs,
-so bootstrap tails are discrete; CWQ's $+0.323$ lies near its 97.5th percentile
-($+0.326$; resampling mean 0.262), hence the bound.
+J1/J2 and the bootstrap protocol are defined in \S\ref{sec:e4}; $P(\Delta>0)$ is
+the bootstrap probability that correction helps. MetaQA $\mem=0.290$ uses the
+regenerated full-test pool (Table~\ref{tab:capacity}: published s2000 sample).
 \end{minipage}
 \end{table*}
 
@@ -582,7 +582,8 @@ by $+0.006$ in $r^*$ (CI $[-0.021,+0.033]$, $P=0.67$) --- indistinguishable.
 (0.1524/0.1888 for R1/R2). $B$ still ranks 0.19B-R2 first (its small pool yields
 a high LC of 0.386), so the gain does not come from demoting the in-domain
 system; it comes from better ordering of the six LLM systems and their budgets
-($\Delta\tau=+0.323$, $P>0.999$). $B$ cannot reach the true best (Qwen2.5-R2,
+($\Delta\tau=+0.323$, $P>0.999$; bootstrap tails are discrete for 8 systems, and
+$+0.323$ lies near its 97.5th percentile $+0.326$). $B$ cannot reach the true best (Qwen2.5-R2,
 $r^*=0.368$, leading by 6.4pt, $P=0.996$): the correction magnitude is
 insufficient against a 6-point truth gap. Here J2's failure is real.
 
@@ -635,11 +636,9 @@ it does not, and provably cannot, correct coverage.
 \centering
 \includegraphics[width=\columnwidth]{fig2_regime.pdf}
 \Description{Scatter plot of correction effect Delta tau versus raw-ranking agreement tau_A for three benchmarks and seven within-benchmark buckets; the fitted line has a negative slope.}
-\caption{Correction effect $\Delta\tau$ (positive = correction helps) versus
-raw-ranking agreement $\tau_A$. Circles: benchmark-level 8-system rankings
-(tau-b; bars: widest bootstrap 95\% CIs over seeds 42/2026/2027); squares:
-within-benchmark buckets (two pool-size splits omitted). Least-squares over ten
-points: slope $-0.51$, $r=-0.77$ ($r=-0.97$ over the three benchmark points).}
+\caption{Correction effect $\Delta\tau$ (positive = helps) versus raw-ranking
+agreement $\tau_A$ (circles: benchmarks, 95\% CI; squares: buckets; dashed:
+least-squares fit).}
 \label{fig:regime}
 \end{figure}
 
@@ -717,7 +716,9 @@ are reported rather than treating win counts as independent replication), $r$
 ranks closer to clean-selection truth $r^*$ than raw Hits@1 on 12 experiments
 (2 ties, 1 loss; mean $\Delta\tau=+0.107$) and than \lcs{} on 13 (2 ties, 0 losses;
 mean $\Delta\tau=+0.191$; 1000 resamples $\times$ 3 seeds). At benchmark level
-(Table~\ref{tab:clearbench}), point estimates improve on raw Hits@1 in all three;
+(Table~\ref{tab:clearbench}; $\tau_R$ is the ranking $\tau$ of $r=\hits/c$, and
+$\Delta\tau_{R-A},\Delta\tau_{R-B}$ are paired-bootstrap differences), point
+estimates improve on raw Hits@1 in all three;
 R's gain is largest where the raw leaderboard is most misleading (CWQ,
 $\tau_A=-0.109$: $+0.323$; coverage conditioning alone lifts $\tau$ to $+0.214$)
 and smallest where it is already accurate (WebQSP, $\tau_A=+0.909$: $+0.091$),
@@ -731,10 +732,7 @@ and no claim of a universal scalar.
 
 \begin{table}[t]
 \centering
-\caption{Benchmark-level ranking agreement with clean-selection truth $r^*$
-(8 systems); $\tau_R$ is the ranking $\tau$ of $r=\hits/c$. $\Delta\tau_{R-A}$ and
-$\Delta\tau_{R-B}$ are paired-bootstrap point differences; full 95\% CIs and all
-15 experiments are in the online appendix.}
+\caption{Benchmark-level agreement with clean-selection truth $r^*$ (8 systems).}
 \label{tab:clearbench}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -802,8 +800,7 @@ class of artifacts without new annotation.
 
 \begin{table}[t]
 \centering
-\caption{CLEAR report card (one row per system). A reference implementation
-generates this card from per-question dumps.}
+\caption{CLEAR report card (one row per system).}
 \label{tab:clear}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
