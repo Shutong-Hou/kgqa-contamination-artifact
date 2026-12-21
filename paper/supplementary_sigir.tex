@@ -63,7 +63,8 @@ $\sigma^2/K$. \hfill$\square$
 \textbf{Frozen lists.} Kept/dropped question-ID sets were written to
 \texttt{data/bullet3\_*\_ids\_s*.json} before
 any training; both arms remove exactly 1{,}565 of 2{,}826 train questions
-(kept 1{,}261). Random-drop seeds: 42/2027/1234.
+(kept 1{,}261). Random-drop seeds: 42/1234/2027/3407/777 (the same five seeds
+as the leaked panel; all five arms are five-seed means).
 
 \textbf{Components.} Relation head: trained from the frozen RWKV7 feature cache
 with panel-identical hyperparameters (AdamW lr $10^{-3}$, wd $10^{-4}$, cosine,
@@ -129,10 +130,36 @@ in-domain DID & 27.0pt ($z{=}5.35$) & 8.3pt \\
 
 \section{E. Reproduction and audit notes}
 \label{app:repro}
-\textbf{Anchors.} Closed-loop reproductions match published 0.4118/0.4302
-exactly; panel DID band 23.3--29.0 reproduced 5/5 seeds; shared-pool design
-verified by per-question random-floor fingerprints (1{,}627/1{,}627 and
-3{,}520/3{,}520 exact matches between LLM and 0.19B dumps).
+\textbf{Anchors.} Closed-loop reproductions of the 0.19B panel match the
+published 0.4118 (vt100) and 0.4302 (vt200, seed 1234) anchors exactly; panel
+DID band 23.3--29.0 reproduced 5/5 seeds. Per-question random-floor fingerprints
+match 1{,}627/1{,}627 on WebQSP (LLMs and 0.19B) and 3{,}520/3{,}520 among the
+three LLMs on CWQ; the CWQ 0.19B native pool differs (3{,}214/3{,}520 at R1,
+812/3{,}520 at R2; main paper Limitation 6).
+
+\textbf{Preregistration hashes.} Four preregistration files ship in
+\texttt{plan/} (frozen before data collection; file mtimes and artifact history
+record the dates, and the SHA-256 values let reviewers verify content):
+\begin{quote}\tiny\ttfamily
+e4\_prereg.md (2026-12-05)\\
+e14bd49b3e2b8a711efce41a86e4d16710e021be06a99b4273a548b07e3a7579\\
+bullet3\_decontam\_prereg.md (2026-12-05)\\
+b135be3406f8f46ce71a9b344ef34b3c5ca61b4f41ebddcc1f0d52588acade6f\\
+e2\_prereg.md (2026-12-05)\\
+a21e893a0c6336c3b1162ff1b402d303f2b7f7c3018fd57fe1bb7795c7eb5018\\
+e2shuffle\_prereg.md (2026-12-08)\\
+56c35aa620974098bb98bb9281451439bb2f99edb62f5b1f342d79927c3a9c84
+\end{quote}
+
+\textbf{Dump schema and frequency provenance.} Every per-question dump
+(\texttt{e2\_dump/}, \texttt{e4\_dump/}, shuffle, bullet-3) carries: question id
+(benchmark namespace), gold entity set, ordered candidate pool, prediction or
+abstain flag, and per-question flags (covered, exposed $=$ gold$\cap\Etrain\neq
+\emptyset$, $\kappa$, Mem choice, random floor $\text{exp\_hit}=|G\cap
+C|/|C|$, hit). Frequency maps \texttt{freq\_train\_\{ds\}.json} are built from
+the RoG-format train split (WebQSP 2{,}826; CWQ 27{,}639; MetaQA 3{,}807
+questions), per-question deduplicated; MetaQA's raw canonical train file
+(114{,}196 pairs) is a sensitivity check only.
 \textbf{Environments.} Inference: the project conda environment (torch
 2.5.1+cu121). Qwen3-4B requires transformers $\ge4.51$ and was run in an
 isolated venv inheriting the same torch (base env untouched). One transient
@@ -303,6 +330,42 @@ decomposition residual is at most $5.6\times10^{-17}$ across all 15 experiments
 and 9 sub-buckets, and the within-pool null control passes on all 29
 shared-pool groups (pool-signature grouping; CWQ's 0.19B native pool is a
 separate group from the LLM walker pool).
+
+\textbf{Matched-pool CWQ check.} \texttt{code/e4\_matched\_pool.py} $\rightarrow$
+\texttt{results/e4\_matched\_pool.json} isolates the six LLM systems on CWQ
+(3 models $\times$ 2 budgets; pools shared per budget; the 0.19B native pool is
+excluded). $\tau_A=+0.333$, $\tau_B=+0.867$, $\Delta\tau=+0.533$ (bootstrap
+95\% CI $[+0.267,+0.533]$, 1000/1000 resamples $\times$ seeds 42/2026/2027);
+the coverage-conditioned $r=\hits/c$ ranking gives the identical order. Within a
+single shared pool (3 systems at R1 or R2), $A$ and $B$ coincide ($\Delta\tau=0$,
+Prop.~5). The full 8-system panel gives $+0.323$; its common-support clean subset
+($n=384$, all 8 cover) gives $\tau_A=+0.250$, $\tau_B=+0.255$ for the full-test
+rankings, while re-ranking on that subset equalizes coverage ($c=1$, $\mem=0$)
+and both rankings equal the truth order ($\tau=0.964$, tie-capped maximum).
+
+\begin{table}[t]
+\centering
+\caption{Matched-pool CWQ LLM panel. Truth order: qwen2.5-R2 $>$ qwen3-R2 $>$"
+qwen2.5-R1 $>$ llama-R2 $>$ qwen3-R1 $>$ llama-R1. $A$ (Hits@1) order is
+R1-before-R2 within every model; $B$ (LC) order recovers R2-before-R1 within
+every model and differs from truth only by swapping qwen3-R1 and llama-R2
+($\tau_B=0.867$).}
+\label{tab:matchedpool}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccc}
+\toprule
+System & Hits@1 & $c$ & $\mem$ & $\lcs$ & $r^*$ \\
+\midrule
+qwen2.5-7b-R2 & 0.1832 & 0.4452 & 0.0406 & 0.3204 & 0.3681 \\
+qwen3-4b-R2 & 0.1659 & 0.4452 & 0.0406 & 0.2814 & 0.3038 \\
+qwen2.5-7b-R1 & 0.1906 & 0.6722 & 0.0298 & 0.2392 & 0.2243 \\
+llama3.2-3b-R2 & 0.1051 & 0.4452 & 0.0406 & 0.1449 & 0.2106 \\
+qwen3-4b-R1 & 0.1673 & 0.6722 & 0.0298 & 0.2046 & 0.1924 \\
+llama3.2-3b-R1 & 0.1062 & 0.6722 & 0.0298 & 0.1137 & 0.1311 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{C2 sub-buckets.} Table~\ref{tab:subbuckets} repeats the clean-residue
 leaderboard within hop, question-length and pool-size buckets. As the power rule

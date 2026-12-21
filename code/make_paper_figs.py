@@ -22,11 +22,11 @@ PAPER = WORK / "paper"
 rows = list(csv.DictReader(open(RES / "e2_results.csv", encoding="utf-8")))
 R1 = {"webqsp": 100, "cwq": 200, "metaqa": 100}
 ORDER = ["indomain_0.19B", "qwen2.5-7b", "qwen3-4b", "llama3.2-3b"]
-LABEL = {"indomain_0.19B": "0.19B\n(walker+verifier)", "qwen2.5-7b": "Qwen2.5-7B",
+LABEL = {"indomain_0.19B": "0.19B", "qwen2.5-7b": "Qwen2.5-7B",
          "qwen3-4b": "Qwen3-4B", "llama3.2-3b": "Llama3.2-3B"}
 
 # ---------------- figure 1 ----------------
-fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.4), sharey=True)
+fig, axes = plt.subplots(1, 3, figsize=(10.2, 3.55), sharey=True)
 for ax, ds in zip(axes, ("webqsp", "cwq", "metaqa")):
     sel = [r for r in rows if r["dataset"] == ds
            and ((r["pool"] == "full" and ds == "cwq") or
@@ -43,18 +43,19 @@ for ax, ds in zip(axes, ("webqsp", "cwq", "metaqa")):
     ax.bar(x, lcs, 0.62, bottom=mems, label=r"$c\cdot$LC (residual selection)",
            color="#2c6fbb", alpha=0.8)
     for i, h in enumerate(hits):
-        ax.text(i, h + 0.012, f"{h:.3f}", ha="center", fontsize=7.5)
-    # in-bar value labels: Mem at red-segment center, c*LC at blue-segment center
-    # (a negative residual is drawn downward from the memory bar and labeled with sign)
+        # for a negative residual the visible bar top is the memory bar, so put
+        # the total label above max(hit, Mem) to avoid drawing inside the bar
+        ax.text(i, max(h, mems[i]) + 0.012, f"{h:.3f}", ha="center", fontsize=7.5)
+    # Mem is printed in the tick label under each bar (tiny red segments are not
+    # legible in-bar); c*LC is labeled inside the blue segment, and a negative
+    # residual is drawn downward from the memory bar and labeled with sign.
     for i, (m, l) in enumerate(zip(mems, lcs)):
-        if m >= 0.033:
-            ax.text(i, m / 2, f"{m:.2f}", ha="center", va="center",
-                    fontsize=6.3, color="white", fontweight="bold")
         if abs(l) >= 0.033:
             ax.text(i, m + l / 2, f"{l:+.2f}", ha="center", va="center",
                     fontsize=6.3, color="white", fontweight="bold")
     ax.set_xticks(list(x))
-    ax.set_xticklabels([LABEL[r["model"]] for r in sel], fontsize=7.5)
+    ax.set_xticklabels([f"{LABEL[r['model']]}\nMem {float(r['mem_all']):.2f}"
+                        for r in sel], fontsize=7.2)
     ax.set_title({"webqsp": "WebQSP (pool100)", "cwq": "CWQ (pool200)",
                   "metaqa": "MetaQA-3hop (pool100, regenerated)"}[ds], fontsize=9.5)
     ax.set_ylim(0, 0.62)
@@ -63,7 +64,8 @@ for ax, ds in zip(axes, ("webqsp", "cwq", "metaqa")):
 axes[0].set_ylabel("Hits@1", fontsize=9)
 axes[0].legend(fontsize=7.5, loc="upper right", framealpha=0.9)
 fig.suptitle(r"Exact decomposition $\mathrm{Hits@1}=\mathrm{Mem}+c\cdot\mathrm{LC}$"
-             "  (shared candidate pools; bars sum to the published score)", fontsize=10)
+             "  (bars sum to the system's Hits@1; LLM bars share pools per budget)",
+             fontsize=10)
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(PAPER / "fig1_decomposition.pdf", bbox_inches="tight")
 plt.close(fig)
