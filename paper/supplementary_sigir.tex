@@ -54,11 +54,11 @@ random-within-pool floor; any excess is content-dependent. For $K$ independent
 permutations with order-induced variance $\sigma^2$, the mean has variance
 $\sigma^2/K$. \hfill$\square$
 
-\section{B. Full sextuples and LLM-DID details}
+\section{B. Full metric vectors and LLM-DID details}
 \label{app:tables}
 \input{appendix_tables.tex}
 
-Table~\ref{tab:sextuple} lists full sextuples; Table~\ref{tab:llmdid} reports
+Table~\ref{tab:sextuple} lists full metric vectors; Table~\ref{tab:llmdid} reports
 LLM-DID with bootstrap 95\% CI (widest over seeds 42/2026/2027), two-proportion
 $z$, and abstention rate.
 
@@ -89,6 +89,18 @@ Absolute scores (hits1, $n{=}1627$): decontam 0.229--0.245, randomdrop
 0.376--0.395, decontamv 0.312--0.341, randomdropv 0.385--0.413 (panel reference
 0.4118--0.4302). All 12 checkpoints embed their validation curves, loss
 trajectories, and group/positive counts (disclosure triple).
+
+\textbf{GPT-2 replication (post hoc, seed 42).} The design was repeated on a
+GPT-2-124M walker+verifier: the relation head retrained from the frozen GPT-2
+feature cache with the same recipe (reproducing the published panel head, test
+top-1 0.4728); listwise verifier on the same frozen candidate groups filtered
+by the same kept-ID lists (epochs 1, lr $10^{-5}$, feat\_norm double).
+Closed-loop WebQSP hits1: panel 0.2010 (published 0.2022), decontam 0.0498,
+randomdrop 0.0824, decontamv 0.0707, randomdropv 0.1100; DIDs
+$+18.30/-2.75/+5.17/-4.38/+10.25$pt (results/bullet3\_gpt2\_did.csv). The GPT-2
+verifier degrades more under decontamination (val 0.09 vs.\ panel 0.42), so the
+main paper reads this as a directional cross-architecture replication, not a
+five-seed control.
 
 \section{D. Clean-split construction and pool regeneration}
 \label{app:clean}

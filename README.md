@@ -6,7 +6,7 @@ Layout (all paths in the paper's appendices are relative to this root):
 - paper/   : LaTeX submission source (SIGIR), online appendix, auto-generated
              appendix tables, figures
 - results/ : summary csv/json + per-question dumps (e2_dump 24 ordered + 18 shuffle
-             runs, e4_dump, e4_metaqa_full, bullet3_* 14+ runs)
+             runs, e4_dump, e4_metaqa_full, bullet3_* 14+ runs, bullet3_gpt2_* 5 runs)
 - data/    : frozen decontamination/randomdrop ID lists, bucket metadata caches
 - logs/    : audit logs
 - results/clear_validation/ : CLEAR protocol validation JSONs (15-experiment bootstrap,
@@ -16,7 +16,8 @@ Layout (all paths in the paper's appendices are relative to this root):
 Reproduction order:
 1. env: python3 + torch/transformers (Qwen3-4B needs transformers>=4.51 in an isolated venv)
 2. audit_leakage.py            -> freq maps + E0/E1 leakage tables
-3. bullet3_train.py / _eval.py / _did.py   -> three-arm quasi-causal control (5 seeds)
+3. bullet3_train.py / _eval.py / _did.py   -> three-arm quasi-causal control (5 seeds);
+   bullet3_gpt2_train.py / _eval.py / _did.py -> post-hoc GPT-2-124M replication (seed 42)
 4. e2_infer.py / e2_analysis.py            -> LLM-DID two-channel measurement
 5. e2_shuffle_infer.py / e2_shuffle_analysis.py -> order-randomization ablation
                                               (position share of channel two, WebQSP)
