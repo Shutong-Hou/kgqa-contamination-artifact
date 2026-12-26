@@ -2,18 +2,20 @@
 # -*- coding: utf-8 -*-
 r"""Closed-loop WebQSP evaluation for the GPT-2 three-arm family (canonical protocol).
 
-Delegates to the upstream evaluation module (<REFDATA>1127/eval_e2e.py) with the
-same protocol as code/bullet3_eval.py (beam 200, topk_rel 15, max_children 128,
-max_hops 2, length_mode all, score_norm mean, ban_generic all, verifier_top 200,
-beta 2.0, gamma 0.5, double feature norms, no reachability prefilter).
+Delegates to upstream eval_e2e.py with the same protocol as code/bullet3_eval.py
+(beam 200, topk_rel 15, max_children 128, max_hops 2, length_mode all,
+score_norm mean, ban_generic all, verifier_top 200, beta 2.0, gamma 0.5,
+double feature norms, no reachability prefilter).
 
-  --arm decontam|randomdrop --seed 42 : train-arm relhead + verifier
-  --arm ... --panel-heads             : diagnostic arm (panel relhead + arm verifier)
-  --panel                             : published GPT-2 panel (heads + verifier)
+  --arm decontam|randomdrop --seed S : arm relhead + arm verifier
+  --arm ... --panel-heads            : diagnostic arm (panel relhead + arm verifier)
+  --panel --seed 42                  : published GPT-2 panel (heads + verifier)
+  --panel --seed S (S != 42)         : published panel heads + leaked panel verifier retrained at seed S
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -24,18 +26,20 @@ PROJECT = Path(__file__).resolve().parents[1]
 RESULTS = PROJECT / "results"
 LOGS = PROJECT / "logs"
 CKPT = PROJECT / "ckpt" / "bullet3_gpt2"
-CODE_1127 = Path(r"<REFDATA>1127")
-REF = Path(os.environ.get("REFDATA", "REFDATA"))
+CODE_1127 = Path(os.environ.get("ROGQA_CODE", "<REFDATA>/code/rog_qa_1127"))
+REF = Path(os.environ.get("REFDATA", "<REFDATA>/rog_qa"))
+G1 = Path(os.environ.get("G1DATA", str(REF.parent)))
 PANEL_HEADS = REF / "webqsp_gpt2_heads.pt"
 PANEL_VERIFIER = REF / "verifier_ft_webqsp_gpt2_listwise_beam200.pt"
 
-# Optional local staging for large dumps/logs (synced drives are slow for them);
-# final files are copied back into results/ when an eval finishes.
+# Optional local staging via KGQA_STAGE (stage root with results/ and logs/ subdirs).
+USE_STAGE = bool(os.environ.get("KGQA_STAGE"))
 STAGE = Path(os.environ.get("KGQA_STAGE", str(RESULTS)))
-STAGE.mkdir(parents=True, exist_ok=True)
-STAGE_LOGS = Path(os.environ.get("KGQA_STAGE", str(LOGS)))
-STAGE_LOGS.mkdir(parents=True, exist_ok=True)
+STAGE_RESULTS = (STAGE / "results") if USE_STAGE else RESULTS
+STAGE_LOGS = (STAGE / "logs") if USE_STAGE else LOGS
 STAGE_CKPT = Path(os.environ.get("KGQA_TMP", str(CKPT)))
+STAGE_RESULTS.mkdir(parents=True, exist_ok=True)
+STAGE_LOGS.mkdir(parents=True, exist_ok=True)
 
 
 def main() -> int:
@@ -49,9 +53,10 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.panel:
-        tag = "panel_s42"
+        tag = f"panel_s{args.seed}"
         heads = PANEL_HEADS
-        verifier = PANEL_VERIFIER
+        verifier = (PANEL_VERIFIER if args.seed == 42 else
+                    CKPT / f"panel_s{args.seed}_verifier.pt")
     else:
         if not args.arm:
             ap.error("--arm required unless --panel")
@@ -59,18 +64,26 @@ def main() -> int:
         heads = CKPT / f"{args.arm}_s{args.seed}_relhead.pt"
         verifier = CKPT / f"{args.arm}_s{args.seed}_verifier.pt"
         if args.panel_heads:
+            # diagnostic arm B2/C2: panel relhead + arm verifier (pool held at
+            # panel level, isolates the selection-stage direct channel)
             tag = f"{args.arm}v_s{args.seed}"
             heads = PANEL_HEADS
-        local_verifier = STAGE_CKPT / f"{args.arm}_s{args.seed}_verifier.pt"
-        if local_verifier.exists():
-            verifier = local_verifier
+    if args.panel and args.seed != 42:
+        lv = STAGE_CKPT / f"panel_s{args.seed}_verifier.pt"
+        if lv.exists():
+            verifier = lv
     if not heads.exists():
         raise FileNotFoundError(heads)
     if not verifier.exists():
         raise FileNotFoundError(verifier)
 
-    dump = STAGE / f"bullet3_gpt2_{tag}_dump.json"
-    out = STAGE / f"bullet3_gpt2_{tag}_result.json"
+    # Prefer the local copy of the arm checkpoint (avoids re-reading 650MB from
+    # the synced G: drive).
+    local_verifier = STAGE_CKPT / f"{args.arm}_s{args.seed}_verifier.pt" if args.arm else None
+    if local_verifier is not None and local_verifier.exists():
+        verifier = local_verifier
+    dump = STAGE_RESULTS / f"bullet3_gpt2_{tag}_dump.json"
+    out = STAGE_RESULTS / f"bullet3_gpt2_{tag}_result.json"
     log = STAGE_LOGS / f"bullet3_gpt2_eval_{tag}.log"
     cmd = [
         sys.executable, "-u", "eval_e2e.py",
@@ -87,6 +100,8 @@ def main() -> int:
         cmd += ["--limit", str(args.limit)]
     env = dict(os.environ)
     env.setdefault("GOOSERAG_ROGQA", str(REF))
+    env.setdefault("GOOSERAG_DATA", str(G1))
+    env.setdefault("GOOSERAG_GPT2", os.environ.get("GPT2_MODEL", "<REFDATA>/models/gpt2"))
     t0 = time.time()
     with open(log, "a", encoding="utf-8") as f:
         f.write(f"== {time.strftime('%H:%M:%S')} eval {tag}\n")

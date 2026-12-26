@@ -33,20 +33,20 @@ Exactly Recomputable Decomposition, Measurement, and the Boundary of Correction}
 
 \begin{document}
 \begin{abstract}
-In the era of large language models, candidate-constrained ranking underlies
-evaluation across retrieval-augmented generation, LLM-as-judge assessment, and
-multi-hop KGQA; its Hits@1 conflates coverage, memorization, and selection. We
-establish an exact, recomputable identity $\hits=\mem+c\cdot\lcs$ --- $c$ is
-coverage, $\mem$ a deterministic, model-independent frequency lookup over the
-training split --- and audit three benchmarks $\times$ eight systems under
-preregistered bands. The two channels are \emph{not} uniform. On MetaQA-3hop
-the lookup alone takes 27.0 Hits@1, half the published score: 97.4\% of test
-questions have their gold answer in the training split (99.95\% against the
-raw-canonical train). On WebQSP an in-domain fine-tuned pipeline loses
+Can a KGQA system score 27 Hits@1 without any training? In the era of large
+language models, candidate-constrained ranking underlies evaluation across
+retrieval-augmented generation, LLM-as-judge assessment, and multi-hop KGQA;
+its Hits@1 conflates coverage, memorization, and selection. We establish an
+exact, recomputable identity $\hits=\mem+c\cdot\lcs$ ($c$: coverage, $\mem$:
+deterministic training-frequency lookup) and audit three benchmarks
+$\times$ eight systems under preregistered bands. The two channels are \emph{not} uniform. On MetaQA-3hop
+the lookup alone takes 27.0 Hits@1 on the published pool --- half the published
+score --- with 97.4\% of questions having their gold answer in train (99.95\%
+raw-canonical). On WebQSP an in-domain fine-tuned pipeline loses
 23--29 points on answer-disjoint questions, and decontaminating its training
 data collapses the gap while equal-size random removal does not: quasi-causal
 split memory, directionally replicated on a second architecture family (GPT-2,
-post hoc, single seed). Zero-training LLMs, immune to this channel by
+post hoc). Zero-training LLMs, immune to this channel by
 construction, still gain 14--19 points on exposed questions --- a training-side
 familiarity channel (world knowledge or pretraining exposure), 33--65\% of it a
 candidate-order position prior. $\lcs$-based correction helps exactly where the
@@ -71,9 +71,9 @@ is not. Over two years of work, ProgRAG \cite{prograg2026} improved over its
 fine-tuned baseline (RoG) by $+2.8$ Hits@1 on WebQSP and $+11.1$ on CWQ
 (Gemma2-9B; $+4.7/+10.7$ with GPT-4o-mini). Meanwhile, on a single
 standard benchmark --- MetaQA-3hop, used for seven years --- a \emph{zero-training
-frequency lookup} recovers 27.0 points of Hits@1; 99.95\% of its test
-answers appear in training gold, and its answer-entity-clean residue is 407 of
-14{,}274 test questions. On WebQSP, an in-domain 0.19B system loses
+frequency lookup} recovers 27.0 points of Hits@1 on the published pool; 97.1\%
+of full-test answers appear in training gold (99.8\% raw-canonical), leaving
+407 answer-disjoint questions of 14{,}274. On WebQSP, an in-domain 0.19B system loses
 23--29 points of coverage-conditional precision on answer-disjoint
 questions (5/5 seeds; 39.6 points on CWQ, single checkpoint), and a
 decontamination control collapses the WebQSP exposed--clean gap to 5.5 points
@@ -139,7 +139,7 @@ with a deterministic memory baseline and a coverage-normalized selection
 residual, proofs in the online appendix (\S\ref{sec:theory}).
 \item \textbf{Channel separation:} quasi-causal split-memorization
 evidence from a three-arm decontamination control on \emph{two} fine-tuned
-families (five-seed RWKV7-0.19B; post-hoc single-seed GPT-2 replication), plus
+families (five-seed RWKV7-0.19B; post-hoc three-seed GPT-2 replication), plus
 independent familiarity-channel evidence on zero-training LLMs --- an
 order-randomization ablation bounds its position-prior share at 33--65\% and
 leaves a significant order-independent component --- and its absence on a
@@ -316,7 +316,8 @@ shared-pool groups (online appendix).
 \Description{Stacked bar chart of Hits@1 = Mem + c times LC-Score for four systems on WebQSP, CWQ, and MetaQA; MetaQA has a large Mem component while WebQSP and CWQ have small Mem bars; negative residuals on MetaQA are shown as hatched caps subtracted from Mem.}
 \caption{Exact decomposition $\hits=\mem+c\cdot\lcs$ per system (red: $\mem$;
 blue: $c\cdot\lcs$; hatched caps: negative residuals subtracted from $\mem$);
-solid bar height is Hits@1.}
+solid bar height is Hits@1. GNN-RAG's published 87.9 recomputes to 59.2
+(\S\ref{sec:reread}).}
 \label{fig:decomp}
 \end{figure*}
 
@@ -370,8 +371,8 @@ configurations.
 \subsection{Leakage capacity differs across benchmarks}
 \begin{table}[t]
 \centering
-\caption{Leakage capacity per benchmark ($^\dagger$pipeline / raw-canonical
-train; $^\ddagger$stride-2000 sample).}
+\caption{Leakage capacity on full test sets ($^\dagger$pipeline / raw-canonical
+train; pools R1 = 100/200/100; $c_{\text{full}}$ untruncated).}
 \label{tab:capacity}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -379,29 +380,30 @@ train; $^\ddagger$stride-2000 sample).}
 \toprule
  & WebQSP & CWQ & MetaQA-3hop \\
 \midrule
-$\rho$ (train-gold overlap) & 0.639 & 0.605 & 0.974 / 0.9995$^\dagger$ \\
-$\kappa$ (reachable) & 0.441 & 0.430 & 0.966 \\
-$\mem$ (freq lookup) & 0.039 & 0.030 & \textbf{0.270} \\
-random-within-pool floor & 0.030 & 0.008 & 0.120 \\
-$\mem$ excess over floor & $+0.98$pt & $+2.2$pt & $\mathbf{+14.9}$pt \\
-coverage $c_{\text{full}}$ & 0.763 & 0.721 & 0.999$^\ddagger$ \\
+$\rho$ (train-gold overlap) & 0.639 & 0.605 & 0.971 / 0.998$^\dagger$ \\
+$\kappa$ (reachable) & 0.441 & 0.430 & 0.955 \\
+$\mem$ (freq lookup) & 0.039 & 0.030 & \textbf{0.290} \\
+random-within-pool floor & 0.030 & 0.008 & 0.103 \\
+$\mem$ excess over floor & $+0.98$pt & $+2.2$pt & $\mathbf{+18.7}$pt \\
+coverage $c_{\text{full}}$ & 0.763 & 0.721 & 0.997 \\
 clean residue & 588/1627 & 1391/3520 & 407/14{,}274 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:capacity} reports capacity; on MetaQA a zero-training lookup takes
-$\sim$half the published score (0.270 vs.\ 0.556), $2.24\times$ the random floor
-$f$. Figure~\ref{fig:decomp} visualizes the decomposition (negative residual $=$
-below the frequency lookup); the 0.19B bar uses its native pool (matches WebQSP,
-differs on CWQ).
+Table~\ref{tab:capacity} reports full-test capacity (MetaQA on pool100 of the
+regenerated full-test pool shared by all eight systems in \S\ref{sec:e4}, $c=0.984$):
+the lookup takes $0.290$ Hits@1, $+18.7$pt above floor $f$. Figure~\ref{fig:decomp}
+plots budget pools; its MetaQA panel uses the published s2000 sample, where the
+lookup takes 0.270 vs.\ the published 0.556 ($2.24\times$ floor). Both tracks
+and their checkpoint drift are reconciled in Appendix~D (dual-track table).
 
 \subsection{Channel one: split memorization in the fine-tuned line (quasi-causal)}
 \label{sec:bullet3}
 On the standard test, exposed $-$ clean coverage-conditional-precision gaps
 (difference-in-differences, DID; calibrated by subtracting the random floor)
 are 26.47$\pm$2.23pt (WebQSP panel, 5/5 seeds: 23.3--29.0), 39.6pt (CWQ,
-$z=19.6$), and 27.0pt (MetaQA, $z=5.35$). The CWQ and MetaQA rows are
+$z=19.6$), and 27.0pt on MetaQA's published pool ($z=5.35$; full-test 8.3pt, Appendix~D). The CWQ and MetaQA rows are
 single-checkpoint (no retraining, no seed variance); the
 decontamination control below is WebQSP-only. The arm-based gap is not the Mem lookup (Table~\ref{tab:capacity}):
 $\mem\approx0.03$ is the frequency-lookup baseline, while the 26.5pt gap is the
@@ -413,8 +415,8 @@ before training; prereg band: DID$_B\le3$pt excludes a popularity confound):
 
 \begin{table}[t]
 \centering
-\caption{Three-arm decontamination control on WebQSP (DID, pt): RWKV7-0.19B
-(five seeds, mean$\pm$std) and GPT-2-124M (post hoc, seed 42).}
+\caption{Three-arm decontamination control on WebQSP (DID, pt, mean$\pm$std):
+RWKV7-0.19B (five seeds) and GPT-2-124M (post hoc, three seeds).}
 \label{tab:arms}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -422,11 +424,11 @@ before training; prereg band: DID$_B\le3$pt excludes a popularity confound):
 \toprule
 Arm & Configuration & RWKV7 & GPT-2 \\
 \midrule
-A & leaked panel (published) & $26.47\pm2.23$ & $18.30$ \\
-\textbf{B} & \textbf{decontam} (drop overlapping train Qs) & $\mathbf{-0.95\pm2.09}$ & $\mathbf{-2.75}$ \\
-C & randomdrop (equal-size removal) & $23.38\pm3.97$ & $5.17$ \\
-B2 & panel head + decontam verifier & $5.53\pm0.68$ & $-4.38$ \\
-C2 & panel head + randomdrop verifier & $24.72\pm3.79$ & $10.25$ \\
+A & leaked panel & $26.47\pm2.23$ & $19.96\pm2.67$ \\
+\textbf{B} & \textbf{decontam} (drop overlap train Qs) & $\mathbf{-0.95\pm2.09}$ & $\mathbf{-2.81\pm0.81}$ \\
+C & randomdrop (equal-size removal) & $23.38\pm3.97$ & $5.40\pm1.04$ \\
+B2 & panel head + decontam verifier & $5.53\pm0.68$ & $-4.27\pm0.87$ \\
+C2 & panel head + randomdrop verifier & $24.72\pm3.79$ & $8.82\pm1.84$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -448,13 +450,17 @@ $\le0$pt (B) as the aggressive bound. After decontamination, exposed and clean
 hit rates are statistically indistinguishable (five-seed means 0.241 vs.\ 0.226;
 all per-seed $z$ tests ns).
 
-\emph{Second family (post hoc).} We replicate the design on a GPT-2-124M
-walker+verifier (transformer vs.\ recurrent; same frozen filter lists,
-candidate groups, and canonical protocol; seed 42). The direction replicates
-(Table~\ref{tab:arms}, right column): decontamination erases the gap,
-equal-size random removal does not ($\Delta_{BC}=21.1$pt). GPT-2's arms degrade
-more under data reduction, so this is a directional cross-architecture
-replication, not a seed-variance confirmation.
+\emph{Second family (post hoc).} Repeating the design on GPT-2-124M (transformer
+vs.\ recurrent; seeds 42/1234/2027; same filter lists and protocol) gives
+Table~\ref{tab:arms}, right: DID$_B$ is below zero in 3/3 seeds
+($-2.81\pm0.81$pt, all inside the $\le3$pt band) while C is positive in 3/3
+($5.40\pm1.04$pt), with $\Delta_{BC}=22.77$pt and C$>$B, C2$>$B2 in 3/3 seeds.
+Unlike RWKV7, C also narrows relative to A: GPT-2's relation head degrades when
+retrained on 45\% of train questions (top-1 0.473$\to$0.14 decontam, 0.34
+randomdrop), shifting pools; holding panel heads fixed (B2 vs.\ C2) isolates
+selection ($-4.27$ vs.\ $+8.82$pt; seed 42 A uses the published verifier,
+1234/2027 leaked retrainings). Thus the replication tests the design's
+transferability across architectures, not the magnitude's portability.
 
 \subsection{Channel two: training-side familiarity on zero-training LLMs (LLM-DID)}
 \label{sec:e2b}
@@ -480,7 +486,7 @@ generated from a fixed set of relation-chain templates over a \emph{completed}
 movie KG: (i) answer entities are movie titles whose real-world salience never
 enters the candidate-pool ordering --- the pool is ordered by the pipeline's own
 retrieval, not by world frequency; and (ii) the generative process reuses
-entities so aggressively that $\rho(\text{train})=0.974$ (0.9995 against the
+entities so aggressively that $\rho(\text{train})=0.971$ (0.998 against the
 raw-canonical train split) --- channel one is maximized \emph{by construction}
 while channel two is zeroed. MetaQA thus serves as a designed negative control
 for channel two: the same three models that show $+14$--$19$pt on WebQSP's
@@ -571,9 +577,9 @@ matched pool & CWQ LLM panel (6 systems) & $+0.333$ & $+0.867$ & $\mathbf{+0.533
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\textwidth}\footnotesize
-J1/J2 and the bootstrap protocol are defined in \S\ref{sec:e4}; $P(\Delta>0)$ is
-the bootstrap probability that correction helps. MetaQA $\mem=0.290$ uses the
-regenerated full-test pool (Table~\ref{tab:capacity}: published s2000 sample).
+Protocol in \S\ref{sec:e4}; $P(\Delta>0)$ = bootstrap $P(\text{helps})$. All rows
+use full-test pools shared per benchmark (Table~\ref{tab:capacity});
+Fig.~\ref{fig:decomp} plots MetaQA's published s2000 sample ($\mem=0.270$).
 \end{minipage}
 \end{table*}
 
@@ -631,13 +637,7 @@ $\tau_A=+0.33,\Delta\tau=-0.33$) and helps wherever the leaderboard is polluted
 \emph{three-regime pattern} observed on three benchmarks and replicated across
 $N{=}10$ ranking experiments --- not a fitted law: $n$ is small, the ten
 experiments share questions and are not independent replications, buckets inherit
-truth noise, and the fit is descriptive. The mechanism is exact: $\mem$ and $c$
-are pool properties, so the correction has zero leverage within a shared pool
-(null control NC1 passes on all three benchmarks) and, across pools, it cannot
-distinguish memorization pollution from the coverage-selection effect that also
-raises apparent precision on smaller pools. \lcs{} corrects the memorization
-channel; it quantifies the familiarity channel; it brackets the raw score --- and
-it does not, and provably cannot, correct coverage.
+truth noise, and the fit is descriptive.
 
 \begin{figure}[t]
 \centering
@@ -941,9 +941,10 @@ lists, and pipeline-level order randomization remains future work; tiny pools
 (median 3, as in GNN-RAG) offer negligible correction leverage. (9) Scope: candidate-constrained ranking evaluations only; open-generation QA
 without a bounded retrieval pool is not addressed.
 (10) System breadth: two fine-tuned families (five-seed RWKV7-0.19B with the
-preregistered three-arm control; post-hoc single-seed GPT-2-124M replication)
-and three 3--7B zero-training LLMs (two Qwen-family); not a population claim,
-and the channel-one causal control is WebQSP-only.
+preregistered three-arm control; post-hoc GPT-2-124M replication on three seeds,
+a 2019-scale 124M backbone rather than a modern 7B reader, with arm degradation
+limiting magnitude claims) and three 3--7B zero-training LLMs (two Qwen-family);
+not a population claim, and the channel-one causal control is WebQSP-only.
 
 % =====================================================================
 \section{Conclusion}

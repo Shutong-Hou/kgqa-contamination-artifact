@@ -15,6 +15,7 @@ final-size type stays above 5 pt.
 import csv
 import json
 import math
+import os
 from pathlib import Path
 
 import matplotlib
@@ -25,8 +26,7 @@ from matplotlib import font_manager as fm
 from matplotlib.patches import Patch
 
 # --- paper-matched typography (same font stack as Figure 1) -------------------
-_FONT_DIR = Path(r"C:\Users\Administrator\AppData\Local\Programs\MiKTeX\fonts"
-                 r"\opentype\public\libertine")
+_FONT_DIR = Path(os.environ.get("LIBERTINE_FONT_DIR", str(Path.home() / ".fonts_libertine")))
 for _f in ("LinLibertine_R.otf", "LinLibertine_RB.otf", "LinLibertine_RI.otf"):
     _p = _FONT_DIR / _f
     if _p.exists():
@@ -111,9 +111,16 @@ for ax, ds in zip(axes, ("webqsp", "cwq", "metaqa")):
     ax.set_xticklabels([f"{LABEL[r['model']]}\nMem {float(r['mem_all']):.2f}"
                         for r in sel], fontsize=8.2)
     ax.set_title({"webqsp": "WebQSP (pool100)", "cwq": "CWQ (pool200)",
-                  "metaqa": "MetaQA-3hop (pool100, regenerated)"}[ds],
+                  "metaqa": "MetaQA-3hop (pool100, published sample)"}[ds],
                  fontsize=10.5, color=INK, pad=6)
     ax.set_ylim(0, 0.62)
+    if ds == "metaqa":
+        ax.annotate("Mem 27.0 = half of\npublished score 0.556",
+                    xy=(2.0, 0.276), xytext=(2.48, 0.45),
+                    ha="center", va="center", fontsize=9.2, color=RED,
+                    fontweight="bold", zorder=9,
+                    arrowprops=dict(arrowstyle="->", color=RED, lw=0.9,
+                                    shrinkA=4, shrinkB=2))
     style_axes(ax)
     ax.tick_params(axis="y", labelsize=8.8)
     ax.tick_params(axis="x", labelsize=8.2)

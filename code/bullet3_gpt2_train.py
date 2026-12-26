@@ -1,27 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-r"""Bullet-3 three-arm training for the second fine-tuned family (GPT-2, WebQSP).
+r"""Bullet-3 three-arm training for the second fine-tuned family (GPT-2-124M, WebQSP).
 
-Post-hoc replication of the RWKV7 three-arm control (plan/bullet3_decontam_prereg.md
-section 6), same protocol as code/bullet3_train.py, only the backbone and feature
-cache differ:
-  relhead  : linear relation head on the frozen GPT-2 feature cache
-             (<REFDATA>feat_gpt2_webqsp/*.pt), rows aligned with
-             g1_webqsp_train.jsonl and filtered by the arm kept-ids.
+Same protocol as code/bullet3_train.py (RWKV7 0.19B); only backbone, feature cache
+and output directory differ:
+  relhead  : linear relation head on the frozen GPT-2 feature cache, rows aligned
+             with g1_webqsp_train.jsonl and filtered by the arm kept-ids.
   verifier : GPT-2 listwise FT verifier on the SAME frozen walker candidate
-             groups used by the RWKV7 arms (walker_cands_webqsp_train_beam200),
-             filtered by the arm kept-ids; epochs=1, lr=1e-5, max_len=160,
-             batch_groups=2, accum=2, feat_norm=double, group logsumexp loss.
+             groups (walker_cands_webqsp_train_beam200.jsonl) filtered by the arm
+             kept-ids; epochs=1, lr=1e-5, max_len=160, batch_groups=2, accum=2,
+             feat_norm=double, group logsumexp loss. --arm panel trains on all
+             non-eval training groups (leaked panel arm for non-published seeds).
+
+Environment variables for local data/code locations:
+  REFDATA    : directory containing walker_cands_webqsp_train_beam200.jsonl and webqsp/
+  G1DATA     : directory containing g1_webqsp_train.jsonl, g1_webqsp_relations.json,
+               feat_gpt2_webqsp/ (defaults to parent of REFDATA)
+  ROGQA_CODE : directory containing upstream train_verifier_ft.py (rog_qa_1127)
+  KGQA_TMP   : local temp dir for writing ~650MB verifier blobs before copying
 
 Outputs (ckpt/bullet3_gpt2/):
   {arm}_s{seed}_relhead.pt
   {arm}_s{seed}_verifier.pt
-Large blobs are written to a local temp directory first and copied, because
-direct writes of ~650MB files to synced/network drives can fail mid-zip.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -31,7 +36,7 @@ import sys
 import time
 from pathlib import Path
 
-import torch  # noqa: F401  (lazy use inside functions)
+import torch
 
 PROJECT = Path(__file__).resolve().parents[1]
 DATA_OUT = PROJECT / "data"
@@ -40,9 +45,9 @@ LOGS = PROJECT / "logs"
 CKPT.mkdir(parents=True, exist_ok=True)
 LOGS.mkdir(parents=True, exist_ok=True)
 
-REF = Path(os.environ.get("REFDATA", "REFDATA"))
-G1 = Path(r"<REFDATA>")
-CODE_1127 = Path(r"<REFDATA>1127")
+REF = Path(os.environ.get("REFDATA", "<REFDATA>/rog_qa"))
+G1 = Path(os.environ.get("G1DATA", str(REF.parent)))
+CODE_1127 = Path(os.environ.get("ROGQA_CODE", "<REFDATA>/code/rog_qa_1127"))
 sys.path.insert(0, str(CODE_1127))
 from train_verifier_ft import FTVerifier, MODELS, collate, norm_q  # noqa: E402
 
@@ -63,7 +68,9 @@ def log(msg: str) -> None:
         log_f.flush()
 
 
-def load_kept_ids(arm: str, seed: int) -> set:
+def load_kept_ids(arm: str, seed: int) -> set | None:
+    if arm == "panel":
+        return None  # full training set (leaked panel arm)
     if arm == "decontam":
         return set(json.load(open(DATA_OUT / "bullet3_decontam_kept_ids.json", encoding="utf-8"))["kept_ids"])
     if arm == "randomdrop":
@@ -94,7 +101,7 @@ def train_relhead(arm: str, seed: int, epochs: int = 80) -> Path:
     keep_mask = []
     for r in g1_rows:
         qid = id_by_nq[norm_q(r["question"])]
-        keep_mask.append(qid in kept)
+        keep_mask.append(True if kept is None else (qid in kept))
     n_kept = sum(keep_mask)
     log(f"relhead[{arm} s{seed}]: g1 rows kept {n_kept}/{len(keep_mask)}")
 
@@ -179,7 +186,7 @@ def load_groups_filtered(arm: str, seed: int):
         n_total += 1
         if not r.get("cands"):
             continue
-        if r["id"] not in kept:
+        if kept is not None and r["id"] not in kept:
             continue
         groups.append(r)
     return groups, n_total
@@ -322,6 +329,8 @@ def train_verifier(arm: str, seed: int, epochs: int = 1) -> Path:
             best_head = {k: v.detach().cpu().clone() for k, v in model.head.state_dict().items()}
 
     out = CKPT / f"{arm}_s{seed}_verifier.pt"
+    # Write the ~650MB blob to local disk first: writing it directly into the
+    # synced G: folder intermittently fails mid-zip (Errno 22 / unexpected pos).
     tmp_dir = Path(os.environ.get("KGQA_TMP", str(PROJECT / "tmp")))
     tmp_dir.mkdir(parents=True, exist_ok=True)
     tmp = tmp_dir / out.name
@@ -344,7 +353,7 @@ def train_verifier(arm: str, seed: int, epochs: int = 1) -> Path:
 def main() -> int:
     global log_f
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=["decontam", "randomdrop"])
+    ap.add_argument("--arm", required=True, choices=["panel", "decontam", "randomdrop"])
     ap.add_argument("--seed", required=True, type=int)
     ap.add_argument("--component", required=True, choices=["relhead", "verifier"])
     args = ap.parse_args()
