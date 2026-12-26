@@ -37,14 +37,27 @@ $C(q)=\{$gold(freq 1), distractor(freq 100)$\}$ gives $\kappa=1,\mem=0$.
 \emph{Proposition 3.} By definition $c\cdot\lcs=\hits-\mem$; rearrange.
 Equivalently $\hits=cr$, $\mem=c\,r_{\mem}$, $\lcs=r-r_{\mem}$. \hfill$\square$
 
-\emph{Proposition 4.} Substitute $\lcs=r-r_{\mem}$, $\hits=cr$: (a) $c$ scales
-$\hits$ but not $\lcs$; (b) $r_{\mem}$ shifts $\lcs$ but not $\hits$. \hfill$\square$
+\emph{Proposition 4 (Invariances).} (a) Coverage invariance: fixing $r,r_{\mem}$,
+\lcs{} is invariant to $c$ while Hits@1 scales with it. (b) Memory sensitivity:
+fixing $c,r$, Hits@1 is invariant to $r_{\mem}$ while \lcs{} shifts by
+$-\Delta r_{\mem}$. \emph{Proof.} Substitute $\lcs=r-r_{\mem}$, $\hits=cr$:
+(a) $c$ scales $\hits$ but not $\lcs$; (b) $r_{\mem}$ shifts $\lcs$ but not
+$\hits$. \hfill$\square$
 
-\emph{Proposition 5.} (a) $\hits_i=c_ir$ gives strict order by $c$;
-$\lcs_i=r-r_{\mem}$ ties. (b) $\hits_i=cr$ ties;
-$\lcs_i=r-r_{\mem,i}$ orders by $-r_{\mem}$. \hfill$\square$
+\emph{Proposition 5 (Two-system selection, toy).} (a) Same $r$, same $r_{\mem}$,
+$c_1>c_2$: Hits@1 prefers system 1, \lcs{} ties. (b) Same $c$, same $r$,
+$r_{\mem,1}<r_{\mem,2}$: Hits@1 ties, \lcs{} prefers system 1. \emph{Proof.}
+(a) $\hits_i=c_ir$ gives strict order by $c$; $\lcs_i=r-r_{\mem}$ ties.
+(b) $\hits_i=cr$ ties; $\lcs_i=r-r_{\mem,i}$ orders by $-r_{\mem}$.
+\hfill$\square$
 
-\emph{Proposition 6.} (a) For $q\in Q_0$ we have $G(q)\cap\Etrain=\emptyset$;
+\emph{Proposition 6 (Clean-residue and order-averaging properties).} (a) On the
+answer-disjoint clean residue $Q_0=\{q:G(q)\cap\Etrain=\emptyset\}$, $\mem=0$
+for every system and $\hits=c\cdot r$ holds with $r^*=r|_{Q_0}$. (b) Under
+uniform random candidate permutations, a position-only policy has expected hit
+equal to the random-within-pool floor; averaging $K$ independent permutations
+reduces any order-dependent variance component to $1/K$ of its single-order
+value. \emph{Proof.} (a) For $q\in Q_0$ we have $G(q)\cap\Etrain=\emptyset$;
 since $\mem(q)\in C(q)\cap(\Etrain\cup\{\bot\})$, a hit $\mem(q)\in G(q)$ is
 impossible, hence $\mem=0$ on $Q_0$. Restricting Proposition 1 to $Q_0$ gives
 $\hits=c\cdot r$ with $r^*=r|_{Q_0}$. (b) Fix $q$ with pool $C(q)$ and apply a
@@ -108,6 +121,23 @@ seeds satisfy DID$_B\le3$pt, C$>$B and C2$>$B2. Relation-head test top-1 drops
 from 0.4728 to 0.14 (decontam) and 0.34 (randomdrop), shrinking randomdrop pools
 too; holding panel heads fixed still separates B2 from C2 by 13.09pt on average
 (14.63/14.54/10.10pt per seed).
+
+\textbf{Qwen2.5-0.5B replication (post hoc, three seeds).} Same design on a
+Qwen2.5-0.5B-Instruct walker+verifier (seeds 42/1234/2027): the Qwen g1 feature
+cache uses the double final-norm convention (hidden 896); panel relation head
+test top-1 0.5687 (top-5 0.8758); verifier trained on Qwen walker candidate
+groups from the panel head (2{,}161 groups, gold-in-top-50 0.772; epochs 1,
+lr $10^{-5}$, feat\_norm double; val hit@1 0.664--0.715 for the panel verifiers).
+Closed-loop WebQSP hits1 (mean$\pm$std): $0.4792\pm0.0044$, $0.2835\pm0.0274$,
+$0.4429\pm0.0071$, $0.3864\pm0.0215$, $0.4522\pm0.0066$; DIDs (pt, mean$\pm$std):
+$27.66\pm2.93$ / $0.98\pm3.69$ / $22.28\pm1.87$ / $4.37\pm4.11$ / $23.20\pm1.24$
+(per-seed B $+3.06/-3.28/+3.17$, C $+23.84/+22.79/+20.20$, B2
+$+6.54/-0.37/+6.95$, C2 $+21.86/+24.32/+23.41$); $\Delta_{BC}=26.68\pm1.31$pt
+(per-seed summary in \texttt{results/}). All 3/3
+seeds satisfy C$>$B and C2$>$B2; mean DID$_B$ is inside the $\le3$pt band
+(per-seed within 0.2pt of the boundary). Arm relation heads degrade less than
+GPT-2's (test top-1: decontam 0.26--0.28, randomdrop 0.47--0.53 vs.\ panel 0.57);
+the panel pipeline's Hits@1 (0.479) exceeds the 0.19B's 0.412.
 
 \section{D. Clean-split construction and pool regeneration}
 \label{app:clean}
