@@ -442,7 +442,10 @@ filter lists and protocol on two further backbones, GPT-2-124M (transformer;
 three-arm structure (Table~\ref{tab:arms}): B collapses to $-2.81\pm0.81$ and
 $+0.98\pm3.69$pt (inside the $\le3$pt band; Qwen per-seed 3.06/$-3.28$/3.17),
 while C stays high ($5.40\pm1.04$, $22.28\pm1.87$pt); C$>$B and C2$>$B2 hold in
-3/3 seeds for both, with $\Delta_{BC}=22.77$ and $26.68$pt. GPT-2's relation
+3/3 seeds for both, with $\Delta_{BC}=22.77$ and $26.68$pt. The prereg verdict
+applies to the seed mean; per seed the smallest Qwen C$-$B contrast is 17.0pt
+(mean 21.3pt), $\ge$5$\times$ the 3pt band, so the contrast never approaches it
+even where B touches the boundary. GPT-2's relation
 head degrades under data reduction (top-1 0.473$\to$0.14 decontam, 0.34
 randomdrop), so its C narrows relative to A; Qwen's modern 0.5B pipeline (panel
 Hits@1 0.479, above the 0.19B's 0.412) degrades less (top-1 0.569$\to$0.28/0.52),
@@ -460,8 +463,10 @@ Llama-3.2-3B $+14.2$, $[9.5,18.9]$). Since their split-memorization contribution
 is exactly zero, this gap is not split memorization; it is training-side
 familiarity with real-world entities. Two sources are consistent with our
 design --- world popularity/knowledge and pretraining-corpus exposure of public
-WebQSP items --- and we do not separate them (the MetaQA control is consistent
-with both: fictional entities have neither). We therefore call channel two
+WebQSP items. The pageview control below bounds the popularity component
+($\le$13\% of the gap); what remains unseparated is non-popularity world
+knowledge vs.\ pretraining exposure (the MetaQA control is consistent with
+both: fictional entities have neither). We therefore call channel two
 \emph{training-side familiarity} and do not claim it is purely world knowledge.
 On CWQ the same measurement yields 3.9--8.5pt at R1 (3.9--10.0pt across both
 budgets; mixed band; all positive, all CIs exclude 0; Llama's R2 raw $+4.9$pt
@@ -899,7 +904,7 @@ A reranker that does not alter the pool can improve \lcs{} on a
 contaminated benchmark; we report contamination and selection estimates
 separately and recommend an answer-disjoint counterpart for any reranking
 result. An anonymized companion submission shares the underlying benchmark data
-and backbone but reports no results in common with this paper.
+and backbones but reports no results in common with this paper.
 
 % =====================================================================
 \section{Limitations}
@@ -913,9 +918,10 @@ observational evaluations (two-proportion $z$-test, no seed variance). (2) $c$ i
 not a dataset property; all metric vectors are tied to disclosed retrieval configs.
 Do not compare $\mem$ or \lcs{} across pools of different size or content; use
 shared-pool comparisons or report $(c,r)$ and clean $r^*$ (heterogeneous-pool
-rule, \S\ref{sec:clear}). (3) The zero-training LLM gap is a training-side familiarity channel (world
-popularity/knowledge and/or pretraining exposure; not separable here) --- never
-labeled split memorization; the order-randomization
+rule, \S\ref{sec:clear}). (3) The zero-training LLM gap is a training-side familiarity channel:
+world popularity is bounded at $\lesssim$13\% of it (\S\ref{sec:e2b}, pageviews),
+while the non-popularity remainder (world knowledge vs.\ pretraining exposure)
+is not separable here --- never labeled split memorization; the order-randomization
 ablation bounds the position-prior share at 33--65\% (upper bound), leaving a
 significant order-independent component. (4) \lcs{} isolates the memorization
 channel for diagnosis, quantifies
