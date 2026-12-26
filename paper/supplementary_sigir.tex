@@ -186,6 +186,26 @@ published-pool label (abstract, Fig.~2, \S4.3 published DID).
 
 \section{E. Reproduction and audit notes}
 \label{app:repro}
+
+\textbf{Popularity-control regressions (\S4.4).} Using 2024 English-Wikipedia
+monthly pageviews (mean over 2024-01..12, all-access user; $\log(1+\text{views})$
+of the maximum over the question's entities; topic entity matched for
+1{,}617/1{,}627 questions, gold entity for 1{,}244 short-gold questions), the
+per-question outcome is the calibrated residual $d_q=\hits_q-\text{exp\_hit}_q$
+averaged over the three LLMs (pool 100). Topic-popularity model (OLS, HC1 SE):
+unadjusted $\beta_{\text{exp}}=16.05$pt (SE $1.96$); adding popularity gives
+$\beta_{\text{exp}}=15.73$pt (SE $1.97$, $p=1.5\times10^{-15}$) and
+$\beta_{\text{pop}}=0.0049$ (SE $0.0049$, $p=0.32$); share explained $1.96\%$,
+bootstrap 95\% CI $[-1.95,+6.43]\%$ (rounded in \S4.4 to $2.0\%$, CI
+$[-2.0,+6.4]\%$); $R^2$ rises from $0.037$ to $0.038$. Exposed vs.\ clean topic
+popularity differs by $+0.64$ log units ($p<10^{-8}$). Gold-entity popularity
+(short-gold questions): exposure coefficient $15.05\to13.07$pt, $\beta_{\text{pop}}=0.0115$
+(SE $0.0047$, $p=0.015$), share explained $13.15\%$, 95\% CI $[2.07,27.26]\%$
+(rounded $13.1\%$, $[2.1,27.3]\%$). Gold-popularity slope is $+0.022$ per log
+unit within clean questions ($p=0.0002$) vs.\ $+0.0006$ ($p=0.94$) within
+exposed questions. Per-model topic-popularity shares: Qwen2.5-7B $-1.4\%$,
+Qwen3-4B $0.8\%$, Llama-3.2-3B $7.8\%$. Reproduce offline via
+\texttt{code/e2\_popularity\_regression.py} from included results.
 \textbf{Anchors.} Closed-loop reproductions of the 0.19B panel match the
 published 0.4118 (vt100) and 0.4302 (vt200, seed 1234) anchors exactly; panel
 DID band 23.3--29.0 reproduced 5/5 seeds. Per-question random-floor fingerprints

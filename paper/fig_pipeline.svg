@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="253.8pt" height="279.4608pt" viewBox="0 0 253.8 279.4608" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-26T21:10:19.955105</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.0, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 279.4608 
+L 253.8 279.4608 
+L 253.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 64.53 38.84544 
+L 196.7544 38.84544 
+L 196.7544 30.69312 
+L 64.53 30.69312 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #eef2f6"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 64.53 61.51908 
+L 196.7544 61.51908 
+L 196.7544 53.36676 
+L 64.53 53.36676 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #eef2f6"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 64.53 84.19272 
+L 196.7544 84.19272 
+L 196.7544 76.0404 
+L 64.53 76.0404 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #eef2f6"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 13.13712 97.695 
+L 240.66288 97.695 
+Q 244.1556 97.695 244.1556 94.12836 
+L 244.1556 7.00044 
+Q 244.1556 3.4338 240.66288 3.4338 
+L 13.13712 3.4338 
+Q 9.6444 3.4338 9.6444 7.00044 
+L 9.6444 94.12836 
+Q 9.6444 97.695 13.13712 97.695 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #fbfcfe; stroke: #d7dee8; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 84.025526 38.84544 
+L 124.632 38.84544 
+L 124.632 30.69312 
+L 84.025526 30.69312 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #b03a2e; opacity: 0.92"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 124.632 61.51908 
+L 188.7408 61.51908 
+L 188.7408 53.36676 
+L 124.632 53.36676 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #1e8456; opacity: 0.92"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 118.842233 84.19272 
+L 124.632 84.19272 
+L 124.632 76.0404 
+L 118.842233 76.0404 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #5d6d7e; opacity: 0.92"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 13.13712 161.385 
+L 119.66508 161.385 
+Q 123.1578 161.385 123.1578 157.81836 
+L 123.1578 108.90444 
+Q 123.1578 105.3378 119.66508 105.3378 
+L 13.13712 105.3378 
+Q 9.6444 105.3378 9.6444 108.90444 
+L 9.6444 157.81836 
+Q 9.6444 161.385 13.13712 161.385 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #fdf1ef; stroke: #f0c8c2; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 134.13492 161.385 
+L 240.66288 161.385 
+Q 244.1556 161.385 244.1556 157.81836 
+L 244.1556 108.90444 
+Q 244.1556 105.3378 240.66288 105.3378 
+L 134.13492 105.3378 
+Q 130.6422 105.3378 130.6422 108.90444 
+L 130.6422 157.81836 
+Q 130.6422 161.385 134.13492 161.385 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #eef4fb; stroke: #c4d8ef; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 13.13712 204.6942 
+L 240.66288 204.6942 
+Q 244.1556 204.6942 244.1556 201.12756 
+L 244.1556 171.32064 
+Q 244.1556 167.754 240.66288 167.754 
+L 13.13712 167.754 
+Q 9.6444 167.754 9.6444 171.32064 
+L 9.6444 201.12756 
+Q 9.6444 204.6942 13.13712 204.6942 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #fdf7e8; stroke: #ecd9a6; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 13.13712 270.9318 
+L 240.66288 270.9318 
+Q 244.1556 270.9318 244.1556 267.36516 
+L 244.1556 220.99884 
+Q 244.1556 217.4322 240.66288 217.4322 
+L 13.13712 217.4322 
+Q 9.6444 217.4322 9.6444 220.99884 
+L 9.6444 267.36516 
+Q 9.6444 270.9318 13.13712 270.9318 
+z
+" clip-path="url(#p08a6ea3b11)" style="fill: #fbfcfe; stroke: #d7dee8; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 124.632 86.2308 
+L 124.632 21.52176 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke-dasharray: 2.59,1.12; stroke-dashoffset: 0; stroke: #5b687e; stroke-width: 0.7"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 75.282015 34.76928 
+L 112.804867 34.76928 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 75.282015 39.86448 
+L 75.282015 29.67408 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 112.804867 39.86448 
+L 112.804867 29.67408 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 156.6864 57.44292 
+L 188.7408 57.44292 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 156.6864 62.53812 
+L 156.6864 52.34772 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 188.7408 62.53812 
+L 188.7408 52.34772 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 110.098679 80.11656 
+L 127.585787 80.11656 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 110.098679 85.21176 
+L 110.098679 75.02136 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 127.585787 85.21176 
+L 127.585787 75.02136 
+" clip-path="url(#p08a6ea3b11)" style="fill: none; stroke: #1c2733; stroke-width: 0.95; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7.3px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #1c2733" x="17.1288" y="13.425948" transform="rotate(-0 17.1288 13.425948)">(a) Correction effect Δτ (95% CI)</text>
+   </g>
+   <g id="text_2">
+    <text style="font-style: italic; font-size: 5.8px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #5b687e" x="236.6712" y="12.92012" transform="rotate(-0 236.6712 12.92012)">clean-truth ranking</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 5.6px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #5b687e" x="124.632" y="18.957" transform="rotate(-0 124.632 18.957)">0</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #1c2733" x="15.8814" y="31.985751" transform="rotate(-0 15.8814 31.985751)">WebQSP</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #b03a2e" x="15.8814" y="42.369109" transform="rotate(-0 15.8814 42.369109)">hurts</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #b03a2e" x="239.66496" y="32.53836" transform="rotate(-0 239.66496 32.53836)">−0.34</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 5.5px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #5b687e" x="239.66496" y="41.779508" transform="rotate(-0 239.66496 41.779508)">[−0.411,−0.098]</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #1c2733" x="15.8814" y="54.656297" transform="rotate(-0 15.8814 54.656297)">CWQ†</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #1e8456" x="15.8814" y="64.392968" transform="rotate(-0 15.8814 64.392968)">helps</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #1e8456" x="239.66496" y="55.222391" transform="rotate(-0 239.66496 55.222391)">+0.53</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 5.5px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #5b687e" x="239.66496" y="64.453148" transform="rotate(-0 239.66496 64.453148)">[+0.267,+0.533]</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 6.6px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #1c2733" x="15.8814" y="77.201031" transform="rotate(-0 15.8814 77.201031)">MetaQA</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: start; fill: #5d6d7e" x="15.8814" y="87.710499" transform="rotate(-0 15.8814 87.710499)">no lever</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #5d6d7e" x="239.66496" y="77.896031" transform="rotate(-0 239.66496 77.896031)">−0.05</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 5.5px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: end; fill: #5b687e" x="239.66496" y="87.126788" transform="rotate(-0 239.66496 87.126788)">[−0.121,+0.025]</text>
+   </g>
+   <g id="text_16">
+    <text style="font-style: italic; font-size: 5.7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #5b687e" x="126.9" y="93.65604" transform="rotate(-0 126.9 93.65604)">†CWQ matched-pool LLM panel; MetaQA: 407 clean, underpowered</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #b03a2e" x="66.4011" y="116.271615" transform="rotate(-0 66.4011 116.271615)">MetaQA lookup</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 8.4px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #b03a2e" x="66.4011" y="132.140989" transform="rotate(-0 66.4011 132.140989)">27.0 Hits@1</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #1c2733" x="66.4011" y="144.642368" transform="rotate(-0 66.4011 144.642368)">= half of published SOTA</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 5.7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #5b687e" x="66.4011" y="155.828613" transform="rotate(-0 66.4011 155.828613)">published score 0.556</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 6.5px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #2f6db3" x="187.3989" y="116.271615" transform="rotate(-0 187.3989 116.271615)">GNN-RAG recomputed</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 8.4px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #2f6db3" x="187.3989" y="132.578051" transform="rotate(-0 187.3989 132.578051)">87.9 → 59.2</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 5.8px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #1c2733" x="187.3989" y="144.642368" transform="rotate(-0 187.3989 144.642368)">52.0 random-pool floor</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 5.7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #5b687e" x="187.3989" y="155.828613" transform="rotate(-0 187.3989 155.828613)">88% of recomputed score</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 6.1px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #1c2733" x="126.9" y="177.897949" transform="rotate(-0 126.9 177.897949)">Three-arm DID (pt, WebQSP RWKV7 5 seeds)</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 6.4px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #b03a2e" x="126.9" y="194.843" transform="rotate(-0 126.9 194.843)">26.5 → 5.5 (B2) · C 23.4 · B ≤ 0</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 6px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #1c2733" x="126.9" y="234.430373" transform="rotate(-0 126.9 234.430373)">(c) Dumps → Hits@1 = Mem + c·LC → 2 channels → boundary</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 5.9px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #9a6a08" x="126.9" y="248.151592" transform="rotate(-0 126.9 248.151592)">CLEAR: C1 coverage · C2 clean residue · C3 order (K=3)</text>
+   </g>
+   <g id="text_29">
+    <text style="font-style: italic; font-size: 5.7px; font-family: 'Linux Libertine O', 'STIXGeneral', 'DejaVu Serif', serif; text-anchor: middle; fill: #5b687e" x="126.9" y="261.28812" transform="rotate(-0 126.9 261.28812)">recomputable from per-question dumps · zero retraining</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p08a6ea3b11">
+   <rect x="2.16" y="2.16" width="249.48" height="275.1408"/>
+  </clipPath>
+ </defs>
+</svg>
