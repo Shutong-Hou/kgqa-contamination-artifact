@@ -7,7 +7,7 @@ truth) with 95% CIs, read directly from audited result JSONs (same values and
 CIs as Table 4: seed-42 bootstrap CI for WebQSP and MetaQA, ci_widest for the CWQ
 matched-pool LLM panel).
 Panel (b): headline numbers -- MetaQA zero-training lookup (27.0 on the published
-sample = half of published SOTA 0.556), GNN-RAG recomputation (87.9 -> 59.2,
+sample = half of the published 0.556 pipeline score), GNN-RAG recomputation (87.9 -> 59.2,
 52.0 floor), and the RWKV7 three-arm collapse (from bullet3_did_summary.json).
 Panel (c): slim pipeline strip.
 
@@ -16,7 +16,6 @@ render-time geometry QA verifies that every text box stays inside its card and
 that no two text boxes overlap.
 """
 import json
-import os
 from pathlib import Path
 
 import matplotlib
@@ -27,7 +26,8 @@ from matplotlib import font_manager as fm
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
 # --- paper-matched typography -------------------------------------------------
-_FONT_DIR = Path(os.environ.get("LIBERTINE_FONT_DIR", str(Path.home() / ".fonts_libertine")))
+_FONT_DIR = Path(r"C:\Users\Administrator\AppData\Local\Programs\MiKTeX\fonts"
+                 r"\opentype\public\libertine")
 for _f in ("LinLibertine_R.otf", "LinLibertine_RB.otf", "LinLibertine_RI.otf"):
     _p = _FONT_DIR / _f
     if _p.exists():
@@ -158,8 +158,8 @@ text(50, 72.6, "\u2020CWQ matched-pool LLM panel; MetaQA: 407 clean, underpowere
 card(3, 45.5, 45.5, 22.0, RED_BG, RED_BD)
 text(25.75, 63.8, "MetaQA lookup", 6.5, RED, "bold", ha="center")
 text(25.75, 57.8, "27.0 Hits@1", 8.4, RED, "bold", ha="center")
-text(25.75, 52.6, "= half of published SOTA", 5.8, INK, "bold", ha="center")
-text(25.75, 48.2, "published score 0.556", 5.7, MUTED, ha="center")
+text(25.75, 52.6, "half of published 0.556", 5.8, INK, "bold", ha="center")
+text(25.75, 48.2, "published s2000 sample", 5.7, MUTED, ha="center")
 
 card(51.5, 45.5, 45.5, 22.0, BLUE_BG, BLUE_BD)
 text(74.25, 63.8, "GNN-RAG recomputed", 6.5, BLUE, "bold", ha="center")

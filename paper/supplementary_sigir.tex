@@ -19,7 +19,7 @@
 
 \appendix
 
-\section{A. Proofs}
+\section{Proofs}
 \label{app:proofs}
 
 \emph{Proposition 1.} If $M(q)\in C(q)$ for all non-abstain outputs, then
@@ -67,15 +67,17 @@ random-within-pool floor; any excess is content-dependent. For $K$ independent
 permutations with order-induced variance $\sigma^2$, the mean has variance
 $\sigma^2/K$. \hfill$\square$
 
-\section{B. Full metric vectors and LLM-DID details}
+\section{Full metric vectors and LLM-DID details}
 \label{app:tables}
 \input{appendix_tables.tex}
 
 Table~\ref{tab:sextuple} lists full metric vectors; Table~\ref{tab:llmdid} reports
 LLM-DID with bootstrap 95\% CI (widest over seeds 42/2026/2027), two-proportion
-$z$, and abstention rate.
+$z$, and abstention rate. On CWQ at R2, Llama's raw $+4.9$pt LLM-DID decomposes to
+$+3.8$pt selection-only after removing a 23\% abstention-asymmetry component
+(per-run abstention rates in Table~\ref{tab:llmdid}).
 
-\section{C. Decontamination control arms (WebQSP)}
+\section{Decontamination control arms (WebQSP)}
 \label{app:bullet3}
 \textbf{Frozen lists.} Kept/dropped question-ID sets were written to
 \texttt{data/bullet3\_*\_ids\_s*.json} before
@@ -88,9 +90,9 @@ with panel-identical hyperparameters (AdamW lr $10^{-3}$, wd $10^{-4}$, cosine,
 batch 1024, patience 10, best-by-val-top5, CPU parity with the panel). Test
 top-5: panel 0.878; randomdrop arms 0.83--0.86; decontam arms 0.50--0.56 ---
 the decontam head degradation is itself informative (the removed questions are
-disproportionately multi-relation: 3{,}466 vs.\ 7{,}217--8{,}288 feature rows
+disproportionately multi-relation: 3{,}466 vs.\ 7{,}219--9{,}721 feature rows
 from the same 1{,}261 kept questions), and is why the main paper's
-\S3.3 reports the double reading (B2 5.53pt primary; B $\le0$pt bound).
+\S4.3 reports the double reading (B2 5.53pt primary; B $\le0$pt bound).
 Listwise verifier: panel-identical (epochs 1, lr $10^{-5}$, group logsumexp loss,
 feat\_norm double) on the frozen beam-200 walker candidate groups.
 
@@ -133,13 +135,16 @@ $0.4429\pm0.0071$, $0.3864\pm0.0215$, $0.4522\pm0.0066$; DIDs (pt, mean$\pm$std)
 $27.66\pm2.93$ / $0.98\pm3.69$ / $22.28\pm1.87$ / $4.37\pm4.11$ / $23.20\pm1.24$
 (per-seed B $+3.06/-3.28/+3.17$, C $+23.84/+22.79/+20.20$, B2
 $+6.54/-0.37/+6.95$, C2 $+21.86/+24.32/+23.41$); $\Delta_{BC}=26.68\pm1.31$pt
-(per-seed summary in \texttt{results/}). All 3/3
+(per-seed summary in \texttt{results/}). The smallest per-seed Qwen C$-$B
+contrast is 17.0pt (mean 21.3pt). All 3/3
 seeds satisfy C$>$B and C2$>$B2; mean DID$_B$ is inside the $\le3$pt band
 (per-seed within 0.2pt of the boundary). Arm relation heads degrade less than
 GPT-2's (test top-1: decontam 0.26--0.28, randomdrop 0.47--0.53 vs.\ panel 0.57);
 the panel pipeline's Hits@1 (0.479) exceeds the 0.19B's 0.412.
 
-\section{D. Clean-split construction and pool regeneration}
+\input{tab_arms_perseed.tex}
+
+\section{Clean-split construction and pool regeneration}
 \label{app:clean}
 Clean splits retain test questions with $G(q)\cap\Etrain=\emptyset$
 (WebQSP 588, CWQ 1{,}391, MetaQA 407; verified per question against the frozen
@@ -184,7 +189,7 @@ Main-paper Table~1 (all columns) and \S5 ranking rows use the regenerated
 full-test pool; the published s2000 track is cited only with an explicit
 published-pool label (abstract, Fig.~2, \S4.3 published DID).
 
-\section{E. Reproduction and audit notes}
+\section{Reproduction and audit notes}
 \label{app:repro}
 
 \textbf{Popularity-control regressions (\S4.4).} Using 2024 English-Wikipedia
@@ -211,7 +216,7 @@ published 0.4118 (vt100) and 0.4302 (vt200, seed 1234) anchors exactly; panel
 DID band 23.3--29.0 reproduced 5/5 seeds. Per-question random-floor fingerprints
 match 1{,}627/1{,}627 on WebQSP (LLMs and 0.19B) and 3{,}520/3{,}520 among the
 three LLMs on CWQ; the CWQ 0.19B native pool differs (3{,}214/3{,}520 at R1,
-812/3{,}520 at R2; main paper Limitation 6).
+812/3{,}520 at R2; main paper Limitations, pool mismatch).
 
 \textbf{Preregistration hashes.} Four preregistration files ship in
 \texttt{plan/} (frozen before data collection; file mtimes and artifact history
@@ -226,6 +231,24 @@ a21e893a0c6336c3b1162ff1b402d303f2b7f7c3018fd57fe1bb7795c7eb5018\\
 e2shuffle\_prereg.md (2026-12-08)\\
 56c35aa620974098bb98bb9281451439bb2f99edb62f5b1f342d79927c3a9c84
 \end{quote}
+
+\begin{table}[h]
+\centering
+\caption{Preregistered decision bands and verdicts (files and SHA-256 below).}
+\label{tab:preregverdicts}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.21\columnwidth}p{0.39\columnwidth}p{0.32\columnwidth}@{}}
+\toprule
+Rule & Preregistered bands & Verdict \\
+\midrule
+Three-arm DID & DID$_B\le3$pt kills gap; 3--10 mixed; $\ge10$pt & Leakage exploitation; B2 $5.53$ mixed \\
+LLM-DID & $\ge10$ / 3--10 / $<3$pt & WebQSP $\ge10$; CWQ 3--10; MetaQA n.s. \\
+Selection J1/J2 & J1: $\Delta\tau>0$ on $\ge2/3$, CI excl.\ 0; J2: top-1 on $\ge2/3$ & J1 fail, J2 fail (main Table~4) \\
+Order shuffle & Shuf.\ CI excl.\ 0 and DID$_{\text{shuf}}\ge\frac12$DID$_{\text{orig}}$ ($\ge2/3$, pool 100) & Band A obtains \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Dump schema and frequency provenance.} Every per-question dump
 (\texttt{e2\_dump/}, \texttt{e4\_dump/}, shuffle, bullet-3) carries: question id
@@ -271,7 +294,7 @@ order), where 26\% of candidates lack a surface form and are scored under their
 raw MID (coverage and memorization correspondingly conservative) and 7 of
 3{,}531 rows have an empty pool.
 
-\section{F. Prompts and decoding}
+\section{Prompts and decoding}
 \label{app:prompt}
 All zero-training LLM results use temperature 0 (greedy), max 24 new tokens,
 the model's own chat template, and (Qwen3 only) \texttt{enable\_thinking=False}.
@@ -294,7 +317,7 @@ disclosed per run in Appendix B). The 0.19B pipeline uses the published panel
 prompts (plain relation-sequence prompt for the walker; listwise verifier
 prompt \emph{Question:/Candidate:/Is this the final answer?}) unchanged.
 
-\section{G. Order-randomization ablation (position mediation)}
+\section{Order-randomization ablation (position mediation)}
 \label{app:shuffle}
 Protocol preregistered in \texttt{plan/e2shuffle\_prereg.md} before any shuffled
 data. Scope: WebQSP, the three zero-training LLMs, the stored panel pools at
@@ -351,7 +374,7 @@ artifact of the retriever's ordering, and roughly half of its magnitude is a
 position prior. Dumps: \texttt{results/e2\_dump/*\_shuf*.jsonl};
 summary: \texttt{results/e2\_shuffle.json}.
 
-\section{H. Recommendations for benchmark maintainers}
+\section{Recommendations for benchmark maintainers}
 \label{app:maintainers}
 The audit is cheap and repeatable; we recommend three metadata fields be
 reported with every KGQA (and, by extension, any candidate-constrained QA)
@@ -375,9 +398,32 @@ exposure gap, and the leakage-capacity diagnostics ($\mem,\kappa,\rho$); average
 LLM candidate selection over $K{=}3$ candidate orders. \lcs{} remains a diagnostic
 column, not a standalone corrected score.
 
-\clearpage
-\section{I. CLEAR validation details}
+\paragraph{The five-step operating procedure.} Given per-question dumps
+$(q,G(q),C(q),M(q))$:
+(1) Declare the target axis: selection ($r$) or end-to-end ($\hits$).
+(2) Compute $c$ and $r=\hits/c$ per system (for end-to-end also report
+$\hits^*=c_{\text{clean}}r^*$ and $c_{\text{clean}}$).
+(3) Compute $\mem,\kappa,\rho$, and on clean $Q_0$ compute $r^*$, its bootstrap
+CI, rank interval, and exposure gap $\Delta$.
+(4) Average LLM picks over $K{=}3$ seeded candidate orders and record the
+ordered-vs-shuffled position share.
+(5) Publish the CLEAR report card (main paper Table~6): declare CI-overlap
+ties and flag ranks unresolved when $n_{\text{cc}}$ is below the power rule.
+
+\paragraph{Report-card fields and tooling.} Required fields: target axis;
+$(c,c_{\text{clean}})$; K-order-averaged $r^*$ with CI and rank interval; clean
+$\hits^*$ and $\Delta$; and the power flag marking unresolved ranks when
+$n_{\text{cc}}$ is too small. Recommended diagnostics: $\mem,\kappa,\rho$
+(inspected, never subtracted into a standalone scalar); optional for LLMs:
+position share (ordered vs.\ shuffled gap). The reference implementation
+\texttt{code/clear\_protocol.py} reads per-question dumps and candidate-pool
+metadata and generates the full report card automatically
+(\texttt{results/CLEAR\_CARDS.md}), with no training, data collection, or
+model modification.
+
+\section{CLEAR validation details}
 \label{app:clear}
+\input{clear_appendix_tables.tex}
 All CLEAR validation uses the frozen audited dumps; paired bootstrap resamples
 questions jointly across systems (1000 resamples $\times$ seeds 42/2026/2027;
 widest 95\% CI). Table~\ref{tab:boot15} reports all 15 ranking experiments
@@ -403,12 +449,14 @@ Order-randomization diagnostics (18 WebQSP runs): shuffled-score SD is
 0.10--1.39$\times$ the binomial sampling SE; cross-seed Kendall $\tau$ is 1.00
 (Hits@1) and 0.822 ($r^*$), ordered-vs-3-seed-mean $\tau$ is 0.60 and 0.73;
 averaging $K$ orders reduces order-noise variance by $1-1/K$ (66.7\% at $K{=}3$,
-SE by 42.3\%). Reference implementation: \texttt{code/clear\_protocol.py};
+SE by 42.3\%; $K{=}4$ adds only 8.3pp for 33\% more inference). Reference implementation: \texttt{code/clear\_protocol.py};
 generated cards: \texttt{results/CLEAR\_CARDS.md}. Identity/NC1 audit: the
 decomposition residual is at most $5.6\times10^{-17}$ across all 15 experiments
 and 9 sub-buckets, and the within-pool null control passes on all 29
 shared-pool groups (pool-signature grouping; CWQ's 0.19B native pool is a
 separate group from the LLM walker pool).
+
+\input{tab_nc1_audit.tex}
 
 \textbf{Matched-pool CWQ check.} \texttt{code/e4\_matched\_pool.py} $\rightarrow$
 \texttt{results/e4\_matched\_pool.json} isolates the six LLM systems on CWQ
@@ -423,7 +471,36 @@ rankings, while re-ranking on that subset equalizes coverage ($c=1$, $\mem=0$)
 and both rankings equal the truth order ($\tau=0.964$, tie-capped maximum).
 Truth order: qwen2.5-R2 $>$ qwen3-R2 $>$ qwen2.5-R1 $>$ llama-R2 $>$ qwen3-R1
 $>$ llama-R1; $A$ ranks R1 before R2 within each model, and $B$ recovers R2
-before R1 within each model ($\tau_B=0.867$).
+before R1 within each model ($\tau_B=0.867$). On the full CWQ 8-system panel,
+bootstrap tails are discrete: $+0.323$ lies near its 97.5th percentile $+0.326$
+($B$ still puts 0.19B-R2 first via LC 0.386 on its small pool).
+
+\textbf{Extended E4 robustness details.} (i) \emph{Buckets.} Beyond the three
+benchmarks, hop and question-length tertile buckets plus pool-size splits give
+seven further experiments ($N{=}10$ points; Table~\ref{tab:boot15}): WebQSP
+hop-1 $\tau_A=+0.76,\Delta\tau=-0.26$; WebQSP long questions $\tau_A=+0.33,
+\Delta\tau=-0.33$; CWQ hop-2 $\Delta\tau=+0.19$; CWQ hop-1 $-0.03$; pool-size
+splits $\Delta\tau=0.00$ (truncated) and $-0.19$ (full). (ii) \emph{External
+systems.} Six external prediction sets (BERT/T5/Qwen readers, path and plain
+prompts, 1{,}627 WebQSP questions each) scored on the shared panel pool give a
+14-system $\tau_A=0.789,\tau_B=0.685,\Delta\tau=-0.104$ (vs.\ $-0.338$ at 8).
+Official GNN-RAG reader predictions on its own released pools give 15 WebQSP
+systems $\tau_A=0.817,\tau_B=0.555,\Delta\tau=-0.262$ and 9 CWQ systems
+$\tau_A=0.141,\tau_B=0.333,\Delta\tau=+0.192$ (vs.\ $+0.323$ at 8); clean
+leaderboards are in Tables~\ref{tab:ext_webqsp_15sys} and~\ref{tab:ext_cwq_9sys}.
+Free-form readers have 14--31\% out-of-pool predictions (scored as miss), which
+dilutes pool-constrained \lcs{} division. (iii) \emph{Power.} Observed 95\% CI
+half-widths around $\Delta\tau$ are $\pm0.16$ (WebQSP $n_{\text{clean}}{=}588$),
+$\pm0.08$ (CWQ 1{,}391), $\pm0.07$ (MetaQA 407; 2.85\% clean residue). A pooled
+clean test over WebQSP$+$CWQ ($n{=}1{,}979$ clean questions, standard metrics
+averaged across benchmarks) gives $\tau_A=+0.036,\tau_B=+0.071,\Delta\tau=+0.035$
+--- sign-consistent with CWQ and indistinguishable from zero. (iv) \emph{Truth
+and sensitivity.} Under clean Hits@1$^*$ (abstain$=$miss; Table~\ref{tab:alt_hstar}),
+CWQ flips ($\tau_A=+0.393>\tau_B=+0.109$) because Hits@1$^*$ mixes selection with
+coverage. On the common-support clean subset ($n=384$, all 8 cover), full-test
+$A,B$ score $\tau_A=+0.250,\tau_B=+0.255$ against common-support truth, and
+re-ranking on that subset ($c=1,\mem=0$) gives $\tau=0.964$ (tie-capped maximum).
+NC1 (within-pool \lcs{} order $=$ Hits@1 order) passes on all three benchmarks.
 
 \begin{table}[t]
 \centering
@@ -444,6 +521,8 @@ llama3.2-3b-R1 & 0.1062 & 0.6722 & 0.0298 & 0.1137 & 0.1311 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\input{tab_clear_fulltest.tex}
 
 \textbf{C2 sub-buckets.} Table~\ref{tab:subbuckets} repeats the clean-residue
 leaderboard within hop, question-length and pool-size buckets. As the power rule
@@ -494,10 +573,7 @@ CLEAR (C1+C2+C3) & yes & yes (C2) & yes (C3) & --- & --- & --- & C2 target $r^*$
 \end{tabular}
 \end{table*}
 
-\input{clear_appendix_tables.tex}
-
-\clearpage
-\section{J. LLM-as-judge pilot (WebQSP, pool-50)}
+\section{LLM-as-judge pilot (WebQSP, pool-50)}
 \label{app:judge}
 Protocol frozen in the artifact (\texttt{llm\_judge/prereg.md}): Qwen2.5-7B-Instruct (same
 zero-training LLM) is used as a listwise judge over the stored WebQSP top-50 panel
@@ -535,5 +611,54 @@ system on the same pool ($0.565$), and adding the judge to the WebQSP leaderboar
 leaves $\tau_R=1.000$ while raw $\tau_A$ moves from $0.909$ to $0.930$ and LC
 $\tau_B$ from $0.571$ to $0.556$. This is a single-model, single-benchmark pilot;
 it validates mechanism transfer, not a general LLM-judge claim.
+
+System prompt (verbatim): \emph{``You are a precise question answering
+assistant.''} User template (verbatim; \texttt{\{cands\}} is formatted as
+\texttt{1.\ entity\_name} one numbered candidate per line, in the candidate
+order of that run):
+
+\begin{quote}\scriptsize\ttfamily
+You are an expert judge for question answering. Use only the candidate list.\\[2pt]
+Question: \{q\}\\[2pt]
+Candidates:\\
+\{cands\}\\[2pt]
+Rank the candidate answers by likelihood of being correct, from most to least
+likely. Reply ONLY with the numbers of the top 5 candidates in order,
+separated by commas (e.g., 7, 12, 3, 9, 1).
+\end{quote}
+
+Decoding uses the model's chat template, greedy search, bfloat16 weights, and
+\texttt{max\_new\_tokens=32} (the judge emits up to five ranked numbers,
+whereas single-choice decoding uses max 24 new tokens, Appendix~F). Shuffling
+seeds each question independently via \texttt{random.Random} on the string
+\texttt{llmjudge:\{seed\}:\{id\}}; parsing reads the first integer in the reply,
+scores it as $M(q)$, and treats invalid, out-of-range, or missing integers as
+abstain (miss; parse rate 99.2\%). All four preregistered endpoints of
+\texttt{llm\_judge/prereg.md} are reported without selection: identity residual
+($\le5.6\times10^{-17}$ in every run), position rates (Table~\ref{tab:judge}),
+DID with bootstrap CIs, and clean precision plus leaderboard $\tau$.
+
+\begin{table}[h]
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\caption{Judge exposed/clean hit rates and precision decomposition.}
+\label{tab:judgehits}
+\begin{tabular}{lcccccc}
+\toprule
+Order & hit(exp) & hit(cln) & $r^{\mathrm{exp}}$ & $r^*$ & \lcs \\ \midrule
+stored order & 0.520 & 0.315 & 0.733 & 0.597 & 0.573 \\
+shuffled 42 & 0.388 & 0.248 & 0.547 & 0.471 & 0.405 \\
+shuffled 2026 & 0.372 & 0.223 & 0.525 & 0.423 & 0.375 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:judgehits} decomposes why the judge DID drops under shuffling.
+Mean shuffled DID is $10.3$pt, so the preregistered position-share upper bound
+is $(16.36-10.32)/16.36=37.0\%$; the remaining $10.3$pt is order-independent.
+Because pool size ($|C(q)|=50$) is unchanged across runs ($c=0.644$), judge \lcs
+falls from 0.573 to 0.375--0.405 purely through lower exposed-hit rates
+(0.520 to 0.372--0.388) and, to a lesser extent, clean-hit rates (0.315 to
+0.223--0.248): stored pool order inflates performance on \emph{both} exposed
+and clean questions, with a larger absolute lift on exposed ones.
 
 \end{document}
