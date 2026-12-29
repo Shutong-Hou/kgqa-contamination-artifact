@@ -3,7 +3,7 @@
 % Template: ACM sigconf, double-anonymous review mode (official CFP:
 %   \documentclass[sigconf,natbib=true,anonymous=true]{acmart})
 % Page rule: <= 9 pages including figures/tables/proofs/appendices/
-%   acknowledgments; references unlimited. Appendices A-G therefore live
+%   acknowledgments; references unlimited. Appendices A-J therefore live
 %   in supplementary_sigir.tex (bundled with the anonymous artifact).
 % All numbers are the audited (tau-b canonical) figures from
 % work/results/{bullet3_did,e2_results,e4_judgement,e4_audit,e4_buckets}.
@@ -17,9 +17,7 @@
 \newtheorem{proposition}{Proposition}
 \emergencystretch=2em
 
-% ---- TODO before submission: replace with the real anonymous.4open.science URL
-% ---- TODO before submission: run ACM CCS classifier (https://dl.acm.org/ccs)
-% ---- and paste the generated CCSXML block here if you want the full tree.
+% CCS Concepts (kept as \ccsdesc entries; anonymous.4open.science URL in abstract)
 \ccsdesc[500]{Information systems~Evaluation of retrieval results}
 \ccsdesc[300]{Information systems~Question answering}
 \ccsdesc[100]{Computing methodologies~Natural language processing}
@@ -134,11 +132,14 @@ Figure~\ref{fig:pipeline} summarizes the audit and CLEAR pipeline.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_pipeline.pdf}
-\Description{Three-panel summary: (a) three correction regimes with delta-tau bars and 95 percent confidence intervals; (b) headline audits for MetaQA lookup (27.0), the RWKV7 three-arm decontamination collapse, and GNN-RAG recomputation (87.9 to 59.2 with 52.0 floor); (c) compact audit and CLEAR pipeline strip.}
-\caption{Audit verdicts and CLEAR pipeline. (a) $\Delta\tau$ (95\% CI) by regime
-(CWQ: matched-pool LLM panel, full panel $+0.32$; MetaQA: 407 clean questions,
-underpowered). (b) MetaQA lookup on the published sample (score $0.556$),
-RWKV7 three-arm DID, GNN-RAG recomputation.}
+\Description{Three-panel summary: (a) forest plot of the correction effect delta-tau with 95 percent confidence intervals for WebQSP, CWQ and MetaQA; (b) headline audits as bar charts: MetaQA published-sample decomposition into Mem 27.0 and c times LC 28.6 (total 55.6), GNN-RAG recomputation from published 87.9 to 59.2 with a 52.0 random-pool floor, and the RWKV7 three-arm DID (A 26.5, C 23.4, B2 5.5, B minus 0.95 points; dashed line: preregistered 3-point band); (c) pipeline from per-question dumps through Hits@1 = Mem + c times LC, two channels, correction boundary, to CLEAR (C1 to C3).}
+\caption{Audit verdicts and the CLEAR pipeline. (a) Correction effect
+$\Delta\tau$ (95\% CI) by regime (CWQ: matched-pool LLM panel, full panel
+$+0.32$; MetaQA: 407 clean questions, underpowered). (b) Headline audits:
+MetaQA-3hop published sample (Mem $27.0$ of the published $0.556$ score);
+GNN-RAG recomputation ($52.0$ of the recomputed $59.2$ is the random-pool
+floor); RWKV7 three-arm DID (dashed line: preregistered $\le3$pt kill band).
+(c) Audit-to-CLEAR pipeline.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -893,6 +894,18 @@ The audit metadata is three cheap fields per leaderboard: pool coverage $c$,
 leakage capacity and clean residue ($\rho,\kappa,\mem$), and per-question dumps
 --- without them, cross-system comparisons silently compare different ceilings
 (our GNN-RAG and ProgRAG readings).
+
+% =====================================================================
+% SIGIR 2027 policy: any use of generative AI to create content must be
+% disclosed in a dedicated section; the disclosure is excluded from the
+% 9-page limit. Adjust tool names and scope to match your actual usage.
+\section*{Generative AI Disclosure}
+Generative AI assistants (Trae, Doubao, and GLM) were used during the
+preparation of this manuscript to revise and tighten the exposition, suggest
+narrative organisation, and draft plotting code for the figures. All
+AI-assisted text and figures were checked by the authors against the audited
+results and the released per-question dumps; the authors take full
+responsibility for the content of the paper.
 
 % =====================================================================
 \begin{thebibliography}{38}

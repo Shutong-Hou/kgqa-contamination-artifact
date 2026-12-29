@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Figure 1: money figure (audit verdicts + headline numbers + slim pipeline strip).
+"""Figure 1: audit verdicts at a glance (forest plot + headline audits + pipeline).
 
-Panel (a): three-regime correction effects Delta tau (LC vs. raw Hits@1 on clean
-truth) with 95% CIs, read directly from audited result JSONs (same values and
-CIs as Table 4: seed-42 bootstrap CI for WebQSP and MetaQA, ci_widest for the CWQ
-matched-pool LLM panel).
-Panel (b): headline numbers -- MetaQA zero-training lookup (27.0 on the published
-sample = half of the published 0.556 pipeline score), GNN-RAG recomputation (87.9 -> 59.2,
-52.0 floor), and the RWKV7 three-arm collapse (from bullet3_did_summary.json).
-Panel (c): slim pipeline strip.
+Panel (a): forest plot of the correction effect Delta tau (LC-Score ranking minus
+raw Hits@1 ranking, against clean-selection truth) with 95% CIs; values and CIs
+are read from the audited result JSONs (same as main-text Table 4: seed-42
+bootstrap for WebQSP and MetaQA, ci_widest for the CWQ matched-pool LLM panel).
+Panel (b): headline audits drawn as small bar charts -- MetaQA-3hop published
+sample (Mem 27.0 of 55.6 = published 0.556), GNN-RAG WebQSP recomputation
+(87.9 published -> 59.2 recomputed, 52.0 random-pool floor), RWKV7 three-arm
+DID (A 26.5, C 23.4, B2 5.5, B -0.95 pt; bullet3_did_summary.json).
+Panel (c): audit -> CLEAR pipeline strip.
 
-Typography and palette match Fig. 2/3 (Linux Libertine, muted palette). A
-render-time geometry QA verifies that every text box stays inside its card and
-that no two text boxes overlap.
+Typography and palette match Fig. 2/3 (Linux Libertine O; muted red / blue /
+green / purple). A render-time geometry QA checks that no two text boxes
+overlap and that every text box stays inside the canvas.
 """
+from __future__ import annotations
+
 import json
 from pathlib import Path
 
@@ -23,7 +26,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
-from matplotlib.patches import FancyBboxPatch, Rectangle
+from matplotlib.patches import FancyArrowPatch, Rectangle
+from matplotlib.transforms import blended_transform_factory
 
 # --- paper-matched typography -------------------------------------------------
 _FONT_DIR = Path(r"C:\Users\Administrator\AppData\Local\Programs\MiKTeX\fonts"
@@ -40,12 +44,14 @@ plt.rcParams.update({
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
     "svg.fonttype": "none",
+    "axes.unicode_minus": True,
 })
 
 WORK = Path(__file__).resolve().parents[1]
 RES = WORK / "results"
-OUT_PDF = WORK / "paper" / "fig_pipeline.pdf"
-OUT_SVG = WORK / "paper" / "fig_pipeline.svg"
+PAPER = WORK / "paper"
+OUT_PDF = PAPER / "fig_pipeline.pdf"
+OUT_SVG = PAPER / "fig_pipeline.svg"
 OUT_PNG = WORK / "fig_pipeline_preview.png"
 
 # --- audited numbers (no new numbers; same rounding as Table 4 / main text) ----
@@ -63,157 +69,239 @@ d_m = M["tau_B"] - M["tau_A"]
 ci_m = M["seeds"]["42"]["ci"]
 
 vA = B3["arms"]["A_leaked_panel"]["did_mean"] * 100
-vB2 = B3["arms"]["decontamv"]["did_mean"] * 100
 vC = B3["arms"]["randomdrop"]["did_mean"] * 100
+vB2 = B3["arms"]["decontamv"]["did_mean"] * 100
+vB = B3["arms"]["decontam"]["did_mean"] * 100
+
+# Reported constants quoted in the main text (Table 1 and Sec. 7);
+# GNN-RAG recompute from results/e3_gnnrag_webqsp.csv (hits1 0.5915, floor 0.5203).
+MQ_LOOKUP = 27.0   # MetaQA-3hop published-sample lookup (Mem 0.270)
+MQ_PUB = 55.6      # published 0.556 pipeline score (Hits@1 points, x100)
+MQ_PUB_FRAC = 0.556
+MQ_SEL = MQ_PUB - MQ_LOOKUP
+GN_PUB = 87.9
+GN_RECOMP = 59.2
+GN_FLOOR = 52.0
+
+# rounding guards against the main text
+assert round(d_w, 2) == -0.34 and round(ci_w[0], 3) == -0.411 and round(ci_w[1], 3) == -0.098
+assert round(d_c, 2) == 0.53 and round(ci_c[0], 3) == 0.267 and round(ci_c[1], 3) == 0.533
+assert round(d_m, 2) == -0.05 and round(ci_m[0], 3) == -0.121 and round(ci_m[1], 3) == 0.025
+assert round(vA, 1) == 26.5 and round(vC, 1) == 23.4 and round(vB2, 1) == 5.5 and round(vB, 2) == -0.95
+
 
 def fnum(x, nd=2, sign=False):
     s = f"{x:+.{nd}f}" if sign else f"{x:.{nd}f}"
     return s.replace("-", "\u2212")
 
 
-# --- palette (matches make_paper_figs.py / previous Fig. 1) --------------------
+# --- palette (matches make_paper_figs.py) --------------------------------------
 INK = "#1c2733"
 BODY = "#3d4a5c"
 MUTED = "#5b687e"
-LINE = "#d7dee8"
-BLUE = "#2f6db3"; BLUE_BG = "#eef4fb"; BLUE_BD = "#c4d8ef"
-RED = "#b03a2e";  RED_BG = "#fdf1ef";  RED_BD = "#f0c8c2"
-GREEN = "#1e8456"; GREEN_BG = "#ecf7f1"; GREEN_BD = "#bfe2d0"
-AMBER = "#9a6a08"; AMBER_BG = "#fdf7e8"; AMBER_BD = "#ecd9a6"
-GRAY = "#5d6d7e"; GRAY_BG = "#f4f6f8"; GRAY_BD = "#d5dce4"
+GRID = "#dfe5ec"
+SPINE = "#b8c2cf"
+RED = "#b03a2e"
+BLUE = "#2f6db3"
+GREEN = "#1e8456"
+PURPLE = "#7d3c98"
+FLOOR = "#d3dae3"
 
-fig, ax = plt.subplots(figsize=(3.5, 3.86))
-ax.set_xlim(0, 100)
-ax.set_ylim(0, 108)
-ax.axis("off")
-fig.subplots_adjust(left=0.005, right=0.995, top=0.995, bottom=0.005)
-
-_RECTS = []
+FIG_W, FIG_H = 3.5, 3.86
+fig = plt.figure(figsize=(FIG_W, FIG_H), facecolor="white")
 
 
-def card(x, y, w, h, fc, ec, lw=0.9, radius=1.4):
-    p = FancyBboxPatch((x, y), w, h,
-                       boxstyle=f"round,pad=0,rounding_size={radius}",
-                       linewidth=lw, edgecolor=ec, facecolor=fc, zorder=2)
-    ax.add_patch(p)
-    _RECTS.append((x, y, w, h, fc))
-    return p
+def ftext(x, y, s, **kw):
+    """Text placed in inches from the top-left corner of the canvas."""
+    kw.setdefault("va", "center")
+    kw.setdefault("ha", "left")
+    return fig.text(x / FIG_W, 1 - y / FIG_H, s, **kw)
 
 
-def text(x, y, s, size=6.5, color=BODY, weight="normal", ha="left",
-         va="center", style="normal", zorder=6):
-    return ax.text(x, y, s, fontsize=size, color=color, fontweight=weight, ha=ha,
-                   va=va, fontstyle=style, zorder=zorder, linespacing=1.25)
+def axes_in(left, top, w, h):
+    return fig.add_axes([left / FIG_W, 1 - (top + h) / FIG_H, w / FIG_W, h / FIG_H])
 
 
 # =============================================================================
-# Panel (a) — three-regime verdict bars (y = 70.5 .. 107.5)
+# Panel (a) -- correction verdict: forest plot of Delta tau (95% CI)
 # =============================================================================
-card(3, 70.5, 94, 37.0, "#fbfcfe", LINE)
-text(6.0, 104.3, "(a) Correction effect \u0394\u03c4 (95% CI)", 7.3, INK, "bold")
-text(94.0, 104.3, "clean-truth ranking", 5.8, MUTED, ha="right", style="italic")
+ftext(0.04, 0.115, "(a) Correction verdict", fontsize=7.2, color=INK, fontweight="bold")
+ftext(3.46, 0.115, "clean-selection truth", fontsize=5.9, color=MUTED,
+      style="italic", ha="right")
 
-# bar x-mapping: Delta in [-0.50, +0.60] -> x in [25, 78]
-X_LO, X_HI = 25.0, 78.0
-D_LO, D_HI = -0.50, 0.60
+axa = axes_in(0.68, 0.235, 1.86, 0.88)
+axa.set_xlim(-0.50, 0.60)
+axa.set_ylim(-0.74, 2.72)
+axa.set_axisbelow(True)
+for gx in (-0.4, -0.2, 0.0, 0.2, 0.4, 0.6):
+    axa.axvline(gx, color=GRID, lw=0.6, zorder=0)
+axa.axvline(0.0, color=MUTED, lw=0.75, ls=(0, (4, 2.4)), zorder=1)
+for s in ("top", "right", "left"):
+    axa.spines[s].set_visible(False)
+axa.spines["bottom"].set_color(SPINE)
+axa.spines["bottom"].set_linewidth(0.8)
+axa.set_yticks([])
+axa.set_xticks([-0.4, -0.2, 0.0, 0.2, 0.4, 0.6])
+axa.set_xticklabels(["\u22120.4", "\u22120.2", "0", "0.2", "0.4", "0.6"],
+                    fontsize=5.9, color=BODY)
+axa.tick_params(axis="x", length=2.4, width=0.7, color=SPINE, pad=1.4)
+axa.set_xlabel("\u0394\u03c4 = \u03c4(LC-Score) \u2212 \u03c4(Hits@1)",
+               fontsize=6.2, color=BODY, labelpad=1.5)
 
-
-def xmap(d):
-    return X_LO + (d - D_LO) / (D_HI - D_LO) * (X_HI - X_LO)
-
-
-x0 = xmap(0.0)
-ax.plot([x0, x0], [75.0, 100.4], color=MUTED, lw=0.7, ls="--", zorder=3)
-text(x0, 100.5, "0", 5.6, MUTED, ha="center", va="bottom")
-
+blend_a = blended_transform_factory(axa.transAxes, axa.transData)
 rows = [
-    (95.2, "WebQSP", "hurts", d_w, ci_w, RED),
-    (86.3, "CWQ\u2020", "helps", d_c, ci_c, GREEN),
-    (77.4, "MetaQA", "no lever", d_m, ci_m, GRAY),
+    (2.0, "WebQSP", "hurts", d_w, ci_w, RED),
+    (1.0, "CWQ\u2020", "helps", d_c, ci_c, GREEN),
+    (0.0, "MetaQA", "no leverage", d_m, ci_m, PURPLE),
 ]
-for yc, name, verdict, d, ci, col in rows:
-    # light track
-    ax.add_patch(Rectangle((X_LO, yc - 1.6), X_HI - X_LO, 3.2,
-                           facecolor="#eef2f6", edgecolor="none", zorder=1))
-    xa, xb = sorted([x0, xmap(d)])
-    ax.add_patch(Rectangle((xa, yc - 1.6), max(xb - xa, 0.9), 3.2,
-                           facecolor=col, edgecolor="none", alpha=0.92, zorder=2))
-    # CI whisker + caps
-    lo_x, hi_x = xmap(ci[0]), xmap(ci[1])
-    ax.plot([lo_x, hi_x], [yc, yc], color=INK, lw=0.95, zorder=4)
-    for cx in (lo_x, hi_x):
-        ax.plot([cx, cx], [yc - 2.0, yc + 2.0], color=INK, lw=0.95, zorder=4)
-    text(5.5, yc + 1.7, name, 6.6, INK, "bold", va="center")
-    text(5.5, yc - 2.2, verdict, 5.8, col, "bold", va="center")
-    text(95.2, yc + 1.7, fnum(d, 2, sign=True), 7.0, col, "bold", ha="right")
-    text(95.2, yc - 2.2, f"[{fnum(ci[0],3,True)},{fnum(ci[1],3,True)}]",
-         5.5, MUTED, ha="right")
+for y, name, verdict, d, ci, col in rows:
+    axa.errorbar([d], [y], xerr=[[d - ci[0]], [ci[1] - d]], fmt="o", ms=4.2,
+                 mfc=col, mec="white", mew=0.55, ecolor=col, elinewidth=1.25,
+                 capsize=1.9, capthick=1.25, zorder=5)
+    axa.text(-0.03, y + 0.20, name, transform=blend_a, ha="right", va="center",
+             fontsize=6.9, color=INK, fontweight="bold")
+    axa.text(-0.03, y - 0.27, verdict, transform=blend_a, ha="right", va="center",
+             fontsize=5.8, color=col, style="italic")
+    axa.text(1.03, y + 0.20, fnum(d, 2, True), transform=blend_a, ha="left",
+             va="center", fontsize=7.0, color=col, fontweight="bold")
+    axa.text(1.03, y - 0.27, f"[{fnum(ci[0], 3, True)}, {fnum(ci[1], 3, True)}]",
+             transform=blend_a, ha="left", va="center", fontsize=5.4, color=MUTED)
 
-text(50, 72.6, "\u2020CWQ matched-pool LLM panel; MetaQA: 407 clean, underpowered",
-     5.7, MUTED, style="italic", ha="center")
+ftext(0.04, 1.415, "\u2020 CWQ matched-pool LLM panel; MetaQA: 407 clean questions, underpowered.",
+      fontsize=5.3, color=MUTED, style="italic")
 
 # =============================================================================
-# Panel (b) — two headline cards + three-arm collapse strip (y = 28.5 .. 67.5)
+# Panel (b) -- headline audits
 # =============================================================================
-card(3, 45.5, 45.5, 22.0, RED_BG, RED_BD)
-text(25.75, 63.8, "MetaQA lookup", 6.5, RED, "bold", ha="center")
-text(25.75, 57.8, "27.0 Hits@1", 8.4, RED, "bold", ha="center")
-text(25.75, 52.6, "half of published 0.556", 5.8, INK, "bold", ha="center")
-text(25.75, 48.2, "published s2000 sample", 5.7, MUTED, ha="center")
+ftext(0.04, 1.495, "(b) Headline audits", fontsize=7.2, color=INK, fontweight="bold")
 
-card(51.5, 45.5, 45.5, 22.0, BLUE_BG, BLUE_BD)
-text(74.25, 63.8, "GNN-RAG recomputed", 6.5, BLUE, "bold", ha="center")
-text(74.25, 57.8, "87.9 \u2192 59.2", 8.4, BLUE, "bold", ha="center")
-text(74.25, 52.6, "52.0 random-pool floor", 5.8, INK, "bold", ha="center")
-text(74.25, 48.2, "88% of recomputed score", 5.7, MUTED, ha="center")
+# ---- row 1: MetaQA-3hop published sample, Hits@1 = Mem + c*LC -----------------
+ftext(0.04, 1.675, "MetaQA-3hop", fontsize=6.5, color=INK, fontweight="bold")
+ftext(0.04, 1.770, "published sample", fontsize=5.5, color=MUTED)
 
-card(3, 28.5, 94, 14.5, AMBER_BG, AMBER_BD)
-text(50, 39.6, "Three-arm DID (pt, WebQSP RWKV7 5 seeds)", 6.1, INK, "bold", ha="center")
-text(50, 33.0,
-     f"{vA:.1f} \u2192 {vB2:.1f} (B2) \u00b7 C {vC:.1f} \u00b7 B \u2264 0",
-     6.4, RED, "bold", ha="center")
+ax1 = axes_in(1.09, 1.56, 2.33, 0.24)
+ax1.set_xlim(0, 78)
+ax1.set_ylim(0, 1)
+ax1.axis("off")
+ax1.barh(0.34, MQ_LOOKUP, left=0, height=0.46, color=RED, edgecolor="none", zorder=2)
+ax1.barh(0.34, MQ_SEL, left=MQ_LOOKUP, height=0.46, color=BLUE, edgecolor="none", zorder=2)
+ax1.text(MQ_LOOKUP / 2, 0.34, f"Mem {MQ_LOOKUP:.1f}", ha="center", va="center",
+         fontsize=5.6, color="white", fontweight="bold", zorder=4)
+ax1.text(MQ_LOOKUP + MQ_SEL / 2, 0.34, f"c\u00b7LC {MQ_SEL:.1f}", ha="center", va="center",
+         fontsize=5.6, color="white", fontweight="bold", zorder=4)
+ax1.text(MQ_PUB + 1.4, 0.34, f"{MQ_PUB:.1f} = {MQ_PUB_FRAC:.3f}", ha="left", va="center",
+         fontsize=5.9, color=INK, fontweight="bold", zorder=4)
+
+# ---- row 2: GNN-RAG WebQSP recomputation --------------------------------------
+ftext(0.04, 2.100, "GNN-RAG (WebQSP)", fontsize=6.5, color=INK, fontweight="bold")
+ftext(0.04, 2.195, "recomputed from pools", fontsize=5.5, color=MUTED)
+
+ax2 = axes_in(1.09, 1.86, 2.33, 0.40)
+ax2.set_xlim(0, 96)
+ax2.set_ylim(0, 1.02)
+ax2.axis("off")
+yb = 0.42
+ax2.barh(yb, GN_FLOOR, left=0, height=0.46, color=FLOOR, edgecolor="none", zorder=2)
+ax2.barh(yb, GN_RECOMP - GN_FLOOR, left=GN_FLOOR, height=0.46, color=BLUE,
+         edgecolor="none", zorder=2)
+ax2.barh(yb, GN_PUB - GN_RECOMP, left=GN_RECOMP, height=0.46, facecolor="white",
+         edgecolor=MUTED, lw=0.7, linestyle=(0, (3.0, 2.2)), zorder=2)
+ax2.text(GN_FLOOR / 2, yb, f"floor {GN_FLOOR:.1f}", ha="center", va="center",
+         fontsize=5.6, color="#33404f", zorder=4)
+ax2.text(GN_RECOMP, 0.80, f"{GN_RECOMP:.1f}", ha="center", va="center",
+         fontsize=5.9, color=INK, fontweight="bold", zorder=4)
+ax2.text(GN_PUB, 0.80, f"{GN_PUB:.1f} published", ha="right", va="center",
+         fontsize=5.7, color=BODY, zorder=4)
+
+
+# ---- row 3: RWKV7 three-arm DID (pt) ------------------------------------------
+ftext(0.04, 2.540, "RWKV7 three-arm", fontsize=6.5, color=INK, fontweight="bold")
+ftext(0.04, 2.635, "DID (pt), 5 seeds", fontsize=5.5, color=MUTED)
+
+ax3 = axes_in(1.09, 2.330, 2.33, 0.560)
+ax3.set_xlim(-0.60, 3.60)
+ax3.set_ylim(-3.2, 31.5)
+ax3.set_axisbelow(True)
+for gy in (0, 10, 20, 30):
+    ax3.axhline(gy, color=GRID, lw=0.6, zorder=0)
+ax3.axhline(0, color=SPINE, lw=0.8, zorder=1)
+ax3.axhspan(0, 3, color="#e8f1ec", zorder=0.5)
+ax3.axhline(3, color=GREEN, lw=0.7, ls=(0, (3.5, 2.2)), zorder=1)
+for s in ("top", "right", "left", "bottom"):
+    ax3.spines[s].set_visible(False)
+ax3.set_yticks([0, 10, 20, 30])
+ax3.set_yticklabels(["0", "10", "20", "30"], fontsize=5.4, color=MUTED)
+ax3.tick_params(axis="y", length=2.0, width=0.6, color=SPINE, pad=1.2)
+
+arm_vals = [("A", "leaked", vA, RED, f"{vA:.1f}"),
+            ("C", "random", vC, RED, f"{vC:.1f}"),
+            ("B2", "decon-v", vB2, GREEN, f"{vB2:.1f}"),
+            ("B", "decon", vB, GREEN, fnum(vB, 2))]
+for i, (lab, sub, v, col, vtxt) in enumerate(arm_vals):
+    ax3.bar(i, v, width=0.52, color=col, edgecolor="none", zorder=3)
+    ytxt = max(v, 0.0) + 1.0 if v >= 0 else 4.4
+    ax3.text(i, ytxt, vtxt, ha="center", va="bottom", fontsize=6.0, color=INK,
+             fontweight="bold", zorder=5)
+ax3.set_xticks(range(len(arm_vals)))
+ax3.set_xticklabels([f"{lab}\n{sub}" for lab, sub, *_ in arm_vals],
+                    fontsize=5.3, color=BODY, linespacing=1.05)
+ax3.tick_params(axis="x", length=0, pad=1.8)
 
 # =============================================================================
-# Panel (c) — slim pipeline strip (y = 2.5 .. 23.5)
+# Panel (c) -- audit -> CLEAR pipeline strip
 # =============================================================================
-card(3, 2.5, 94, 21.0, "#fbfcfe", LINE)
-text(50, 17.4, "(c) Dumps \u2192 Hits@1 = Mem + c\u00b7LC \u2192 2 channels \u2192 boundary",
-     6.0, INK, "bold", ha="center")
-text(50, 12.0, "CLEAR: C1 coverage \u00b7 C2 clean residue \u00b7 C3 order (K=3)",
-     5.9, AMBER, "bold", ha="center")
-text(50, 6.8, "recomputable from per-question dumps \u00b7 zero retraining",
-     5.7, MUTED, style="italic", ha="center")
+ftext(0.04, 3.105, "(c) Audit pipeline", fontsize=7.2, color=INK, fontweight="bold")
 
+node_labels = ["per-question\ndumps", "Hits@1 =\nMem + c\u00b7LC", "two\nchannels",
+               "correction\nboundary", "CLEAR\nC1\u2013C3"]
+node_w = [0.56, 0.64, 0.50, 0.60, 0.50]
+gap = (3.42 - sum(node_w)) / (len(node_w) - 1)
+x = 0.04
+by_top, bh = 3.200, 0.36
+for i, (lab, w) in enumerate(zip(node_labels, node_w)):
+    fig.add_artist(Rectangle((x / FIG_W, 1 - (by_top + bh) / FIG_H), w / FIG_W, bh / FIG_H,
+                             transform=fig.transFigure, facecolor="white",
+                             edgecolor=SPINE, linewidth=0.6, zorder=2))
+    fig.text((x + w / 2) / FIG_W, 1 - (by_top + bh / 2) / FIG_H, lab,
+             ha="center", va="center", fontsize=5.5, color=INK, linespacing=1.15, zorder=4)
+    if i < len(node_labels) - 1:
+        arrow = FancyArrowPatch(((x + w) / FIG_W, 1 - (by_top + bh / 2) / FIG_H),
+                                ((x + w + gap) / FIG_W, 1 - (by_top + bh / 2) / FIG_H),
+                                transform=fig.transFigure, arrowstyle="-|>",
+                                mutation_scale=5.5, lw=0.55, color=MUTED, zorder=3,
+                                shrinkA=0.5, shrinkB=0.5)
+        fig.add_artist(arrow)
+    x += w + gap
 
-# --- render-time geometry QA --------------------------------------------------
+ftext(1.75, 3.690, "C1 coverage, C2 clean residue, C3 order averaging (K=3); zero retraining",
+      fontsize=5.4, color=MUTED, style="italic", ha="center")
+
+# =============================================================================
+# Render-time geometry QA: text boxes inside canvas and non-overlapping
+# =============================================================================
 def qa_geometry():
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    inv = ax.transData.inverted()
+    texts = list(fig.texts)
+    for ax in fig.axes:
+        texts.extend(ax.texts)
     boxes = []
     issues = []
-    for t in ax.texts:
-        bb = t.get_window_extent(renderer).transformed(inv)
-        hh, ww = bb.y1 - bb.y0, bb.x1 - bb.x0
-        ink = (bb.x0 + 0.02 * ww, bb.y0 + 0.15 * hh, bb.x1 - 0.02 * ww, bb.y1 - 0.15 * hh)
+    for t in texts:
+        bb = t.get_window_extent(renderer)
+        x0, x1 = bb.x0 / fig.dpi, bb.x1 / fig.dpi
+        y0, y1 = (FIG_H - bb.y1 / fig.dpi), (FIG_H - bb.y0 / fig.dpi)
+        h, w = y1 - y0, x1 - x0
+        ink = (x0 + 0.015 * w, y0 + 0.14 * h, x1 - 0.015 * w, y1 - 0.14 * h)
         boxes.append((t.get_text(), ink))
-        cx, cy = 0.5 * (bb.x0 + bb.x1), 0.5 * (bb.y0 + bb.y1)
-        cands = [r for r in _RECTS
-                 if r[0] <= cx <= r[0] + r[2] and r[1] <= cy <= r[1] + r[3]]
-        if not cands:
-            issues.append(f"text outside every card: {t.get_text()!r}")
-            continue
-        x0c, y0c, w, h, _ = min(cands, key=lambda r: r[2] * r[3])
-        pad = 0.25
-        if (ink[0] < x0c + pad or ink[2] > x0c + w - pad
-                or ink[1] < y0c + pad or ink[3] > y0c + h - pad):
-            issues.append(f"text overflows card: {t.get_text()!r} ink=({ink[0]:.2f},{ink[2]:.2f})")
+        if ink[0] < 0.005 or ink[2] > FIG_W - 0.005 or ink[1] < 0.005 or ink[3] > FIG_H - 0.005:
+            issues.append(f"text outside canvas: {t.get_text()!r}")
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             a, b = boxes[i][1], boxes[j][1]
             ox = min(a[2], b[2]) - max(a[0], b[0])
             oy = min(a[3], b[3]) - max(a[1], b[1])
-            if ox > 0.05 and oy > 0.05:
+            if ox > 0.01 and oy > 0.01:
                 issues.append(f"text overlap: {boxes[i][0]!r} vs {boxes[j][0]!r}")
     print(f"QA: {len(boxes)} text boxes, {len(issues)} issues")
     for msg in issues:
@@ -222,9 +310,9 @@ def qa_geometry():
 
 
 issues = qa_geometry()
-fig.savefig(OUT_PDF, bbox_inches="tight", pad_inches=0.03)
-fig.savefig(OUT_SVG, bbox_inches="tight", pad_inches=0.03)
-fig.savefig(OUT_PNG, dpi=600, bbox_inches="tight", pad_inches=0.03)
+fig.savefig(OUT_PDF, bbox_inches="tight", pad_inches=0.02)
+fig.savefig(OUT_SVG, bbox_inches="tight", pad_inches=0.02)
+fig.savefig(OUT_PNG, dpi=600, bbox_inches="tight", pad_inches=0.02)
 print("wrote", OUT_PDF)
 if issues:
     raise SystemExit(1)
