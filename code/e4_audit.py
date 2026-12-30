@@ -30,7 +30,7 @@ E2D = RESULTS / "e2_dump"
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
 
 LLMS = ["qwen2.5-7b", "qwen3-4b", "llama3.2-3b"]
-BUNDLE = Path(r"<REFDATA>")
+BUNDLE = Path(os.environ.get("REFBUNDLE", "REFBUNDLE"))
 DS_POOLS = {"webqsp": {"R1": 100, "R2": 50}, "cwq": {"R1": 200, "R2": 50},
             "metaqa": {"R1": 100, "R2": 50}}
 IND_DUMP = {"webqsp": REF / "dump_webqsp_test_listwise_s42.json",

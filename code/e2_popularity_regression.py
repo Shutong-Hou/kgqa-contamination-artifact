@@ -59,7 +59,7 @@ def pop_of(names: list[str], pv: dict) -> float | None:
 
 def build_table(pool: int, pv: dict) -> tuple[list[dict], dict]:
     """Return per-question rows (pooled hit / calibrated residual + per-model arrays)."""
-    ref = Path(os.environ.get("REFDATA", "<REFDATA>/rog_qa"))
+    ref = Path(os.environ.get("REFDATA", "REFDATA"))
     test = {r["id"]: r for r in (json.loads(l) for l in open(
         ref / "webqsp" / "test.jsonl", encoding="utf-8") if l.strip())}
     per_model = {}

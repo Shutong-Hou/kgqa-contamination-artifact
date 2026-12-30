@@ -3,8 +3,8 @@
 Layout (all paths in the paper's appendices are relative to this root):
 - code/    : audit, inference, analysis, and figure scripts (python, stdlib + torch/transformers/matplotlib)
 - plan/    : preregistrations (decision bands frozen before data) + preregistration documents
-- paper/   : LaTeX submission source (SIGIR), online appendix, auto-generated
-             appendix tables, figures
+- paper/   : LaTeX submission source (SIGIR), online appendix source and compiled
+             PDF (supplementary_sigir.pdf), auto-generated appendix tables, figures
 - results/ : summary csv/json (+ per-question dumps for E2/E4/bullet3 in the full bundle;
              the GPT-2-124M and Qwen2.5-0.5B three-seed replications ship per-seed DID/Hits@1 in
              bullet3_gpt2_did.csv / bullet3_qwen_did.csv and mean+-std summaries in
@@ -39,14 +39,25 @@ Reproduction order:
                                               (position share of channel two, WebQSP)
 6. e2_abstain_check.py                     -> abstention decomposition
 7. metaqa_full_eval.py                     -> MetaQA full-test pool regeneration (GPU)
-8. e4_analysis.py / e4_audit.py / e4_buckets.py / e4_metaqa_ci.py -> selection experiment
-9. make_paper_figs.py / make_appendix_tables.py -> figures and appendix tables
+8. e4_analysis.py / e4_audit.py / e4_buckets.py / e4_metaqa_ci.py / e4_matched_pool.py -> selection experiment
+9. e3_reread_gnnrag.py -> Table 1 / Sec. 7 GNN-RAG recompute table (needs REFDATA)
+10. make_paper_figs.py / make_pipeline_fig.py -> Fig. 2/3 and Fig. 1
+11. make_appendix_tables.py / make_clear_appendix_tables.py / make_appendix_moved_tables.py -> appendix tables
+    (all three read only files included under results/, so they run offline from this repo)
 
 All decision bands were preregistered in plan/*.md before data collection. The GPT-2 and
 Qwen2.5-0.5B replications are post-hoc extensions (three seeds 42/1234/2027 each); the GPT-2
 preregistration amendment is in plan/bullet3_decontam_prereg.md.
 
-Note: scripts marked REFDATA read the upstream pipeline's original
-dumps (not redistributed for licensing reasons); set the REFDATA
-environment variable to a local copy to re-run them end to end.
-All result files needed to verify the paper's numbers are included.
+Note: scripts marked REFDATA read the upstream pipeline's original dumps and
+checkpoints (not redistributed); they are driven by environment variables
+REFDATA (rog_qa data dir), REFBUNDLE, ROGQA_CODE, REFDATA_ROOT, METAQA_RAW_TRAIN,
+GOOSERAG_DATA / GOOSERAG_QWEN / GOOSERAG_GPT2 / GOOSERAG_RWKV7 / GOOSERAG_PYTHIA,
+GPT2_MODEL (defaults are placeholder names, so unset variables fail loudly rather
+than silently reading the wrong path).
+Offline-runnable from this repo alone: clear_protocol.py, metaqa_fulltest_capacity.py,
+e2_popularity_regression.py, make_pipeline_fig.py, make_appendix_tables.py,
+make_clear_appendix_tables.py, make_appendix_moved_tables.py.
+All result files needed to verify the paper's numbers are included: per-question dumps
+for E2 and E4, DID/Hits@1 per-seed tables for the bullet-3 three-arm control
+(bullet3*_did.csv, bullet3_*_summary.json), and the CLEAR validation JSONs.

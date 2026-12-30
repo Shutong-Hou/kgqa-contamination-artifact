@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -26,10 +27,11 @@ sys.path.insert(0, str(PROJECT / "code"))
 from audit_leakage import RESULTS, LOGS, WORK  # noqa: E402  (creates dirs, shares Mem impls)
 from audit_leakage import mem_choice_min, mem_choice_sorted, mem_hit_list  # noqa: E402
 
-GNNRAG = Path(r"<REFDATA>.jsonl")
-ROG_TEST = Path(r"<REFDATA>.jsonl")
+REF = Path(os.environ.get("REFDATA", "REFDATA"))
+GNNRAG = REF / "gnnrag_webqsp_test.jsonl"
+ROG_TEST = REF / "webqsp" / "test.jsonl"
 FREQ_JSON = WORK / "data" / "freq_train_webqsp.json"
-M0_EVAL = Path(r"<REFDATA>0_gnnrag_host_eval.jsonl")
+M0_EVAL = REF / "m0_gnnrag_host_eval.jsonl"
 
 logger = logging.getLogger("e3")
 logger.setLevel(logging.INFO)

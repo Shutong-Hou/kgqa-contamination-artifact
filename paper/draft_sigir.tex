@@ -135,6 +135,8 @@ candidate-constrained QA or retrieval task (\S\ref{sec:e4}, \S\ref{sec:clear}).
 \end{enumerate}
 
 Figure~\ref{fig:pipeline} summarizes the audit and CLEAR pipeline.
+Appendices~A--J, containing proofs, robustness checks, and full tables, are
+provided in the anonymized supplementary file bundled with the artifact.
 
 \begin{figure}[t]
 \centering
@@ -297,8 +299,8 @@ alongside an answer-disjoint evaluation.
 We use three benchmarks (WebQSP \cite{webqsp2016}: 1{,}627 test questions; CWQ
 \cite{cwq2018}: 3{,}520; MetaQA-3hop \cite{metaqa2018}: 14{,}274, the first two on
 Freebase and the third on a movie knowledge graph). Systems are one fine-tuned
-pipeline and three untrained LLMs. The fine-tuned pipeline (RWKV7-Goose-0.19B
-\cite{rwkv2025}, published checkpoints) pairs a ``walker'' that proposes
+pipeline and three untrained LLMs. The fine-tuned pipeline (the RWKV7-Goose-0.19B
+pipeline, built on RWKV-7~\cite{rwkv2025}; released checkpoints) pairs a ``walker'' that proposes
 candidate entities with a listwise verifier that re-ranks them; we evaluate it
 at two pool sizes called budgets R1/R2. The three LLMs (Qwen2.5-7B-Instruct
 \cite{qwen2024}, Qwen3-4B \cite{qwen3_2025}, Llama-3.2-3B-Instruct
@@ -312,7 +314,7 @@ CWQ (\S\ref{sec:limits}). $\Etrain$ uses the standard RoG training split
 before running experiments (DID $\le3$ / 3--10 / $\ge10$pt; LLM-DID $\ge10$ /
 3--10 / $<3$pt; ranking criteria J1/J2); four timestamped files with SHA-256
 hashes are in Appendix~E, and verdicts are quoted as frozen. Our closed-loop
-pipeline reproduces the published checkpoints exactly (0.4118 at vt100, 0.4302
+pipeline reproduces the released checkpoints exactly (0.4118 at vt100, 0.4302
 at vt200 seed 1234). File formats and fingerprint formulas are in Appendix~E;
 scores always refer to the stated retriever's pool, not to retrieval quality in
 general.
@@ -470,7 +472,7 @@ budgets: 11.5--19.1pt to 5.4--11.2pt; all shuffled CIs exclude 0). Channel two
 thus has an order-independent core, and position explains at most 33--65\% of it
 (about half on average, upper bound). Per-model numbers and a number-index
 quirk that cancels in the DID are in Appendix~G; CWQ pools are less
-position-concentrated (24--41\% top-10), so CWQ LLM-DID is cleaner.
+position-concentrated (25--41\% top-10 at R1), so CWQ LLM-DID is cleaner.
 
 \paragraph{Popularity control (Wikipedia pageviews).} Is the familiarity gap just
 world popularity? \emph{Mostly no.} Controlling for topic-entity pageviews
@@ -594,9 +596,9 @@ right and three wrong: $\Delta\tau\approx-0.05$.
 
 \paragraph{The pattern and its replication.} Across the three benchmarks,
 $\Delta\tau$ tracks $\tau_A$ ($r=-0.97$, $n{=}3$): correction helps where raw
-rankings are more wrong. Slicing benchmarks by hop count, question length, and
-pool size adds seven more ranking experiments (Figure~\ref{fig:regime}, squares),
-giving $r=-0.77$ (slope $-0.51$) over ten points --- harm on accurate slices
+rankings are more wrong. Slicing benchmarks by hop count and question length adds
+seven more ranking experiments (Figure~\ref{fig:regime}, squares), giving
+$r=-0.77$ (slope $-0.51$) over ten points --- harm on accurate slices
 (WebQSP hop-1 $\Delta\tau=-0.26$) and help on polluted ones (CWQ hop-2 $+0.19$;
 per-bucket numbers in Appendix~I). We call this a \emph{three-regime pattern},
 \emph{not a fitted law}: three points are few, the ten experiments share
@@ -702,8 +704,8 @@ qwen2.5-7b-R2 first ($r^*=0.368$, rank CI $[1,1]$) and qwen3-4b-R2 second
 answer exposure; $r^*$ rewards generalizable selection --- what a leaderboard
 is meant to measure. On 15-system WebQSP, \texttt{ext-BERT-plain} falls from
 rank 5 to 13 ($\Delta=0.28$) while GNN-RAG stays first ($[1,1]$). Rank intervals
-report ties honestly: WebQSP's top two have $r^*=0.565$ and $0.559$, both rank CI
-$[1,2]$, not a defensible \#1/\#2. Gaps smaller than the minimum detectable gap
+report ties honestly: on the 8-system WebQSP panel, the top two have
+$r^*=0.565$ and $0.559$, both rank CI $[1,2]$, not a defensible \#1/\#2. Gaps smaller than the minimum detectable gap
 --- 7.6--7.9pt (WebQSP), 3.2--6.3pt (CWQ), 4.0--6.7pt (MetaQA; formula in
 Appendix~I) --- are flagged as unresolved rather than ranked.
 
@@ -800,8 +802,7 @@ Headline scores reported without coverage and leakage metadata can mislead both
 about absolute ability and about which model is better. Selection-channel gains are
 orthogonal to the memorization channel we measure: a re-ranker on the same pool
 can improve \lcs{} on a contaminated benchmark, so report contamination and
-selection separately, with a clean-question check. An anonymized companion submission shares the underlying benchmark
-data and backbones but reports no results in common with this paper.
+selection separately, with a clean-question check.
 
 % =====================================================================
 \section{Limitations}
@@ -812,7 +813,7 @@ and retrieval reranking --- because $(c,\mem,r)$ depend only on $(Q,G,C,M)$
 and a frequency source. They do not apply to unconstrained open-ended
 generation without a bounded pool (out-of-pool predictions are already scored
 as misses and disclosed). Leakage capacity already extends beyond multi-hop
-KGQA: answer overlap reaches $\rho=0.635$ on NaturalQuestions-open and
+KGQA: answer overlap reaches $\rho=0.635$ on NaturalQuestions-open~\cite{naturalquestions2019} and
 $\rho=0.946$ on 5--12-hop LongHop-KG (Appendix~I); full CLEAR validation on
 those tasks remains future work.
 
@@ -874,15 +875,15 @@ compare different ceilings (our GNN-RAG and ProgRAG readings).
 % disclosed in a dedicated section; the disclosure is excluded from the
 % 9-page limit. Adjust tool names and scope to match your actual usage.
 \section*{Generative AI Disclosure}
-Generative AI assistants (Trae, Doubao, and GLM) were used during the
-preparation of this manuscript to revise and tighten the exposition, suggest
-narrative organisation, and draft plotting code for the figures. All
-AI-assisted text and figures were checked by the authors against the audited
-results and the released per-question dumps; the authors take full
-responsibility for the content of the paper.
+Kimi K3.2 Flash was used for language and format proofreading and translation
+polishing; DeepSeek V4.1 Flash was used to assist with code generation. All
+other content---research design, experiments, data analysis, and conclusions---
+was produced by the authors. All AI-assisted outputs were checked in multiple
+rounds by the authors against the audited results and the released
+per-question dumps; the authors take full responsibility for the paper.
 
 % =====================================================================
-\begin{thebibliography}{38}
+\begin{thebibliography}{39}
 \bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}. arXiv:2511.10240.
 \bibitem{rog2023} Luo et al. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
 \bibitem{gnnrag2024} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning. arXiv:2405.20139.
@@ -903,17 +904,17 @@ responsibility for the content of the paper.
 \bibitem{rwkv2025} Peng et al. RWKV-7 ``Goose'' with Expressive Dynamic State Evolution. arXiv:2503.14456.
 \bibitem{qwen2024} Qwen2.5 Technical Report. arXiv:2412.15115.
 \bibitem{qwen3_2025} Qwen3 Technical Report. arXiv:2505.09388.
-\bibitem{llama32_2024} Llama 3.2: Revolutionizing Multimodal AI with Lighter Models, On-Device and Server. Meta AI.
-\bibitem{carlini2021} Carlini et al. Extracting Training Data from Large Language Models. \emph{USENIX Security 2021}. arXiv:2102.07360.
-\bibitem{dodge2021} Dodge et al. Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus. \emph{EMNLP 2021}. arXiv:2101.00027.
+\bibitem{llama32_2024} Llama 3.2: Revolutionizing Edge AI and Vision with Open, Customizable Models. Meta AI, 2024.
+\bibitem{carlini2021} Carlini et al. Extracting Training Data from Large Language Models. \emph{USENIX Security 2021}. arXiv:2012.07805.
+\bibitem{dodge2021} Dodge et al. Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus. \emph{EMNLP 2021}. arXiv:2104.08758.
 \bibitem{magar2022} Magar and Schwartz. Data Contamination: From Memorization to Exploitation. \emph{ACL 2022 (Short Papers)}, pp. 157--165. arXiv:2203.08242.
 \bibitem{sainz2023} Sainz, Campos, Garc\'ia-Ferrero, Etxaniz, Lopez de Lacalle, and Agirre. NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for each Benchmark. \emph{Findings of EMNLP 2023}, pp. 10776--10787. arXiv:2310.18018.
-\bibitem{jacovi2023} Jacovi, Caciularu, Goldberg, and Goldman. Stop Uploading Test Data in Plain Text: Memorization, Generalization, and the History of Benchmark Data Contamination. \emph{EMNLP 2023}. arXiv:2305.18517.
+\bibitem{jacovi2023} Jacovi, Caciularu, Goldman, and Goldberg. Stop Uploading Test Data in Plain Text: Practical Strategies for Mitigating Data Contamination by Evaluation Benchmarks. \emph{EMNLP 2023}, pp. 5075--5084. arXiv:2305.10160.
 \bibitem{golchin2023} Golchin and Surdeanu. Time Travel in LLMs: Tracing Data Contamination in Large Language Models. \emph{ICLR 2024}. arXiv:2308.08493.
 \bibitem{oren2024} Oren, Meister, Chatterji, Ladhak, and Hashimoto. Proving Test Set Contamination in Black Box Language Models. \emph{ICLR 2024}. arXiv:2310.17623.
 \bibitem{yang2023} Yang et al. Rethinking Benchmark and Contamination for Language Models with Rephrased Samples. arXiv:2311.04850.
 \bibitem{xusurvey2024} Xu, Guan, Greene, and Kechadi. Benchmark Data Contamination of Large Language Models: A Survey. arXiv:2406.04244, 2024.
-\bibitem{chensurvey2025} Chen, Chen, Li, Jiang, Wan, He, Ran, Gu, Li, Xie, and Ray. Benchmarking Large Language Models Under Data Contamination: A Survey from Static to Dynamic Evaluation. \emph{EMNLP 2025}, pp. 10080--10098. DOI:10.18653/v1/2025.emnlp-main.511.
+\bibitem{chensurvey2025} Chen, Chen, Li, Jiang, Wan, He, Ran, Gu, Li, Xie, and Ray. Benchmarking Large Language Models Under Data Contamination: A Survey from Static to Dynamic Evaluation. \emph{EMNLP 2025}, pp. 10091--10109. DOI:10.18653/v1/2025.emnlp-main.511.
 \bibitem{balloccu2024} Balloccu et al. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}. arXiv:2402.03927.
 \bibitem{zobel1998} Zobel. How Reliable Are the Results of Large-Scale Information Retrieval Experiments? \emph{SIGIR 1998}, pp. 307--314.
 \bibitem{buckley2004} Buckley and Voorhees. Retrieval Evaluation with Incomplete Information. \emph{SIGIR 2004}, pp. 25--32.
@@ -921,6 +922,7 @@ responsibility for the content of the paper.
 \bibitem{zheng2023judge} Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. \emph{NeurIPS 2023}. arXiv:2306.05685.
 \bibitem{wang2023fair} Wang et al. Large Language Models are not Fair Evaluators. \emph{ACL 2024}. arXiv:2305.17926.
 \bibitem{ragas2023} Es et al. RAGAS: Automated Evaluation of Retrieval Augmented Generation. arXiv:2309.15217.
+\bibitem{naturalquestions2019} Kwiatkowski et al. Natural Questions: A Benchmark for Question Answering Research. \emph{TACL 2019}. arXiv:1906.08237.
 \end{thebibliography}
 
 \end{document}

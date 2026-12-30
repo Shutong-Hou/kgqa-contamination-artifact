@@ -21,8 +21,8 @@ from pathlib import Path
 
 import torch
 
-QWEN = Path(os.environ.get("GOOSERAG_QWEN", "<REFDATA>/models/Qwen2.5-0.5B-Instruct"))
-DATA = Path(os.environ.get("GOOSERAG_DATA", "<REFDATA>/data"))
+QWEN = Path(os.environ.get("GOOSERAG_QWEN", "GOOSERAG_QWEN"))
+DATA = Path(os.environ.get("GOOSERAG_DATA", "GOOSERAG_DATA"))
 OUT = DATA / "feat_qwen_webqsp"
 
 

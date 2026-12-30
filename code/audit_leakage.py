@@ -37,7 +37,7 @@ from pathlib import Path
 # ----------------------------------------------------------------------------------
 PROJECT = Path(__file__).resolve().parents[1]
 REF = Path(os.environ.get("REFDATA", "REFDATA"))            # read-only reference data
-BUNDLE = Path(r"<REFDATA>")  # read-only reference dumps
+BUNDLE = Path(os.environ.get("REFBUNDLE", "REFBUNDLE"))  # read-only reference dumps
 
 WORK = PROJECT
 RESULTS = WORK / "results"
@@ -70,7 +70,7 @@ DATASETS = {
         "pool_field": "pred",
         "pool_kind": "rerank",
         "train_jsonl": REF / "metaqa" / "train.jsonl",             # pipeline-operational train (3,807; generation-capped)
-        "raw_train_txt": Path(r"<REFDATA>.txt"),  # benchmark-canonical train (114,196 pairs)
+        "raw_train_txt": Path(os.environ.get("METAQA_RAW_TRAIN", "METAQA_RAW_TRAIN")),  # benchmark-canonical train (114,196 pairs)
         "val_jsonl": REF / "metaqa" / "validation.jsonl",
         "test_jsonl": REF / "metaqa" / "test.jsonl",
         "pools": [("pool100", 100), ("pool50", 50)],

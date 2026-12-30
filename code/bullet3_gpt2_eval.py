@@ -26,8 +26,8 @@ PROJECT = Path(__file__).resolve().parents[1]
 RESULTS = PROJECT / "results"
 LOGS = PROJECT / "logs"
 CKPT = PROJECT / "ckpt" / "bullet3_gpt2"
-CODE_1127 = Path(os.environ.get("ROGQA_CODE", "<REFDATA>/code/rog_qa_1127"))
-REF = Path(os.environ.get("REFDATA", "<REFDATA>/rog_qa"))
+CODE_1127 = Path(os.environ.get("ROGQA_CODE", "ROGQA_CODE"))
+REF = Path(os.environ.get("REFDATA", "REFDATA"))
 G1 = Path(os.environ.get("G1DATA", str(REF.parent)))
 PANEL_HEADS = REF / "webqsp_gpt2_heads.pt"
 PANEL_VERIFIER = REF / "verifier_ft_webqsp_gpt2_listwise_beam200.pt"
@@ -101,7 +101,7 @@ def main() -> int:
     env = dict(os.environ)
     env.setdefault("GOOSERAG_ROGQA", str(REF))
     env.setdefault("GOOSERAG_DATA", str(G1))
-    env.setdefault("GOOSERAG_GPT2", os.environ.get("GPT2_MODEL", "<REFDATA>/models/gpt2"))
+    env.setdefault("GOOSERAG_GPT2", os.environ.get("GPT2_MODEL", "GOOSERAG_GPT2"))
     t0 = time.time()
     with open(log, "a", encoding="utf-8") as f:
         f.write(f"== {time.strftime('%H:%M:%S')} eval {tag}\n")

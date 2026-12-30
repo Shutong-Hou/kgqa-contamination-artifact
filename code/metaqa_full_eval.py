@@ -34,7 +34,7 @@ LOGS = PROJECT / "logs"
 OUT.mkdir(parents=True, exist_ok=True)
 LOGS.mkdir(parents=True, exist_ok=True)
 
-CODE_1127 = Path(r"<REFDATA>1127")
+CODE_1127 = Path(os.environ.get("ROGQA_CODE", "ROGQA_CODE"))
 sys.path.insert(0, str(CODE_1127))
 import eval_e2e as E  # noqa: E402
 

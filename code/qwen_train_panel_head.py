@@ -15,11 +15,11 @@ from pathlib import Path
 
 import torch
 
-sys.path.insert(0, os.environ.get("G1PROBE_CODE", "<REFDATA>/code/g1_probe"))
+sys.path.insert(0, os.environ.get("G1PROBE_CODE", "G1PROBE_CODE"))
 from train_probe import train_head  # noqa: E402
 
-DATA = Path(os.environ.get("GOOSERAG_DATA", "<REFDATA>/data"))
-OUT = Path(os.environ.get("REFDATA", "<REFDATA>/rog_qa"))
+DATA = Path(os.environ.get("GOOSERAG_DATA", "GOOSERAG_DATA"))
+OUT = Path(os.environ.get("REFDATA", "REFDATA"))
 FEAT = DATA / "feat_qwen_webqsp"
 
 

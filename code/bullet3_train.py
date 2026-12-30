@@ -48,8 +48,8 @@ CKPT.mkdir(parents=True, exist_ok=True)
 LOGS.mkdir(parents=True, exist_ok=True)
 
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
-G1 = Path(r"<REFDATA>")
-CODE_1127 = Path(r"<REFDATA>1127")
+G1 = Path(os.environ.get("REFDATA_ROOT", "REFDATA_ROOT"))
+CODE_1127 = Path(os.environ.get("ROGQA_CODE", "ROGQA_CODE"))
 sys.path.insert(0, str(CODE_1127))
 from train_verifier_ft import FTVerifier, MODELS, collate, norm_q  # noqa: E402
 

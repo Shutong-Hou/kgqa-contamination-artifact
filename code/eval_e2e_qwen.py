@@ -19,15 +19,15 @@ from collections import defaultdict
 import torch
 import torch.nn as nn
 
-DATA = os.environ.get("GOOSERAG_DATA", "<REFDATA>/data")
+DATA = os.environ.get("GOOSERAG_DATA", "GOOSERAG_DATA")
 ROG_QA = os.environ.get("GOOSERAG_ROGQA", os.path.join(DATA, "rog_qa"))
 MODEL_NAMES = {
     "rwkv7": os.environ.get("GOOSERAG_RWKV7",
-                            "<REFDATA>/models/RWKV7-Goose-World2.8-0.1B-HF"),
-    "gpt2": os.environ.get("GOOSERAG_GPT2", "<REFDATA>/models/gpt2"),
-    "pythia": os.environ.get("GOOSERAG_PYTHIA", "<REFDATA>/models/pythia-160m"),
+                            "GOOSERAG_RWKV7"),
+    "gpt2": os.environ.get("GOOSERAG_GPT2", "GOOSERAG_GPT2"),
+    "pythia": os.environ.get("GOOSERAG_PYTHIA", "GOOSERAG_PYTHIA"),
     # Third fine-tuned family (modern LM): Qwen2.5-0.5B-Instruct.
-    "qwen": os.environ.get("GOOSERAG_QWEN", "<REFDATA>/models/Qwen2.5-0.5B-Instruct"),
+    "qwen": os.environ.get("GOOSERAG_QWEN", "GOOSERAG_QWEN"),
 }
 GENERIC_PREFIX = ("common.topic.", "freebase.valuenotation.", "common.webpage.",
                   "common.document.", "type.object.")

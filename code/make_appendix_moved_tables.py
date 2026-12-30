@@ -168,7 +168,8 @@ def build_nc1_table():
              r"Experiment & $n_q$ & Sys.\ & Max residual & Pool groups \\",
              r"\midrule"]
     for r in idj["per_experiment"]:
-        lines.append(f"{r['experiment'].replace('_', r'\_')} & {r['n_q']:,} & {r['n_systems']} & "
+        nm = r["experiment"].replace("_", r"\_")
+        lines.append(f"{nm} & {r['n_q']:,} & {r['n_systems']} & "
                      f"{r['max_abs_residual']:.2e} & {r['nc1_groups']} \\\\")
     lines += [r"\midrule",
               f"Total (15 exps.) & -- & -- & {idj['max_abs_residual_overall']:.2e} & {tot_all} \\\\",

@@ -25,8 +25,8 @@ RESULTS = PROJECT / "results"
 LOGS = PROJECT / "logs"
 CODE = PROJECT / "code"
 CKPT = Path(os.environ.get("KGQA_CKPT", str(PROJECT / "ckpt" / "bullet3_qwen")))
-REF = Path(os.environ.get("REFDATA", "<REFDATA>/rog_qa"))
-QWEN = Path(os.environ.get("GOOSERAG_QWEN", "<REFDATA>/models/Qwen2.5-0.5B-Instruct"))
+REF = Path(os.environ.get("REFDATA", "REFDATA"))
+QWEN = Path(os.environ.get("GOOSERAG_QWEN", "GOOSERAG_QWEN"))
 PANEL_HEADS = REF / "webqsp_qwen_heads.pt"
 
 USE_STAGE = bool(os.environ.get("KGQA_STAGE"))

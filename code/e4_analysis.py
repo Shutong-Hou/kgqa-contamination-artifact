@@ -45,7 +45,7 @@ from indomain_leakage import load_records, question_records  # noqa: E402
 RESULTS = PROJECT / "results"
 DUMPS = RESULTS / "e2_dump"
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
-BUNDLE = Path(r"<REFDATA>")
+BUNDLE = Path(os.environ.get("REFBUNDLE", "REFBUNDLE"))
 
 LLMS = ["qwen2.5-7b", "qwen3-4b", "llama3.2-3b"]
 # kind: llm | indomain ; k=None -> as stored

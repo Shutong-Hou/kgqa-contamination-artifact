@@ -34,7 +34,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
-BUNDLE = Path(r"<REFDATA>")
+BUNDLE = Path(os.environ.get("REFBUNDLE", "REFBUNDLE"))
 RESULTS = PROJECT / "results"
 LOGS = PROJECT / "logs"
 RESULTS.mkdir(parents=True, exist_ok=True)

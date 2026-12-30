@@ -31,7 +31,7 @@ DUMPS.mkdir(parents=True, exist_ok=True)
 LOGS.mkdir(parents=True, exist_ok=True)
 
 REF = Path(os.environ.get("REFDATA", "REFDATA"))
-BUNDLE = Path(r"<REFDATA>")
+BUNDLE = Path(os.environ.get("REFBUNDLE", "REFBUNDLE"))
 MODELS = {
     "qwen2.5-7b": str(Path(os.environ.get("MODELDIR", "models")) / "Qwen2.5-7B-Instruct"),
     "qwen3-4b": str(Path(os.environ.get("MODELDIR", "models")) / "Qwen3-4B"),
