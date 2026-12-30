@@ -14,7 +14,7 @@
 \ccsdesc[100]{Computing methodologies~Natural language processing}
 
 \keywords{benchmark contamination, data leakage, knowledge graph question
-answering, evaluation methodology, retrieval-augmented generation,
+answering, evaluation methodology, retrieval-augmented \mbox{generation},
 large language models}
 
 
@@ -41,8 +41,9 @@ training-split overlap: deleting overlapping training items collapses WebQSP's
 Zero-training large language models (LLMs) instead gain 14--19 points from prior
 familiarity, of which at most 33--65\% is positional. Subtracting memorization
 helps rankings only when raw rankings are already wrong and pools differ: it
-hurts on WebQSP, helps on CWQ, and cannot recover missing candidates. One
-published 87.9 recomputes from released pools to 59.2, of which 52.0 is random
+hurts on WebQSP, helps on CWQ, and cannot recover missing candidates. GNN-RAG's
+published 87.9 on WebQSP recomputes from released pools to 59.2, of which 52.0
+is random
 guessing. We turn these findings into CLEAR, a zero-retraining report card that
 combines coverage, clean-question precision with rank intervals, and order
 averaging. It transfers to open-domain question answering and retrieval
@@ -82,7 +83,8 @@ We study these effects with an exactly recomputable identity for any pool-based 
   \hits \;=\; \mem \;+\; c \cdot \lcs,
 \]
 where $c$ is candidate coverage (the fraction of questions with gold in the
-pool), $\mem$ is the score of the frequency lookup on that \emph{same} pool, and
+pool), $\mem$ is the score of the training-frequency lookup on that \emph{same}
+pool, and
 $\lcs=(\hits-\mem)/c$ measures selection beyond lookup (LC-Score). We audit
 three benchmarks and eight systems under rules fixed before experiments
 (preregistered). Every score is computed from released per-question dumps
@@ -162,8 +164,7 @@ Hits@1: published $87.9$ versus recomputed $59.2$ (random floor $52.0$).
 (c) Three-arm WebQSP DID (five seeds, mean$\pm$SD): B removes overlap ($\le3$pt
 preregistered band), C removes equal size at random, B2 cleans only the verifier.
 (d) Audit-to-CLEAR on saved dumps, zero retraining: C1 reports $(c,r)$ apart, C2
-scores clean $r^*$ with rank intervals, C3 averages $K{=}3$ orders. MetaQA's
-lookup ($27.0$ of $0.556$): Figure~\ref{fig:decomp}.}
+scores clean $r^*$ with rank intervals, C3 averages $K{=}3$ orders.}
 \label{fig:pipeline}
 \end{figure}
 
