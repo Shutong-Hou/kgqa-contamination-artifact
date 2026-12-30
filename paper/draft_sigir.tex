@@ -29,13 +29,14 @@ consider progress. For systems that pick an answer from a retrieved
 \emph{candidate pool} (a short list of entities), the headline Hits@1 score
 silently mixes three ingredients: pool coverage, training-answer overlap, and
 model selection. On MetaQA-3hop's published-sample track (the 2{,}000-question
-published sample), a fixed lookup that counts training answers scores 27.0
-Hits@1, nearly half of the published 0.556, because 97.4\% of test answers recur
+published sample), a fixed lookup that counts training answers scores 27.0 Hits@1, nearly half of the published
+55.6 Hits@1, because 97.4\% of test answers recur
 in training (99.95\% in the original file). We measure three multi-hop
 question-answering benchmarks and eight systems under rules fixed in advance.
 An exactly recomputable identity $\hits=\mem+c\cdot\lcs$ separates what a pool
 makes easy to look up ($\mem$) from what the model adds ($c\cdot\lcs$).
-Retraining controls separate two channels. Fine-tuned pipelines use
+Retraining controls separate two channels --- split memory and familiarity.
+Fine-tuned pipelines use
 training-split overlap: deleting overlapping training items collapses WebQSP's
 23--29 point advantage, whereas equal-size random deletion leaves it intact.
 Zero-training large language models (LLMs) instead gain 14--19 points from prior
@@ -68,7 +69,7 @@ reasoning, yet for pool-based systems it reflects both the pool and the picker.
 We see how far this gap can go on MetaQA-3hop. On the \emph{published-sample
 track} (s2000, the 2{,}000-question published sample of the evaluation dump), a
 fixed \emph{frequency lookup} that picks the pool entity occurring most often as
-a training answer scores 27.0 Hits@1, half of the published $0.556$ score of a
+a training answer scores 27.0 Hits@1, half of the published $0.556$ ($55.6$ Hits@1) score of a
 fine-tuned pipeline. The reason is overlap: 97.4\% of test answers also appear
 as training answers (99.95\% in MetaQA's original training file). On the
 \emph{full-test track} (all 14{,}274 test questions), 97.1\% of answers appear in

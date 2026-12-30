@@ -304,7 +304,7 @@ x = 0.03
 centers = []
 for i, (w, l1, l2) in enumerate(zip(w_chain,
                                     ["Per-question dumps", "Exact decomposition", "Two channels"],
-                                    ["pools, gold, picks", "Hits@1 = Mem + c·LC", "correction boundary"])):
+                                    ["pools, gold, picks", "Hits@1 = Mem+c·LC-Score", "correction boundary"])):
     box(x, by_top, w, bh, l1, l2)
     centers.append(x + w / 2)
     if i < 2:
