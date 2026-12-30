@@ -1,14 +1,5 @@
-% =====================================================================
-% SIGIR 2027 Full Paper (submission version)
-% Template: ACM sigconf, double-anonymous review mode (official CFP:
-%   \documentclass[sigconf,natbib=true,anonymous=true]{acmart})
-% Page rule: <= 9 pages including figures/tables/proofs/appendices/
-%   acknowledgments; references unlimited. Appendices A-J therefore live
-%   in supplementary_sigir.tex (bundled with the anonymous artifact).
-% All numbers are the audited (tau-b canonical) figures from
-% work/results/{bullet3_did,e2_results,e4_judgement,e4_audit,e4_buckets}.
-% =====================================================================
 \documentclass[sigconf,natbib=true,anonymous=true]{acmart}
+\usepackage{array}
 
 \newcommand{\hits}{\text{Hits@1}}
 \newcommand{\mem}{\text{Mem}}
@@ -31,29 +22,33 @@ Exactly Recomputable Decomposition, Measurement, and the Boundary of Correction}
 
 \begin{document}
 \begin{abstract}
-Can a KGQA system score 27 Hits@1 without any training? Yes --- because whenever
-systems pick answers from a candidate pool (a short list of retrieved entities),
-the score silently mixes three ingredients: coverage (is the right answer in the
+Can a KGQA system score 27 Hits@1 without any training? Yes. Whenever systems
+pick answers from a candidate pool (a short list of retrieved entities), the
+score silently mixes three ingredients: coverage (is the right answer in the
 pool?), memorization (does it also appear in training answers?), and selection
 (can the model pick it out?). We write this mixture as an exactly recomputable
-identity $\hits=\mem+c\cdot\lcs$ separating a fixed training-frequency lookup's
-score ($\mem$) from what the model adds, and audit three benchmarks and eight
-systems under rules fixed in advance. \emph{Two leaks hit different systems.}
-On MetaQA-3hop's published-sample track the lookup alone scores 27.0 Hits@1 ---
-half the published 0.556 score --- since 97.4\% of test answers appear as
+identity $\hits=\mem+c\cdot\lcs$, where $\mem$ is a fixed training-frequency
+lookup's score and $c\cdot\lcs$ is what the model adds on a pool of coverage $c$.
+We audit three benchmarks and eight systems under rules fixed in advance. For
+scale, published two-year gains over a fine-tuned baseline are $+2.8$ Hits@1 on
+WebQSP and $+11.1$ on CWQ. \emph{Two leaks hit different systems.} On
+MetaQA-3hop's published-sample track the lookup alone scores 27.0 Hits@1,
+nearly half the published 0.556 score, because 97.4\% of test answers appear as
 training answers (99.95\% in the original training file). On WebQSP a fine-tuned
-model's 23--29 point advantage on such overlapping questions is removed by
-deleting overlapping training items, but largely survives equal-size random
-deletion. Zero-training LLMs never train on these labels yet gain 14--19 points
-on them from familiarity (world knowledge or pretraining text); order shuffling
-attributes 33--65\% (upper bound) to candidate position. \emph{Subtracting
-memory does not reliably fix rankings.} It helps only where raw rankings are
-already wrong --- harmful on WebQSP, helpful on CWQ, no leverage on MetaQA ---
-does nothing within a shared pool, and cannot fix missing candidates. A
-published 87.9 recomputes from released pools to 59.2, of which 52.0 is random
-guessing. CLEAR packages the fix without retraining: report coverage and
-selection apart, score clean (non-overlapping) questions with rank intervals,
-and average shuffled orders. Code, dumps, and preregistered rules:
+model's 23--29 point advantage on overlapping questions collapses when
+overlapping training items are deleted, yet survives equal-size random deletion.
+Zero-training large language models (LLMs) never see these labels, yet gain
+14--19 points on them from familiarity (world knowledge or pretraining text);
+shuffling candidate order bounds the position-driven share at 33--65\%.
+\emph{Subtracting memory does not reliably fix rankings.} It helps only where
+raw rankings are already wrong: harmful on WebQSP, helpful on CWQ, and with no
+leverage on MetaQA. It does nothing within a shared pool and cannot recover
+missing candidates. A published 87.9 recomputes from released pools to 59.2, of
+which 52.0 is random guessing. CLEAR packages the fix without retraining: report
+coverage and selection apart, score clean (non-overlapping) questions with rank
+intervals, and average shuffled orders. It applies to any candidate-constrained
+task, including open-domain QA and retrieval reranking. Code, dumps, and
+preregistered rules:
 \url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}.
 \end{abstract}
 
@@ -67,7 +62,8 @@ Multi-hop knowledge-graph question answering (KGQA) asks models to chain
 several facts in a knowledge graph. Most KGQA systems work in two stages: a
 retriever proposes a small \emph{candidate pool} of entities for each question,
 and a model picks one answer from it. Their standard metric, Hits@1, is the
-fraction of questions where that pick is correct. On MetaQA-3hop's
+fraction of questions where that pick is correct --- a ranking score over a
+retrieved list. On MetaQA-3hop's
 \emph{published-sample track} (s2000, the 2{,}000-question published sample
 of the evaluation dump), a \emph{zero-training frequency lookup} --- a fixed rule that
 always picks the candidate entity that appears most often as an answer in
@@ -95,12 +91,15 @@ $\lcs=(\hits-\mem)/c$ is selection accuracy after that lookup (LC-Score). We
 audit three benchmarks and eight systems with decision bands fixed before data
 collection (preregistered); every number comes from released per-question dumps
 without rerunning a model. \emph{First}, leakage splits into two channels that
-hit different systems. Fine-tuned pipelines exploit split memory: decontamination
-(removing training questions whose answers overlap test answers) cuts WebQSP's
-excess advantage on overlapping questions to 5.5pt with a decontaminated
-re-ranker and $\le0$pt when the whole pipeline is decontaminated, whereas random
-removal of the same size leaves 23.4pt (quasi-causal evidence: controlled
-retraining, not full randomization). Zero-training LLMs have zero split memory
+hit different systems (see Table~\ref{tab:channels} for a one-glance contrast).
+We call a test question \emph{exposed} if its answer appears among training
+answers and \emph{clean} otherwise. Difference-in-differences (DID) is the
+model's exposed-minus-clean advantage minus the same difference for random
+guesses from the same pools. Fine-tuned pipelines exploit split memory: this
+gap is 23--29pt on WebQSP, and decontamination (removing overlapping training
+questions) cuts it to 5.5pt with a decontaminated re-ranker and $\le0$pt when the
+whole pipeline is decontaminated, whereas random removal of the same size leaves
+23.4pt (quasi-causal evidence: controlled retraining, not full randomization). Zero-training LLMs have zero split memory
 yet gain 14--19pt on overlapping questions from a familiarity prior (world
 knowledge or pretraining text; popularity explains at most $\lesssim$13\%,
 \S\ref{sec:e2b}), with 33--65\% of it (upper bound) tied to candidate position
@@ -109,7 +108,8 @@ boundary: subtracting memory helps only where the raw leaderboard is already
 wrong (descriptive $r=-0.97$ over three benchmarks, $-0.77$ over ten experiments
 sharing questions) --- harmful on WebQSP ($\Delta\tau=-0.34$, $P=0.004$), helpful
 on CWQ ($+0.32$ full panel, $+0.53$ matched pools), mildly harmful on MetaQA
-($-0.05$), and powerless within any shared pool (null check NC1, \S\ref{sec:e4}).
+($-0.05$), and powerless within any shared pool (null check NC1, \S\ref{sec:e4};
+Figure~\ref{fig:regime}).
 \emph{Third}, \lcs{} measures memory and familiarity but cannot fix coverage, so
 CLEAR turns this boundary into a protocol usable without retraining on any
 candidate-constrained ranking task.
@@ -141,14 +141,16 @@ provided in the anonymized supplementary file bundled with the artifact.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_pipeline.pdf}
-\Description{Three-panel summary: (a) forest plot of the correction effect delta-tau with 95 percent confidence intervals for WebQSP, CWQ and MetaQA; (b) headline audits as bar charts: MetaQA published-sample decomposition into Mem 27.0 and c times LC 28.6 (total 55.6), GNN-RAG recomputation from published 87.9 to 59.2 with a 52.0 random-pool floor, and the RWKV7 three-arm DID (A 26.5, C 23.4, B2 5.5, B minus 0.95 points; dashed line: preregistered 3-point band); (c) pipeline from per-question dumps through Hits@1 = Mem + c times LC, two channels, correction boundary, to CLEAR (C1 to C3).}
-\caption{Audit verdicts and the CLEAR pipeline. (a) Correction effect
-$\Delta\tau$ (95\% CI) by regime (CWQ: matched-pool LLM panel, full panel
-$+0.32$; MetaQA: 407 clean questions, underpowered). (b) Headline audits:
-MetaQA-3hop published sample (Mem $27.0$ of the published $0.556$ score);
-GNN-RAG recomputation ($52.0$ of the recomputed $59.2$ is the random-pool
-floor); RWKV7 three-arm DID (dashed line: preregistered $\le3$pt kill band).
-(c) Audit-to-CLEAR pipeline.}
+\Description{Four-panel summary: (a) forest plot of correction effect delta-tau with 95 percent confidence intervals for WebQSP, CWQ and MetaQA; (b) GNN-RAG WebQSP Hits@1 bars: published 87.9 versus recomputed 59.2 with random-pool floor 52.0 (88 percent); (c) RWKV7 three-arm DID bars with standard-deviation error bars: A 26.5, C 23.4, B2 5.5, B minus 0.95 points, with shaded preregistered 3-point band; (d) pipeline from per-question dumps through exact decomposition and two-channel audit to CLEAR blocks C1 coverage, C2 clean r-star with rank intervals, and C3 order averaging.}
+\caption{Audit verdicts and CLEAR. (a) Correction effect $\Delta\tau$ (95\%
+CI) against clean-selection truth (CWQ$\dagger$: matched-pool LLM panel, full
+panel $+0.32$; MetaQA: 407 clean questions, low power). (b) GNN-RAG WebQSP
+Hits@1: published $87.9$ versus recomputed $59.2$ (random floor $52.0$).
+(c) Three-arm WebQSP DID (five seeds, mean$\pm$SD): B removes overlap ($\le3$pt
+preregistered band), C removes equal size at random, B2 cleans only the verifier.
+(d) Audit-to-CLEAR on saved dumps, zero retraining: C1 reports $(c,r)$ apart, C2
+scores clean $r^*$ with rank intervals, C3 averages $K{=}3$ orders. MetaQA's
+lookup ($27.0$ of $0.556$): Figure~\ref{fig:decomp}.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -269,12 +271,13 @@ echoing them $\lcs<0$.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{fig1_decomposition.pdf}
+\includegraphics[width=\textwidth]{fig1_decomposition.pdf}
 \Description{Stacked bar chart of Hits@1 = Mem + c times LC-Score for four systems on WebQSP, CWQ, and MetaQA; MetaQA has a large Mem component while WebQSP and CWQ have small Mem bars; negative residuals on MetaQA are shown as hatched caps subtracted from Mem.}
-\caption{Exact decomposition $\hits=\mem+c\cdot\lcs$ per system (red: $\mem$;
-blue: $c\cdot\lcs$; hatched caps: negative residuals subtracted from $\mem$);
-solid bar height is Hits@1. GNN-RAG's published 87.9 recomputes to 59.2
-(\S\ref{sec:reread}).}
+\caption{Exact decomposition $\hits=\mem+c\cdot\lcs$ per system on budget pools
+(red: $\mem$; blue: $c\cdot\lcs$, residual selection; hatched caps: negative
+residuals subtracted from $\mem$); solid bar height is Hits@1. Qwen2.5, Qwen3,
+and Llama3.2 denote Qwen2.5-7B-Instruct, Qwen3-4B, and Llama-3.2-3B-Instruct.
+The MetaQA panel uses the published s2000 sample ($\mem=0.270$ of $0.556$).}
 \label{fig:decomp}
 \end{figure*}
 
@@ -497,14 +500,14 @@ position.
 \footnotesize
 \renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{0.30\columnwidth}p{0.28\columnwidth}p{0.30\columnwidth}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}@{}}
 \toprule
- & Channel 1: split memory & Channel 2: familiarity \\
+Dimension & Channel 1: split memory & Channel 2: familiarity \\
 \midrule
 Leakage source & test gold recurs in train gold & training-side familiarity: world frequency / pretraining priors ($\approx$half position prior) \\
 Strikes & fine-tuned in-domain systems & zero-training LLMs \\
 Evidence & 3-arm retraining control (quasi-causal) & LLM-DID, 3 models, shared pools; order-shuffle ablation \\
-Size & 23--29pt WebQSP; 39.6pt CWQ; $\Delta_{BC}=27.42$pt & WebQSP $+14$--$19$; CWQ $+3.9$--$10.0$ \\
+Size & 23--29pt WebQSP; 39.6pt CWQ; $\Delta_{BC}=27.42$pt & WebQSP \mbox{$+14$--$19$}; \mbox{CWQ $+3.9$--$10.0$} \\
 Absent when & decontaminated training & synthetic benchmarks (MetaQA undetectable, $n{=}407$) \\
 \bottomrule
 \end{tabular}
@@ -608,9 +611,11 @@ questions, and bucket truths are noisy.
 \centering
 \includegraphics[width=\columnwidth]{fig2_regime.pdf}
 \Description{Scatter plot of correction effect Delta tau versus raw-ranking agreement tau_A for three benchmarks and seven within-benchmark buckets; the fitted line has a negative slope.}
-\caption{Correction effect $\Delta\tau$ (positive = helps) versus raw-ranking
-agreement $\tau_A$ (circles: benchmarks, 95\% CI; squares: buckets; dashed:
-least-squares fit).}
+\caption{Correction effect $\Delta\tau=\tau_B-\tau_A$ (positive = helps) versus
+raw-ranking agreement $\tau_A$ (circles: benchmarks, widest 95\% CI over three
+bootstrap seeds, with $\Delta\tau$ annotated; open blue squares: WebQSP slices;
+filled blue squares: CWQ slices; dashed: least-squares fit over ten points).
+CWQ is the full 8-system panel ($+0.32$), unlike Figure~\ref{fig:pipeline}(a).}
 \label{fig:regime}
 \end{figure}
 
@@ -648,7 +653,9 @@ diagnosis from ranking through three steps C1--C3 and a report card
 (Table~\ref{tab:clear}). Its gain is largest where raw leaderboards mislead most
 (CWQ $+0.323$; matched-pool $+0.533$) and smallest where they are accurate
 (WebQSP $+0.091$), with no benchmark-level drop. Five operating steps, field
-meanings, and code are in Appendix~H.
+meanings, and code are in Appendix~H. Like Figure~\ref{fig:decomp}'s identity,
+CLEAR's fields depend only on pools, gold sets, and scores on candidates, so the
+same report card transfers to non-KGQA candidate-ranking tasks.
 
 \paragraph{C1: condition on coverage.} Idea: separate \emph{how often the right
 answer reaches the pool} from \emph{how well the model picks it once there}.
@@ -672,13 +679,15 @@ Hits@1 stays closer there (Appendix~I) --- so stating the target comes first.
 
 \begin{table}[t]
 \centering
-\caption{Benchmark-level agreement with clean-selection truth $r^*$ (8 systems).}
+\caption{Benchmark-level agreement with clean-selection truth $r^*$ (8 systems):
+$\tau_A$ ranks by raw Hits@1, $\tau_R$ by covered precision $r$, and
+$\Delta\tau_{R-A}=\tau_R-\tau_A$ (similarly $\Delta\tau_{R-B}$).}
 \label{tab:clearbench}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lcccc}
 \toprule
-Benchmark & raw $\tau_A$ & $\tau_R$ (r-ranking) & $\Delta\tau_{R-A}$ & $\Delta\tau_{R-B}$ \\
+Benchmark & raw $\tau_A$ & $\tau_R$ ($r$-ranking) & $\Delta\tau_{R-A}$ & $\Delta\tau_{R-B}$ \\
 \midrule
 WebQSP & $+0.909$ & $+1.000$ & $+0.091$ & $+0.429$ \\
 CWQ & $-0.109$ & $+0.214$ & $+0.323$ & $0.000$ \\
@@ -732,11 +741,12 @@ priors; C3 mitigates rather than removes them.
 
 \begin{table}[t]
 \centering
-\caption{CLEAR report card (one row per system).}
+\caption{CLEAR report-card schema (one row per report-card field); a filled
+example row follows below.}
 \label{tab:clear}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{p{0.21\columnwidth}p{0.46\columnwidth}p{0.19\columnwidth}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\columnwidth}>{\raggedright\arraybackslash}p{0.46\columnwidth}>{\raggedright\arraybackslash}p{0.19\columnwidth}@{}}
 \toprule
 Field & Operational role & Status \\
 \midrule

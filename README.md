@@ -56,8 +56,12 @@ GOOSERAG_DATA / GOOSERAG_QWEN / GOOSERAG_GPT2 / GOOSERAG_RWKV7 / GOOSERAG_PYTHIA
 GPT2_MODEL (defaults are placeholder names, so unset variables fail loudly rather
 than silently reading the wrong path).
 Offline-runnable from this repo alone: clear_protocol.py, metaqa_fulltest_capacity.py,
-e2_popularity_regression.py, make_pipeline_fig.py, make_appendix_tables.py,
-make_clear_appendix_tables.py, make_appendix_moved_tables.py.
+e2_popularity_regression.py, make_pipeline_fig.py, make_paper_figs.py,
+make_appendix_tables.py, make_clear_appendix_tables.py, make_appendix_moved_tables.py.
+The figure scripts use Linux Libertine O when LIBERTINE_FONT_DIR points to its .otf files
+(or when placed in ~/.fonts_libertine) and otherwise fall back to STIXGeneral/DejaVu Serif;
+they write PDF/SVG figures of exact \columnwidth / \textwidth size and run a geometry QA
+(no overlapping or out-of-canvas text; pipeline labels contained in their boxes).
 All result files needed to verify the paper's numbers are included: per-question dumps
 for E2 and E4, DID/Hits@1 per-seed tables for the bullet-3 three-arm control
 (bullet3*_did.csv, bullet3_*_summary.json), and the CLEAR validation JSONs.
