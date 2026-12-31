@@ -1,6 +1,6 @@
 {
- "passed": 209,
- "total": 209,
+ "passed": 226,
+ "total": 226,
  "checks": [
   {
    "ok": true,
@@ -716,7 +716,7 @@
   },
   {
    "ok": true,
-   "msg": "supplementary PDF page count in [8, 9] (got 9; online appendix has no venue page limit)"
+   "msg": "supplementary PDF page count in [8, 10] (got 10; online appendix bundled with artifact has no venue page limit)"
   },
   {
    "ok": true,
@@ -837,6 +837,74 @@
   {
    "ok": true,
    "msg": "Table 17 static win count and deltas match bootstrap_validation.json (worst R-A=-0.042)"
+  },
+  {
+   "ok": true,
+   "msg": "main tex keeps official SIGIR 2027 CFP documentclass line byte-identical"
+  },
+  {
+   "ok": true,
+   "msg": "official acmart preamble metadata macros clear ACM template placeholders"
+  },
+  {
+   "ok": true,
+   "msg": "both PDFs contain zero template placeholders (Conference'17/2017/ISBN/978-x/nnnn) and carry SIGIR 2027 headers"
+  },
+  {
+   "ok": true,
+   "msg": "artifact shipped supplementary PDF also clean of placeholders and page-count aligned"
+  },
+  {
+   "ok": true,
+   "msg": "no prior-workshop or non-target-venue-year codenames in main/supp tex (incl. comments) or PDF text"
+  },
+  {
+   "ok": true,
+   "msg": "raw PDF bytes free of disallowed codename strings"
+  },
+  {
+   "ok": true,
+   "msg": "artifact filenames and contents clean of disallowed codenames (hits: [])"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary prereg SHA-256 block discloses LF line-ending normalization"
+  },
+  {
+   "ok": true,
+   "msg": "pool fingerprint sharing and CWQ mismatch counts (3214, 812) verified from raw dumps and in supplement"
+  },
+  {
+   "ok": true,
+   "msg": "judge identity residuals all <= 5.6e-17 (max=5.55e-17) and supplement states bound"
+  },
+  {
+   "ok": true,
+   "msg": "main/supplement cross-consistency (example CI, GNN pool numbers) and main pointer to Appendix derivation"
+  },
+  {
+   "ok": true,
+   "msg": "independent recomputation of GNN 4-bucket partitions, H@1 bridges, and A1/A2/B floor-Mem identities"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF displays exact verified bridge and three-term identity numbers and bin table"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary table numbers appear in non-decreasing page order (no float queue inversions)"
+  },
+  {
+   "ok": true,
+   "msg": "last two supplementary pages well-filled (chars: [2463, 2835])"
+  },
+  {
+   "ok": true,
+   "msg": "artifact ships derivation generator and byte-identical derivation JSON"
+  },
+  {
+   "ok": true,
+   "msg": "audit report messages themselves contain zero strings matched by leak/codename scanners"
   }
  ]
 }

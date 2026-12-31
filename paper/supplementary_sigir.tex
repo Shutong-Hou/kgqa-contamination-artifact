@@ -14,6 +14,16 @@
 \setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
 \setlength{\floatsep}{9pt plus 2pt minus 2pt}
 
+
+% Official SIGIR 2027 conference metadata for review (clears default ACM template placeholders)
+\acmConference[SIGIR 2027]{The 50th International ACM SIGIR Conference on Research and Development in Information Retrieval}{July 19--24, 2027}{San Jose, CA, USA}
+\acmBooktitle{Proceedings of the 50th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR 2027)}
+\acmYear{2027}
+\copyrightyear{}
+\setcopyright{none}
+\acmISBN{}
+\acmDOI{}
+
 \title{Two Channels of Benchmark Contamination in Multi-Hop KGQA:\\ Online Appendix}
 
 \begin{document}
@@ -584,6 +594,66 @@ top-1 candidate (retrieval stage) hits 59.15\% on WebQSP pools. On the panel int
 with out-of-pool rates 20.41\% and 30.65\%, matching
 Tables~\ref{tab:ext_webqsp_15sys} and~\ref{tab:ext_cwq_9sys}.
 
+\textbf{Derivation of pool-projected scores and lookup floor.}
+Let $y_1(q)$ be the first non-empty predicted line, tested by exact string membership in pool names $C(q)$
+and gold $G(q)$. With $f_q=|G(q)\cap C(q)|/|C(q)|$ ($0$ if $C=\emptyset$), $h_{\mathrm{pool}}=P[y_1\in C\cap G]\le c$
+(since $y_1\in C\cap G\Rightarrow G\cap C\neq\emptyset$), random floor $f=\frac1n\sum_q f_q$, lookup hit rate $\mem=\frac1n\sum_q m_q$, and
+out-of-pool rate $o=P[y_1\notin C]$. The four disjoint events $y_1\in C\cap G$, $y_1\in C\setminus G$, $y_1\in G\setminus C$, $y_1\notin C\cup G$ have integer counts $(N_1,N_2,N_3,N_4)$ summing to $n$, with $o=(N_3+N_4)/n$. Here $N_1$ is pool-projected hit, $N_1/n=65.85\%$ on WebQSP and $50.30\%$ on CWQ (Table~\ref{tab:gnnmech}); $N_3$ are exact gold answers outside the GNN pool name set, credited by official H@1 but scored 0 by the pool rule.
+
+\textbf{Exact bridge from official H@1.} Every exact $y_1\in G(q)$ also satisfies official substring match,
+so $N_{H@1}^{\mathrm{off}}=N_1+N_3+N_{\mathrm{sub}}$, where $N_{\mathrm{sub}}$ counts non-exact string matches (case, punctuation, article or partial-substring variants). Numerically, WebQSP has $1312=1072+236+4$ and CWQ has $2180=1776+399+5$. Out-of-pool exact gold accounts for $236/1628=14.50\%$ of the $240/1628=14.74\%$ WebQSP gap ($399/3531=11.30\%$ of $11.44\%$ on CWQ); non-exact string matching accounts for only $4/1628=0.25\%$ ($5/3531=0.14\%$).
+
+\textbf{Why lookup $\mem$ can fall below $f$.} Since $m_q=1$ requires picking an entity in $C(q)\cap\Etrain\cap G(q)$,
+we have $\mem\le c$. Partition $Q$ into uncovered $G_0$ ($f_q=m_q=0$), abstentions $G_{A_1}=\{q:\text{covered},\ C\cap\Etrain=\emptyset\}$
+(empty domain $\Rightarrow\bot$), wrong picks $G_{A_2}=\{q:\text{covered},\ C\cap\Etrain\neq\emptyset,\ m_q=0\}$, and hits $G_B=\{m_q=1\}$.
+Substituting $n_B/n=\mem$ and $\sum_{G_B} f_q=n_B-\sum_{G_B}(1-f_q)$ into $f=\frac1n(\sum_{G_{A_1}}+\sum_{G_{A_2}}+\sum_{G_B})f_q$ cancels $n_B$ exactly:
+\[
+f-\mem \;=\; \frac1n\sum_{G_{A_1}} f_q + \frac1n\sum_{G_{A_2}} f_q - \frac1n\sum_{G_B}(1-f_q) \;=\; T_{A_1}+T_{A_2}-T_B .
+\]
+Numerically (three decimals), $+13.101+3.157-10.144=+6.114$pt on WebQSP and
+$14.152+4.007-6.002=12.157$pt on CWQ (unrounded: $6.1143$pt and $12.1574$pt, from
+$f-\mem=52.12\%-46.01\%$ and $46.91\%-34.75\%$). Mechanism: on WebQSP, abstentions ($n_{A_1}=293$)
+occur in pools still holding $3.10$ golds on average and wrong picks ($n_{A_2}=189$) in pools with
+$3.13$ golds, so random draws retain high credit ($f$ conditional means $72.80\%$ and $27.19\%$). Conversely,
+lookup hits ($n_B=749$) sit where gold density is already high (mean floor $77.95\%$, $5.80$ golds),
+leaving only $22.05\%$ non-gold mass to gain over random (CWQ analogously: $n_{A_1}=690, n_{A_2}=617, n_B=1227$, $f_B=82.73\%$). A deterministic single-entity lookup with abstention can therefore score below uniform random expectation on multi-gold pools without violating $\mem\le c$.
+
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\caption{GNN pool-size bins (\%; left: WebQSP, $n=1{,}628$; right: CWQ, $n=3{,}531$; $0$ = empty pool). $c$: coverage; $f$: random floor; $\mem$: lookup; $h_{\mathrm{pool}}$: pool-projected first-line hit; $o$: out-of-pool rate.}
+\label{tab:gnnmech}
+\begin{tabular}{lcccccc}
+\toprule
+$|C|$ & $n$ & $c$ & $f$ & $\mem$ & $h_{\mathrm{pool}}$ & $o$ \\
+\midrule
+$1$ & 445 & 69.21 & 69.21 & 41.57 & 68.99 & 25.84 \\
+$2$ & 243 & 75.31 & 52.67 & 46.50 & 65.02 & 18.52 \\
+$3$ & 204 & 82.84 & 51.96 & 59.80 & 72.06 & 10.29 \\
+$4--5$ & 228 & 76.32 & 46.40 & 52.63 & 64.04 & 17.54 \\
+$6--10$ & 231 & 72.73 & 35.51 & 39.39 & 57.58 & 19.48 \\
+$11--20$ & 132 & 80.30 & 37.81 & 30.30 & 64.39 & 18.18 \\
+$\ge$21 & 145 & 84.83 & 47.46 & 53.79 & 66.21 & 28.97 \\
+Total & 1{,}628 & 75.61 & 52.12 & 46.01 & 65.85 & 20.39 \\
+\bottomrule
+\end{tabular}
+\hspace{8pt}
+\begin{tabular}{lcccccc}
+\toprule
+$|C|$ & $n$ & $c$ & $f$ & $\mem$ & $h_{\mathrm{pool}}$ & $o$ \\
+\midrule
+$0$ & 7 & 0.00 & 0.00 & 0.00 & 0.00 & 100.00 \\
+$1$ & 1{,}339 & 80.66 & 80.66 & 52.35 & 68.86 & 26.51 \\
+$2$ & 445 & 68.76 & 43.93 & 29.44 & 49.44 & 31.91 \\
+$3$ & 309 & 69.26 & 34.95 & 37.22 & 47.90 & 31.07 \\
+$4--5$ & 375 & 76.00 & 34.73 & 30.93 & 47.47 & 25.87 \\
+$6--10$ & 492 & 71.34 & 19.28 & 20.33 & 35.57 & 33.33 \\
+$11--20$ & 301 & 66.11 & 12.63 & 16.28 & 31.56 & 26.91 \\
+$\ge$21 & 263 & 37.64 & 3.66 & 5.70 & 14.45 & 56.27 \\
+Total & 3{,}531 & 71.76 & 46.91 & 34.75 & 50.30 & 30.87 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \begin{table}[t]
 \centering
 \caption{Matched-pool CWQ LLM panel.}
@@ -719,8 +789,8 @@ preregistered endpoints of \texttt{llm\_judge/prereg.md} are reported:
 identity residual ($\le5.6\times10^{-17}$ per run), position rates
 (Table~\ref{tab:judge}), DID with CIs, clean precision and leaderboard $\tau$.
 
-\begin{table}[H]
-\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{6pt}
 \caption{Judge exposed/clean hit rates and precision decomposition.}
 \label{tab:judgehits}
 \begin{tabular}{lcccccc}
@@ -731,7 +801,7 @@ shuffled 42 & 0.388 & 0.248 & 0.547 & 0.471 & 0.405 \\
 shuffled 2026 & 0.372 & 0.223 & 0.525 & 0.423 & 0.375 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 Table~\ref{tab:judgehits} decomposes why the judge DID drops. Mean shuffled DID
 is $10.3$pt, giving position-share upper bound $(16.36-10.32)/16.36=37.0\%$;

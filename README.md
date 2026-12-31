@@ -40,7 +40,7 @@ Reproduction order:
 6. e2_abstain_check.py                     -> abstention decomposition
 7. metaqa_full_eval.py                     -> MetaQA full-test pool regeneration (GPU)
 8. e4_analysis.py / e4_audit.py / e4_buckets.py / e4_metaqa_ci.py / e4_matched_pool.py -> selection experiment
-9. verify_gnnrag_official.py -> Sec. 7 and Appendix I GNN-RAG reader verification (offline by default on results/gnnrag_official/ official files and compact pool records; pass --pred-dir DIR with upstream {webqsp_base,webqsp_ra,cwq_base,cwq_ra}_pred.jsonl to also verify raw predictions.jsonl against pinned git blob SHA-1s); e3_reread_gnnrag.py is a retriever-stage candidate top-1 diagnostic only (not LLM reader output) and needs REFDATA
+9. verify_gnnrag_official.py -> Sec. 7 and Appendix I GNN-RAG reader verification (offline by default on results/gnnrag_official/ official files and compact pool records; pass --pred-dir DIR with upstream {webqsp_base,webqsp_ra,cwq_base,cwq_ra}_pred.jsonl to also verify raw predictions.jsonl against pinned git blob SHA-1s); derive_gnnrag_pool_stats.py -> exact count bridges, lookup-vs-random identities, and pool-size bins (offline from shipped results/gnnrag_official/pool_eval_*.jsonl and data/freq_train_*.json); e3_reread_gnnrag.py is a retriever-stage candidate top-1 diagnostic only (not LLM reader output) and needs REFDATA
 10. make_paper_figs.py / make_pipeline_fig.py -> Fig. 2/3 and Fig. 1
 11. make_appendix_tables.py / make_clear_appendix_tables.py / make_appendix_moved_tables.py -> appendix tables
     (all three read only files included under results/, so they run offline from this repo)
@@ -56,11 +56,19 @@ GOOSERAG_DATA / GOOSERAG_QWEN / GOOSERAG_GPT2 / GOOSERAG_RWKV7 / GOOSERAG_PYTHIA
 GPT2_MODEL (defaults are placeholder names, so unset variables fail loudly rather
 than silently reading the wrong path).
 Offline-runnable from this repo alone: clear_protocol.py, metaqa_fulltest_capacity.py,
-e2_popularity_regression.py, make_pipeline_fig.py, make_paper_figs.py, verify_gnnrag_official.py,
+e2_popularity_regression.py, make_pipeline_fig.py, make_paper_figs.py, verify_gnnrag_official.py, derive_gnnrag_pool_stats.py,
 make_appendix_tables.py, make_clear_appendix_tables.py, make_appendix_moved_tables.py.
 External leaderboard rule (Sec. 5, Sec. 7, Appendix I): ext-* readers are evaluated on the shared
 R1 panel pool and GNN-RAG on its own released GNN pool; Hits@1 is pool-projected (out-of-pool answers
 score 0), so Hits@1 <= c holds for every external row.
+Note on verify_gnnrag_official.py offline mode: without --pred-dir, the script verifies the shipped official
+detailed_eval_result.jsonl and eval_result.txt files by git blob SHA-1 and recomputes all pool metrics offline;
+every numeric metric matches the predictions.jsonl mode to <1e-12, and provenance fields mode and
+verified_from_predictions_jsonl are truthfully set to offline-det mode so provenance is never misrepresented.
+Manuscript metadata: both draft_sigir.tex and supplementary_sigir.tex keep the official SIGIR 2027 CFP
+documentclass line byte-identical (sigconf,natbib=true,anonymous=true) and use official acmart preamble
+macros (\acmConference with SIGIR 2027 dates/venue, \setcopyright{none}, empty ISBN/DOI) to clear template
+Conference'17 / ISBN / placeholder-DOI strings without altering page geometry.
 The figure scripts use Linux Libertine O when LIBERTINE_FONT_DIR points to its .otf files
 (or when placed in ~/.fonts_libertine) and otherwise fall back to STIXGeneral/DejaVu Serif;
 they write PDF/SVG figures of exact \columnwidth / \textwidth size and run a geometry QA
