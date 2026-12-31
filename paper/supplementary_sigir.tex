@@ -95,11 +95,11 @@ $r=\hits/c$, $r^*$ & Covered precision on covered questions; $r$ restricted to c
 $\lcs$ (LC-Score) & $(\hits-\mem)/c$; selection residual over lookup on a stated pool &
 $f$ & Random-within-pool floor $\frac{1}{|Q|}\sum_q |G(q)\cap C(q)|/|C(q)|$ \\
 DID, LLM-DID & Model (exp$-$clean $r$) minus random (exp$-$clean $r$), in pt; LLM version (abstain $=$ miss) &
-$\Delta_{BC}$ & Observed DID contrast $\mathrm{DID}_A-\mathrm{DID}_B$ in pt (Arm B$-$A gap drop) \\
+$\Delta_{BC}$ & Observed $\mathrm{DID}_A-\mathrm{DID}_B$ in pt (positive $=$ gap drop after decontam) \\
 $\hits^*$ & Clean end-to-end Hits@1 on $Q_0$ ($c_{\text{clean}}r^*$) &
 $\tau_A,\tau_B,\tau_R$ & Kendall $\tau$-b with $r^*$ for rankings by Hits@1, LC-Score, and $r$ \\
 $\Delta\tau$ & $\tau_B-\tau_A$ for LC correction; $\Delta_{R-A}=\tau_R-\tau_A$, $\Delta_{R-B}=\tau_R-\tau_B$ & NC1, C1--C3 & Within-pool order check; CLEAR steps: coverage $(c,r)$, clean $r^*$, order averaging \\
-B, C, B2, C2 & Decontam arm, equal-size random-drop arm, and fixed-head verifier-only versions & $\Delta$, position share & Exposure gap $r^{\mathrm{exp}}-r^*$ in CLEAR C2; ordered vs.\ shuffled LLM-DID share \\
+B, C, B2, C2 & B: drop overlap; C: random drop equal size; B2/C2: verifier-only versions & $\Delta$, position share & Exposure gap $r^{\mathrm{exp}}-r^*$ in CLEAR C2; ordered vs.\ shuffled LLM-DID share \\
 \bottomrule
 \end{tabular}
 \end{table*}

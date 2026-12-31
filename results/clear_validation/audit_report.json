@@ -1,6 +1,6 @@
 {
- "passed": 208,
- "total": 208,
+ "passed": 209,
+ "total": 209,
  "checks": [
   {
    "ok": true,
@@ -833,6 +833,10 @@
   {
    "ok": true,
    "msg": "artifact CLEAR card example row matches main paper [0.401,0.511], rank [4,7]"
+  },
+  {
+   "ok": true,
+   "msg": "Table 17 static win count and deltas match bootstrap_validation.json (worst R-A=-0.042)"
   }
  ]
 }
