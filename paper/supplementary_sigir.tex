@@ -33,6 +33,8 @@
 
 \section{Proofs}
 \label{app:proofs}
+Propositions~1--3 prove the three reference-decomposition identities of the main paper (main \S3 reference decomposition); Propositions~4--6 prove the invariance and selection properties cited there.
+
 
 \emph{Proposition 1.} If $M(q)\in C(q)$ for all non-abstain outputs, then
 $M(q)\in G(q)$ implies $G(q)\cap C(q)\neq\emptyset$; the hit event is a subset of
@@ -105,7 +107,7 @@ $r=\hits/c$, $r^*$ & Covered precision on covered questions; $r$ restricted to c
 $\lcs$ (LC-Score) & $(\hits-\mem)/c$; selection residual over lookup on a stated pool &
 $f$ & Random-within-pool floor $\frac{1}{|Q|}\sum_q |G(q)\cap C(q)|/|C(q)|$ \\
 DID, LLM-DID & Model (exp$-$clean $r$) minus random (exp$-$clean $r$), in pt; LLM version (abstain $=$ miss) &
-$\Delta_{BC}$ & Observed $\mathrm{DID}_A-\mathrm{DID}_B$ in pt (positive $=$ gap drop after decontam) \\
+$\Delta_{A-B}$ & Observed $\mathrm{DID}_A-\mathrm{DID}_B$ in pt (positive $=$ gap drop after decontam) \\
 $\hits^*$ & Clean end-to-end Hits@1 on $Q_0$ ($c_{\text{clean}}r^*$) &
 $\tau_A,\tau_B,\tau_R$ & Kendall $\tau$-b with $r^*$ for rankings by Hits@1, LC-Score, and $r$ \\
 $\Delta\tau$ & $\tau_B-\tau_A$ for LC correction; $\Delta_{R-A}=\tau_R-\tau_A$, $\Delta_{R-B}=\tau_R-\tau_B$ & NC1, C1--C3 & Within-pool order check; CLEAR steps: coverage $(c,r)$, clean $r^*$, order averaging \\
@@ -164,7 +166,7 @@ WebQSP hits1 (mean$\pm$std): $0.1998\pm0.0234$, $0.0467\pm0.0034$,
 $0.0865\pm0.0036$, $0.0658\pm0.0070$, $0.1078\pm0.0062$. DIDs (pt, mean$\pm$std):
 $19.96\pm2.67$ / $-2.81\pm0.81$ / $5.40\pm1.04$ / $-4.27\pm0.87$ / $8.82\pm1.84$
 (per-seed B $-2.75/-3.64/-2.03$, C $+5.17/+6.54/+4.50$, B2 $-4.38/-5.08/-3.35$,
-C2 $+10.25/+9.46/+6.75$); $\Delta_{BC}=22.77\pm2.07$pt
+C2 $+10.25/+9.46/+6.75$); $\Delta_{A-B}=22.77\pm2.07$pt
 (results/bullet3\_gpt2\_did.csv, bullet3\_gpt2\_3seed\_summary.json). All 3/3
 seeds satisfy DID$_B\le3$pt, C$>$B and C2$>$B2. Relation-head test top-1 drops
 from 0.4728 to 0.14 (decontam) and 0.34 (randomdrop), shrinking randomdrop pools
@@ -181,7 +183,7 @@ Closed-loop WebQSP hits1 (mean$\pm$std): $0.4792\pm0.0044$, $0.2835\pm0.0274$,
 $0.4429\pm0.0071$, $0.3864\pm0.0215$, $0.4522\pm0.0066$; DIDs (pt, mean$\pm$std):
 $27.66\pm2.93$ / $0.98\pm3.69$ / $22.28\pm1.87$ / $4.37\pm4.11$ / $23.20\pm1.24$
 (per-seed B $+3.06/-3.28/+3.17$, C $+23.84/+22.79/+20.20$, B2
-$+6.54/-0.37/+6.95$, C2 $+21.86/+24.32/+23.41$); $\Delta_{BC}=26.68\pm1.31$pt
+$+6.54/-0.37/+6.95$, C2 $+21.86/+24.32/+23.41$); $\Delta_{A-B}=26.68\pm1.31$pt
 (per-seed summary in \texttt{results/}). The smallest per-seed Qwen C$-$B
 contrast is 17.0pt (mean 21.3pt). All 3/3
 seeds satisfy C$>$B and C2$>$B2; mean DID$_B$ is inside the $\le3$pt band

@@ -21,6 +21,7 @@ large language models}
 
 
 % Official SIGIR 2027 conference metadata for review (clears default ACM template placeholders)
+% CAMERA-READY: remove this review metadata block to restore ACM copyright, ISBN, and DOI
 \acmConference[SIGIR 2027]{The 50th International ACM SIGIR Conference on Research and Development in Information Retrieval}{July 19--24, 2027}{San Jose, CA, USA}
 \acmBooktitle{Proceedings of the 50th International ACM SIGIR Conference on Research and Development in Information Retrieval (SIGIR 2027)}
 \acmYear{2027}
@@ -35,28 +36,28 @@ Exactly Recomputable Decomposition, Measurement, and the Boundary of Correction}
 \begin{document}
 \begin{abstract}
 Benchmark leaderboards guide what retrieval and question-answering communities
-consider progress. For systems that pick an answer from a retrieved
-\emph{candidate pool} (a short list of entities), the headline Hits@1 score
-silently mixes three ingredients: pool coverage, training-answer overlap, and
-model selection. On MetaQA-3hop's published-sample track (the 2{,}000-question
-published sample), a fixed lookup that counts training answers scores 27.0 Hits@1, nearly half of the published
-55.6 Hits@1, because 97.4\% of test answers recur
-in training (99.95\% in the original file). We measure three multi-hop
-question-answering benchmarks and eight systems under rules fixed in advance.
-An exactly recomputable identity $\hits=\mem+c\cdot\lcs$ separates what a pool
-makes easy to look up ($\mem$) from what the model adds ($c\cdot\lcs$).
-Retraining controls separate two channels --- split memory and familiarity.
-Fine-tuned pipelines use
-training-split overlap: deleting overlapping training items collapses WebQSP's
-23--29 point advantage, whereas equal-size random deletion leaves it intact.
-Zero-training large language models (LLMs) instead gain 14--19 points from prior
-familiarity, of which at most 33--65\% is positional. Subtracting memorization
-helps rankings only when raw rankings are already wrong and pools differ: it
-hurts on WebQSP, helps on CWQ, and cannot recover missing candidates. GNN-RAG's released reader reproduces published WebQSP scores under official rules, yet first-line scoring drops 5.10 points. We turn these findings into CLEAR, a zero-retraining report card that
-combines coverage, clean-question precision with rank intervals, and order
-averaging. It transfers to open-domain question answering and retrieval
-reranking, giving benchmark maintainers a concrete alternative to a single
-composite score. Code and rules:
+consider progress, yet Hits@1 on candidate-based systems mixes pool coverage,
+overlap with training answers, and selection beyond lookup. On MetaQA-3hop's
+published-sample track (the 2{,}000-question published sample), a fixed
+training-frequency lookup scores 27.0 Hits@1, half of the fine-tuned pipeline's
+55.6 Hits@1, because 97.4\% of test answers recur in training (99.95\% in the
+original file). We measure three multi-hop question-answering benchmarks under
+preregistered rules and name two channels: \emph{train-train-split memorization} in
+fine-tuned pipelines and \emph{prior familiarity} in zero-training large language
+models (LLMs). On WebQSP, five-seed three-arm retraining cuts the calibrated
+exposed-question advantage from 26.47pt to $-0.95$pt when overlap is removed
+(point estimate, within the 3pt band), whereas equal-size random removal leaves
+23.38pt; on fixed pools, verifier-only cleaning leaves 5.53pt as our primary
+estimate. Zero-training LLMs gain 14--19pt on exposed questions from prior
+familiarity, of which at most 33--65\% is positional. Subtracting lookup scores
+improves average rank agreement on CWQ ($\Delta\tau=+0.323$) without recovering
+the clean-best system, harms it on WebQSP ($-0.338$), and cannot recover missing
+candidates. We build CLEAR, a zero-retraining report card combining coverage
+conditioning, clean-subset precision with rank intervals, and order averaging:
+coverage conditioning beats raw Hits@1 on 12 of 15 panels (12 wins, 2 ties, 1
+loss). Re-scoring GNN-RAG's released reader files reproduces published scores
+and exposes a 5.10pt scoring-convention gap, giving benchmark maintainers a
+concrete alternative to one composite score. Code and rules:
 \url{https://anonymous.4open.science/r/kgqa-contamination-artifact-6BC7/}.
 \end{abstract}
 
@@ -66,12 +67,7 @@ composite score. Code and rules:
 \section{Introduction}
 \label{sec:intro}
 
-Knowledge-graph question answering (KGQA) asks a model to chain facts in a
-knowledge graph. Like many question-answering and information retrieval (IR)
-systems, most KGQA pipelines work in two stages: a retriever proposes a small
-\emph{candidate pool} of entities for each question, and a model picks one
-answer from it. Their leaderboard metric, Hits@1, is simply the fraction of
-questions where that pick is correct. A higher Hits@1 is usually read as better
+Information retrieval (IR) and question-answering systems increasingly share a two-stage structure: a retriever or graph-search module proposes a small \emph{candidate pool} of entities, and a ranker or reader picks one answer from it. Knowledge-graph question answering (KGQA) pipelines such as RoG, ToG, and GNN-RAG work this way \cite{rog2023,tog2023,gnnrag2025}, and so do candidate re-rankers. Their leaderboard metric, Hits@1, is the fraction of questions where that pick is correct. A higher Hits@1 is usually read as better
 reasoning, yet for pool-based systems it reflects both the pool and the picker.
 We see how far this gap can go on MetaQA-3hop. On the \emph{published-sample
 track} (s2000, the 2{,}000-question published sample of the evaluation dump), a
@@ -93,9 +89,7 @@ We study these effects with an exactly recomputable identity for any pool-based 
 where $c$ is candidate coverage (the fraction of questions with gold in the
 pool), $\mem$ is the score of the training-frequency lookup on that \emph{same}
 pool, and
-$\lcs=(\hits-\mem)/c$ measures selection beyond lookup (LC-Score). We audit
-three benchmarks and eight systems under rules fixed before experiments
-(preregistered). Every score is computed from released per-question dumps
+$\lcs=(\hits-\mem)/c$ measures selection beyond lookup (LC-Score). We audit four model backbones under two pool budgets (eight system--pool configurations) on three benchmarks under rules fixed before experiments (preregistered), plus external panels up to 15 systems. Every score is computed from released per-question dumps
 without rerunning the evaluated models. Three questions organize our study:
 how do contamination mechanisms differ across systems (\textbf{RQ1}); when does
 subtracting memorization improve leaderboard rankings, and when does it hurt
@@ -107,51 +101,45 @@ Throughout, a test question is \emph{exposed} if its answer appears among
 training answers and \emph{clean} otherwise, and difference-in-differences (DID)
 subtracts the exposed-minus-clean advantage of random guesses in the same pools
 from that of the model. Fine-tuned pipelines exploit training-split overlap.
-On WebQSP this gap is 23--29pt across five seeds, and removing overlapping
-training questions cuts it to 5.5pt with a decontaminated re-ranker and $\le0$pt
-when the whole pipeline is decontaminated, while removing the same number at
-random leaves 23.4pt. This is evidence from controlled retraining, not full randomization (\S\ref{sec:bullet3}). Zero-training large language
+On WebQSP this gap is 23--29pt across five seeds; removing overlap cuts it to 5.53pt on fixed pools (verifier-only cleaning) and to a $-0.95$pt point estimate with full decontamination (within the 3pt band), while equal-size random removal leaves 23.38pt. This is evidence from controlled retraining, not full randomization (\S\ref{sec:bullet3}). Zero-training large language
 models (LLMs) never see these training labels, yet gain 14--19pt on exposed
 questions from familiarity: world knowledge or pretraining text, with candidate
-position explaining at most 33--65\% of it and entity popularity at most
-$\lesssim$13\%. On synthetic movie titles this second channel is not detectable.
+position explaining at most 33--65\% of it and entity popularity at most $\lesssim$13\%.
 Table~\ref{tab:channels} contrasts the two channels at a glance (\S\ref{sec:measure}).
 
 \emph{For RQ2, we find a clear boundary: subtracting memory helps only where
 the raw leaderboard is already wrong and pools differ.} Across three benchmarks
 the gain from switching to \lcs{} rankings correlates descriptively with initial
-ranking error ($r=-0.97$ over three benchmarks, descriptive only; $-0.78$ over ten experiments sharing questions).
-Correction is harmful on WebQSP ($\Delta\tau=-0.34$, $P=0.004$), helpful on CWQ
-($+0.32$ full panel, $+0.53$ matched pools), and gives no leverage on MetaQA
-($-0.05$). Within a single shared pool it changes nothing by construction (null
+ranking error ($r=-0.97$ over three benchmarks, descriptive only; $-0.78$ over ten points from three benchmarks and their slices).
+Correction harms WebQSP ($\Delta\tau=-0.34$, $P=0.004$), improves average rank agreement on CWQ ($+0.32$ full panel, $+0.53$ matched pools) without placing the clean-best system first, and gives no leverage on MetaQA ($-0.05$). Within a single shared pool it changes nothing by construction (null
 check NC1, \S\ref{sec:e4}; Figure~\ref{fig:regime}). \lcs{} also cannot recover
 answers missing from a pool, so memory correction alone cannot repair a
 leaderboard (\S\ref{sec:e4}).
 
 \emph{For RQ3, we turn this boundary into a report card rather than another
-corrected score.} \textsc{Clear} (CLEAR) packages three measurements on saved
+corrected score.} CLEAR (coverage conditioning, leakage-exposure conditioning, and order randomization) packages three measurements on saved
 predictions: coverage conditioning, clean-subset precision with rank intervals,
 and averaging over shuffled candidate orders (\S\ref{sec:clear}). Applying the
 same decomposition to published numbers shows why this matters. GNN-RAG's released reader reproduces published WebQSP scores officially, yet drops from 85.69\% list Hit to 80.59\% H@1 on first lines alone (\S\ref{sec:reread}).
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item \textbf{Theory --- a clear decomposition of the score.} We give an exact
-identity $\hits=\mem+c\cdot\lcs$ that separates pool coverage, a fixed frequency
-lookup, and residual selection into measurable terms. Any candidate-constrained
-leaderboard can therefore be compared against a common reference point instead
-of a raw composite (\S\ref{sec:theory}).
-\item \textbf{Empirics --- two channels, two system families.} A three-arm
-retraining control (delete overlapping training items, delete the same number
-at random, or delete only at the re-ranking stage) on five seeds of RWKV7-0.19B
-(preregistered) and, post hoc, on GPT-2-124M and Qwen2.5-0.5B (three seeds each)
-separates split memorization from LLM familiarity. Position shuffling and pageview
-controls further bound how much of familiarity is positional or popularity-driven
-(\S\ref{sec:measure}).
-\item \textbf{Method --- when correction helps, and CLEAR.} We map when score
-correction helps, hurts, or does nothing, and turn this boundary into CLEAR, a
-zero-retraining report card for candidate-constrained QA and retrieval tasks
-(\S\ref{sec:e4}, \S\ref{sec:clear}).
+\item \textbf{Mechanism separation of two contamination channels.} Preregistered
+three-arm retraining on WebQSP (five seeds on RWKV7-0.19B, plus three post hoc
+seeds each on GPT-2-124M and Qwen2.5-0.5B) separates train-train-split memorization
+from prior familiarity, and fixed-pool LLM controls with order shuffling and
+pageviews bound positional and popularity shares (\S\ref{sec:measure}).
+\item \textbf{The boundary of memorization subtraction.} On a reference
+decomposition ($\hits=\mem+c\cdot\lcs$), subtracting lookup scores is
+pool-dependent: it improves average rank agreement on CWQ ($+0.323$) without
+recovering the clean-best system and degrades it on WebQSP ($-0.338$), motivating
+separate report fields over one corrected scalar (\S\ref{sec:theory}, \S\ref{sec:e4}).
+\item \textbf{A zero-retraining report card and score audit.} CLEAR combines
+coverage conditioning, clean-subset precision with rank intervals, and order
+averaging, validated on 15 panels including external BERT, T5, and 7B GNN-RAG
+systems. Re-scoring four released GNN-RAG reader files reproduces published
+scores to $<10^{-9}$ and isolates a 5.10pt scoring-convention gap
+(\S\ref{sec:clear}, \S\ref{sec:reread}).
 \end{enumerate}
 
 Figure~\ref{fig:pipeline} summarizes the audit and CLEAR pipeline. Proofs,
@@ -191,7 +179,7 @@ apparent compositional difficulty can reduce to link prediction. Other responses
 build dynamic or new datasets \cite{dynbench2026,gtsqa2025} or remove surface
 path shortcuts \cite{hiddenpathqa2026}; re-annotation studies instead ask
 whether static test collections age under repeated reuse \cite{parry2025variations}.
-\emph{Our increment:} rather than measuring pretraining-corpus exposure or
+\emph{Distinction:} rather than measuring pretraining-corpus exposure or
 building new datasets, we isolate leakage inside a benchmark's own train and
 test split on fixed candidate pools, and separate it from model selection with
 an exact reference baseline and controlled retraining.
@@ -203,26 +191,21 @@ or dataset pitfalls \cite{kgragpitfalls2025}. The systems they evaluate span
 LLM graph reasoning and retrieval pipelines such as ToG \cite{tog2023}, PoG
 \cite{pog2024}, RoG \cite{rog2023}, GNN-RAG \cite{gnnrag2025}, and SubgraphRAG
 \cite{subgraphrag2024}, which form the audited population here.
-\emph{Our increment:} instead of counting errors at one stage, we decompose the
+\emph{Distinction:} instead of counting errors at one stage, we decompose the
 score against a fixed lookup baseline and test when correcting scores improves
 system order rather than assuming it does.
 
 \paragraph{IR and LLM evaluation biases.} IR evaluation has long conditioned on
-pooling coverage and incomplete judgments \cite{zobel1998,buckley2004}. Recent
+pooling coverage and incomplete judgments \cite{zobel1998,buckley2004}. Incomplete judgments shift rankings through judgment depth; train-answer overlap differs by making test answers recoverable from training labels. Our lookup baseline complements rather than replaces pooling diagnostics. Recent
 SIGIR work argues that a useful measure must also be valid, interpretable, and
 robust to sampling choices, not only sensitive \cite{thomas2024measure}. LLM
 judges introduce position and self-preference biases \cite{zheng2023judge,wang2023fair},
 can favor LLM-based rankers \cite{balog2025rankers}, and retrieval-augmented
 generation (RAG) metrics couple retrieval with answer quality \cite{ragas2023}.
 Reproduction studies further show that position effects in RAG depend on
-retrieval quality and evaluation protocol \cite{gabin2026lost}. \emph{Our
-increment:} we treat coverage, split memorization, and candidate position
-jointly on the same candidate pool, and provide a zero-retraining report card
-for saved rankings with an LLM-judge pilot (\S\ref{sec:clear}). To our knowledge,
-this is the first unified post-hoc evaluation protocol for KGQA addressing all
-three jointly.
+retrieval quality and evaluation protocol \cite{gabin2026lost}. \emph{Distinction:} we combine coverage, train-train-split memorization, and candidate position on the same pools in one zero-retraining report card for saved rankings, tested with an LLM-judge pilot (\S\ref{sec:clear}).
 
-\section{Preliminaries and Exactly Recomputable Decomposition}
+\section{Measurement Setup and Reference Decomposition}
 \label{sec:theory}
 
 \subsection{Setting}
@@ -248,7 +231,7 @@ $\mem=P[\mem(q)\in G(q)]$. Subtracting $\mem$ from Hits@1 and normalizing by
 coverage gives LC-Score, $\lcs(M)=(\hits(M)-\mem)/c$, with lookup precision
 $r_{\mem}=\mem/c$. The \emph{random-within-pool floor} $f$ is the expected score
 of uniform random guessing from each pool, $f=\frac{1}{|Q|}\sum_q |G(q)\cap
-C(q)|/|C(q)|$ (Prop.~6b).
+C(q)|/|C(q)|$ (Proposition~6b in Appendix~A).
 
 \emph{Scope}: for candidate-constrained systems ($M(q)\in C(q)$), out-of-pool
 generation scores 0 and is disclosed. \textbf{Pool and budget rule:} raw $\mem$
@@ -258,43 +241,34 @@ shared pool \lcs{} and \hits{} give identical orders (NC1). Symbols: Appendix~A.
 
 \emph{Task-agnostic scope}: these definitions need only $(Q,G,C,M)$ and a
 frequency source, such as training gold here or corpus frequency elsewhere.
-Propositions 1--5 use only set relations and hold for any pool-based ranking task.
+These decomposition and invariance properties hold for any pool-based task.
 
-Because $\mem$ is deterministic and model-independent, it has no estimation
-error. It is an exact reference point, not a universal lower bound: Prop.~2
-allows $\lcs<0$, and positive selection beyond the lookup means $\lcs>0$.
+Because $\mem$ is deterministic and model-independent, it has no sampling error, and selection beyond lookup can be positive ($\lcs>0$) or negative ($\lcs<0$).
 
-\begin{proposition}[Coverage decomposition]
-If $M(q)\in C(q)$ for all non-abstain outputs, $\hits = c\cdot r$.
-\end{proposition}
-\begin{proposition}[Memory ceiling, exact computability]
-$\mem \le \kappa \le \rho$; and $\mem$ is exactly computable from
-$\{(C(q),G(q),\text{freq})\}$ with no sampling error. (No universal lower bound
-exists: a pool containing one gold of frequency 1 and one distractor of frequency
-100 has $\kappa=1,\mem=0$.)
-\end{proposition}
-\begin{proposition}[Exact triple decomposition]
-$\hits = \mem + c\cdot\lcs$.
-\end{proposition}
-Propositions 4--6 (invariances; two-system selection; clean-residue and
-order-averaging properties) are proved in Appendix~A. Props.~1--3 unpack the
-raw score. Prop.~5 gives a fact we use in \S\ref{sec:e4}: \emph{within one shared
-candidate pool, ranking by \lcs{} gives the same order as Hits@1}, so any gain
-from correction must come from systems having different pools. This exactly
-recomputable identity holds to machine precision (max residual
-$5.6\times10^{-17}$ over 15 ranking experiments and 9 sub-buckets; audit in
-Appendix~I).
+\begin{equation}
+\begin{aligned}
+  \hits &= c\,r = \mem + c\cdot\lcs, & \mem &= c\,r_{\mem}, \\
+  \lcs &= r - r_{\mem}, & \mem &\le \kappa \le \rho,
+\end{aligned}
+  \label{eq:refdecomp}
+\end{equation} Because $\mem(q)\in C(q)\cap\Etrain$, its score is bounded
+by $\kappa$ and $\rho$ and computable from $(C,G,\text{freq})$ alone. No universal
+lower bound for $\mem$ relative to coverage holds (a pool with one gold of
+frequency 1 and one distractor of frequency 100 has $\kappa=1,\mem=0$). Proofs
+of Eq.~\eqref{eq:refdecomp} and of the invariances, two-system selection, and
+clean-residue and order-averaging properties are in Appendix~A
+(Propositions~1--6 there). Proposition~5 of Appendix~A gives a fact we use in
+\S\ref{sec:e4}: \emph{within one shared candidate pool, ranking by \lcs{} gives
+the same order as Hits@1}, so any gain from correction must come from different
+pools. This exactly recomputable identity holds to machine precision (max
+residual $5.6\times10^{-17}$ over 15 ranking experiments and 9 sub-buckets;
+audit in Appendix~I).
 
 On MetaQA's published s2000 sample, the lookup alone accounts for $\mem=0.270$ of
 a $0.556$ pipeline Hits@1 (Figure~\ref{fig:decomp}): nearly half the score needs
 no trained model. Because $\mem$ is computed on the \emph{same} pool, $c\cdot\lcs$
 credits a system only for doing better than that pool makes easy to look up.
-Two cautions matter when reading scores. First, comparing raw Hits@1 across
-different pools mixes how easy a pool is to look up with how well a model selects.
-Second, $\mem$ is a reference point, not a claim that models literally count
-training frequencies. A model that avoids frequent training answers can exceed
-the lookup's covered precision ($\lcs>r_{\mem}$); a model that copies them
-without extra signal can fall below the lookup itself ($\lcs<0$).
+Because $\mem$ is pool-relative, \lcs{} is a reference gap rather than a claim that models count frequencies: a model avoiding frequent training answers can exceed the lookup ($\lcs>r_{\mem}$), and one copying them can fall below it ($\lcs<0$).
 
 \begin{figure*}[t]
 \centering
@@ -384,16 +358,14 @@ guessing $f$). Figure~\ref{fig:decomp} uses budget pools instead: its MetaQA
 panel is the published s2000 sample, where the lookup scores 0.270 against the
 published 0.556 ($2.24\times$ the floor). Appendix~D reconciles these settings.
 
-\subsection{Channel one: split memorization in the fine-tuned line (quasi-causal)}
+\subsection{Channel one: train-train-split memorization in the fine-tuned line (quasi-causal)}
 \label{sec:bullet3}
 Exposed questions have their gold answer among training answers and clean ones
 do not. A model may score higher on exposed questions simply because their pools
 are easier. We therefore calibrate the model's exposed-minus-clean difference
 against random guessing: (covered precision on exposed minus clean) minus (the
 same difference for uniform random guesses from the pools), in points (pt).
-We call this difference-in-differences measure \emph{DID}. Pooling training
-answers removes the easy-pool explanation only partly, so controlled retraining
-below tests this with retraining.
+We call this difference-in-differences measure \emph{DID}. Calibrating against random guesses removes pool-difficulty differences, but exposed and clean questions can still differ in relation structure and entity frequency. Controlled retraining below tests whether the residual gap tracks train-split overlap.
 
 Without retraining, DIDs are 26.47$\pm$2.23pt on WebQSP (panel, 5 seeds:
 23.3--29.0), 39.6pt on CWQ ($z=19.6$), and 27.0pt on MetaQA's published pool
@@ -434,7 +406,7 @@ C2 & panel head + randomdrop verifier & $24.72\pm3.79$ & $8.82\pm1.84$ & $23.20\
 Band verdict: Arm B's gap is $-0.95\pm2.09$pt ($z$ 0.4--1.2, not significant),
 inside the preregistered $\le3$pt band. Decontamination removes the gap, whereas
 deleting the same amount at random does not (C stays at 23.38pt against A's
-26.47pt). Under the frozen rules the verdict is leakage exploitation. The observed A$-$B contrast is $\Delta_{BC}=\text{gap}_A-\text{gap}_B=27.42$pt.
+26.47pt). Under the frozen rules the verdict is leakage exploitation. The observed A$-$B contrast is $\Delta_{A-B}=\text{gap}_A-\text{gap}_B=27.42$pt.
 
 Arms B2 and C2 locate where this gap lives. We keep the candidate-generating
 stages (walker and relation head) fixed so candidate pools are identical, and
@@ -442,22 +414,22 @@ retrain only the final re-ranker (verifier). Cleaning only the verifier (B2)
 already drops the gap from 26.5 to 5.5pt: about 79\% of the gap lives in
 selection rather than candidate retrieval. Comparing B2 with C2 contrasts overlap removal against equal-size random removal on fixed pools.
 
-\emph{Training-composition disclosure and two bounds.} Decontamination removes
+\emph{Training-composition disclosure and primary estimate.} Decontamination removes
 more multi-relation questions than chance: the 1{,}261 kept questions yield
 3{,}466 feature rows against 7{,}219--9{,}721 under random deletion, so Arm B
 also makes retrieval harder. Our primary estimate is the fixed-pool B2 result,
-\textbf{5.53pt (B2, fixed pools)} (prereg 3--10pt band); $\Delta_{BC}=27.42$pt is
+\textbf{5.53pt (B2, fixed pools)} (prereg 3--10pt band); $\Delta_{A-B}=27.42$pt is
 not pure-causal since training composition also shifts (B2 fixes pools only).
-Arm B's $\le0$pt is a bound. After full
+Arm B's $-0.95$pt mean ($2.09$pt SD) has CIs crossing 0. After full
 decontamination, exposed and clean hit rates no longer differ significantly
 (five-seed means 0.241 vs.\ 0.226; all per-seed $z$ tests ns).
 
 \emph{Replication across architectures.} We repeat the design on three families:
-recurrent RWKV7, a 2019 transformer (GPT-2-124M), and an instruction-tuned LM
+recurrent RWKV7, a Transformer decoder (GPT-2-124M), and an instruction-tuned LM
 (Qwen2.5-0.5B). GPT-2 and Qwen run post hoc on seeds 42/1234/2027 with the same
 filter lists (Table~\ref{tab:arms}). In both, B drops to $-2.81\pm0.81$ and
 $+0.98\pm3.69$pt while C stays at $5.40\pm1.04$ and $22.28\pm1.87$pt. C$>$B and
-C2$>$B2 hold in all three seeds for both families, giving $\Delta_{BC}=22.77$
+C2$>$B2 hold in all three seeds for both families, giving $\Delta_{A-B}=22.77$
 and $26.68$pt. The prereg verdict applies to the seed mean: the smallest Qwen
 C$-$B contrast is 17.0pt (mean 21.3pt), at least $5\times$ the 3pt threshold.
 
@@ -470,10 +442,9 @@ therefore what holds across families: on identical pools, B2--C2 stays large.
 The replication thus tests the design's transferability across architectures,
 not the magnitude's portability.
 
-\subsection{Channel two: training-side familiarity on zero-training LLMs (LLM-DID)}
+\subsection{Channel two: prior familiarity on zero-training LLMs (LLM-DID)}
 \label{sec:e2b}
-Zero-training LLMs never train on this benchmark's question--answer labels, so
-their split-memory contribution from this training split is zero. Yet on the
+Zero-training LLMs never update their parameters on this benchmark's training split, so train-train-split memorization is zero for them by construction. Yet on the
 same shared WebQSP pools they score 14--19 points higher on exposed questions,
 with bootstrap CIs excluding 0 for all three models: Qwen2.5-7B $+19.1$
 (CI $[14.2,24.1]$), Qwen3-4B $+15.3$ ($[10.7,19.9]$), and Llama-3.2-3B $+14.2$
@@ -482,24 +453,11 @@ with bootstrap CIs excluding 0 for all three models: Qwen2.5-7B $+19.1$
 
 If not fine-tuning labels, what causes this gap? Two sources are possible:
 real-world knowledge of these entities, or public benchmark text seen during
-pretraining. Both are familiarity with entities or items rather than memory of
-this training split, so we group them as channel two (\emph{training-side
-familiarity}). The pageview control below bounds the popularity component
-($\le$13\% of the gap), while world knowledge and pretraining text exposure are
-not separated. MetaQA is consistent with either source because made-up movie
-titles have neither.
+pretraining. Both come from familiarity acquired outside this benchmark's training split (entity knowledge or pretraining text exposure), which we call channel two (\emph{prior familiarity}). The pageview control below bounds the popularity component ($\le$13\% of the gap), while world knowledge and pretraining text exposure are not separated.
 
 On CWQ the same gap is 3.9--8.5pt at R1 (3.9--10.0pt across budgets), falling in
 the preregistered mixed band: all three models are positive and CIs exclude 0
-(abstention-adjusted numbers in Appendix~B). On MetaQA's full test set
-(clean $n=407$) no model shows a detectable gap ($+5.6/-6.6$pt at most; low
-statistical power, not proof of absence, \S\ref{sec:limits}). We therefore use
-MetaQA as a structural negative control rather than relying on a $p$-value.
-Its answers are made-up movie titles in a completed knowledge graph, so real-world
-entity popularity never orders the pool; the retriever does. Entities also
-repeat so heavily that $\rho(\text{train})=0.971$ (99.8\% in the original training
-file), maximizing channel one while giving channel two little to work on. The
-same models that gain $+14$--$19$pt on WebQSP show no detectable gain here.
+(abstention-adjusted numbers in Appendix~B). MetaQA instead tests an extreme of channel one, not a powered test of channel two: its made-up movie titles have $\rho(\text{train})=0.971$ ($99.8\%$ in the original training file), leaving only $407$ clean questions on full test. There LLM-DID ($+5.6/-6.6$pt at most) has low statistical power; we report it as a diagnostic and do not interpret it as absence of familiarity (\S\ref{sec:limits}).
 
 \paragraph{Position mediation (order-randomization ablation).} Under the
 retriever's list order, 56--77\% of WebQSP LLM picks sit in the pool's top 10.
@@ -510,8 +468,7 @@ content mismatches). Shuffling cuts top-10 concentration to 6--46\%, yet the
 gap only partly falls. On pool 100 it drops from 14.2--19.1pt to 5.4--10.2pt
 (across both budgets, from 11.5--19.1pt to 5.4--11.2pt; all shuffled CIs exclude 0).
 Channel two thus has an order-independent core, and position explains at most
-33--65\% of it (about half on average, upper bound). Per-model numbers and a
-number-index quirk that cancels in DID are in Appendix~G. CWQ pools are less
+33--65\% of it (about half on average, upper bound). Per-model numbers and a content-independent number-position bias that cancels in DID are in Appendix~G. CWQ pools are less
 position-concentrated (25--41\% top-10 at R1), so CWQ LLM-DID is cleaner.
 
 \paragraph{Popularity control (Wikipedia pageviews).} Is familiarity just world
@@ -522,9 +479,7 @@ but distinct: it explains $13.1\%$ and predicts hits even on clean questions,
 so at most a seventh of the gap is popularity (full regressions in Appendix~E).
 
 \paragraph{Channel separation.} The two channels are parallel, not nested.
-The 0.19B's 23--29pt is nearly pure split memory, since arm B drives its residual
-toward zero. The LLMs' 14--19pt contains no split memory from this training split.
-One cannot be subtracted from the other: the split-memory estimate is $\Delta_{BC}$,
+The 0.19B's 23--29pt is nearly pure train-train-split memorization, since arm B drives its residual toward zero. The LLMs' 14--19pt contains no train-train-split memorization from this training split. One cannot be subtracted from the other: the memorization estimate is $\Delta_{A-B}$,
 never an LLM-minus-0.19B difference. Table~\ref{tab:channels} summarizes.
 \emph{Takeaway:} fine-tuned systems suffer from memorizing training answers,
 removed by decontamination, while untrained LLMs carry a separate familiarity
@@ -532,20 +487,20 @@ prior roughly half driven by position.
 
 \begin{table}[t]
 \centering
-\caption{Two contamination channels (DID in pt; $\Delta_{BC}$: A$-$B contrast; sizes are pool-specific).}
+\caption{Two contamination channels (DID in pt; $\Delta_{A-B}$: A$-$B contrast; sizes are pool-specific).}
 \label{tab:channels}
 \footnotesize
 \renewcommand{\arraystretch}{1.08}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}@{}}
 \toprule
-Dimension & Channel 1: split memory & Channel 2: familiarity \\
+Dimension & Channel 1: train-train-split memorization & Channel 2: prior familiarity \\
 \midrule
-Leakage source & test gold recurs in train gold & training-side familiarity: world frequency / pretraining priors ($\approx$half position prior) \\
-Strikes & fine-tuned in-domain systems & zero-training LLMs \\
+Leakage source & test gold recurs in train gold & prior familiarity: entity knowledge / pretraining text ($\approx$half position prior) \\
+Affected systems & fine-tuned in-domain systems & zero-training LLMs \\
 Evidence & 3-arm retraining control (quasi-causal) & LLM-DID, 3 models, shared pools; order-shuffle ablation \\
-Size & 23--29pt WebQSP; 39.6pt CWQ; $\Delta_{BC}=27.42$pt & WebQSP \mbox{$+14$--$19$}; \mbox{CWQ $+3.9$--$10.0$} \\
-Absent when & decontaminated training & synthetic benchmarks (MetaQA undetectable, $n{=}407$) \\
+Size & 23--29pt WebQSP; 39.6pt CWQ; $\Delta_{A-B}=27.42$pt & WebQSP \mbox{$+14$--$19$}; \mbox{CWQ $+3.9$--$10.0$} \\
+Boundary & removed by decontamination (Arm B) & inconclusive on MetaQA ($n{=}407$, low power) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -605,7 +560,7 @@ penalizes smaller pools. Even the apparent loss at the top is small: the best
 and second-best systems differ by $+0.006$ in $r^*$ (CI $[-0.021,+0.033]$,
 $P=0.67$), indistinguishable in practice.
 
-\paragraph{When it helps (CWQ).} On CWQ the leaderboard is inverted: the
+\paragraph{When rank agreement improves (CWQ).} On CWQ the leaderboard is inverted: the
 fine-tuned system tops raw Hits@1 while ranking near the bottom on clean
 questions. The 0.19B tops raw Hits@1 (0.2676) yet has bottom-tier clean $r^*$
 (0.1524/0.1888 for R1/R2). Correction partly repairs this ordering. $B$ still
@@ -619,7 +574,7 @@ between 0.19B and LLMs (\S\ref{sec:limits})? No. Restricting to the six LLM
 systems (three models $\times$ two budgets, sharing pools within each budget)
 makes the gain larger: $\tau_A=+0.333\to\tau_B=+0.867$ and $\Delta\tau=+0.533$
 (95\% CI $[+0.267,+0.533]$), with the same order for $r=\hits/c$ and $B$. The
-reason follows from Prop.~5. Inside one budget, pools are identical so $A$ and
+reason follows from Prop.~5 (Appendix~A). Inside one budget, pools are identical so $A$ and
 $B$ tie. All of $B$'s gain comes from placing R2 pools above R1 pools across
 budgets, because clean $r^*$ prefers R2 while raw Hits@1 prefers R1 within every
 model. On the $n=384$ clean questions that all 8 systems cover, coverage is
@@ -628,7 +583,7 @@ full-panel $+0.323$ is therefore conservative.
 
 \paragraph{When it has no leverage (MetaQA).} On MetaQA, coverage is already
 near 1 ($c=0.984$) and pools are shared, leaving little cross-pool leverage
-(Prop.~5). \lcs{} also cannot separate high $\mem$ caused by answer leakage from
+(Prop.~5 (Appendix~A)). \lcs{} also cannot separate high $\mem$ caused by answer leakage from
 high $\mem$ caused by easy, smaller pools (smaller pools have higher $r^*$).
 $A$ and $B$ each get one pairwise ordering right and three wrong:
 $\Delta\tau\approx-0.05$.
@@ -636,11 +591,9 @@ $\Delta\tau\approx-0.05$.
 \paragraph{The pattern and its replication.} Across three benchmarks
 ($n{=}3$), $\Delta\tau$ correlates descriptively with $\tau_A$ ($r=-0.97$; a
 trend, not a law). Slicing benchmarks by hop count and question length adds
-seven experiments (Figure~\ref{fig:regime}, squares), giving $r=-0.78$ (slope
-$-0.48$) over ten shared-question points. Correction hurts on accurate slices
+seven experiments (Figure~\ref{fig:regime}, squares), giving $r=-0.78$ (slope $-0.48$) over ten points (three benchmarks and seven slices). Correction hurts on accurate slices
 (WebQSP hop-1 $-0.26$) and is mixed on CWQ slices (hop-2 $+0.08$; Appendix~I).
-We call this a \emph{three-regime pattern}, not a fitted law: three benchmarks
-are few, the ten experiments share questions, and bucket truths are noisy.
+We call this a \emph{three-regime pattern}, not a fitted law: three benchmarks are few, slices share questions within each benchmark, and bucket truths are noisy.
 
 \begin{figure}[t]
 \centering
@@ -665,9 +618,7 @@ $-0.323$ at 15 with GNN-RAG on its own pool) and give $-0.030$ at 9 CWQ systems
 half-widths around $\Delta\tau$ are $\pm0.16/\pm0.08/\pm0.07$. Pooling WebQSP and
 CWQ clean questions ($n=1{,}979$) gives a small non-significant gain
 ($\Delta\tau=+0.035$), as expected when mixing an accurate and a reversed
-benchmark. Third, the ground-truth metric matters for CWQ. Using clean
-Hits@1$^*$ instead of $r^*$ flips CWQ ($\tau_A=+0.393$ vs.\ $\tau_B=+0.109$),
-because Hits@1$^*$ again rewards pool coverage rather than selection alone.
+benchmark. Third, target choice interacts with pool budgets (\S\ref{sec:clear}).
 \emph{Takeaway:} subtracting memory repairs an inverted leaderboard only when
 pools differ; on accurate rankings it adds noise, and within one pool it changes
 nothing.
@@ -675,24 +626,30 @@ nothing.
 \section{From Diagnosis to Protocol: CLEAR}
 \label{sec:clear}
 
-The boundary is a diagnosis. \textsc{Clear} (Coverage conditioning,
-Leakage-exposure conditioning, And order Randomization) turns it into a recipe
-that a benchmark maintainer can run in minutes on saved predictions, without
-retraining, model changes, or new labels. On 15 ranking experiments over three
-benchmarks spanning recurrent (RWKV7 walker), transformer reader/encoder
-(BERT/T5/Qwen), graph-neural retrieval (GNN-RAG), and LLM systems, CLEAR's
+Memory subtraction and leaderboard repair are different targets. LC-Score raises
+average rank agreement on CWQ by reordering budgets yet still ranks 0.19B-R2
+first, and it harms accurate rankings on WebQSP. Target choice also matters: on
+CWQ, evaluating against end-to-end clean Hits@1$^*$ instead of $r^*$ flips the
+agreement ($\tau_A=+0.393$ vs.\ $\tau_B=+0.109$) because Hits@1$^*$ rewards pool
+coverage. CLEAR (coverage conditioning, leakage-exposure conditioning, and
+order randomization) therefore keeps \lcs{} and $(\mem,\kappa,\rho)$ as
+diagnostics only, and ties each step C1--C3 to one measured failure of a single
+score: C1 separates coverage from selection without subtracting $\mem$, C2
+scores clean $r^*$ where train-split lookup is zero by construction (placing
+Qwen2.5-R2 first with $r^*=0.368$ and rank CI $[1,1]$), and C3 averages shuffled
+orders to damp position share (up to 33--65\% for LLMs, up to 37\% in the judge
+pilot). Across 15 ranking experiments over three benchmarks and external panels
+(recurrent, encoder, graph-neural retrieval, and LLM systems), CLEAR's
 coverage-conditioned ranking matches clean-selection truth closer than raw
 Hits@1 (12 wins, 2 ties, 1 loss) and than \lcs{} (13 wins, 2 ties, 0 losses).
 
-The division of labor is deliberate. \lcs{} remains a \emph{diagnostic}
-($\mem,\kappa,\rho$, gap $\Delta$), while CLEAR separates diagnosis from ranking
-through three steps C1--C3 and a report card (Table~\ref{tab:clear}). CLEAR's
-gain over raw Hits@1 is largest where raw leaderboards mislead most (8-system CWQ $+0.323$;
-matched-pool $+0.533$) and smallest where they are accurate (WebQSP $+0.091$),
-with no benchmark-level drop. Five operating steps, field meanings, and code
-are in Appendix~H. Because CLEAR's fields depend only on pools, gold sets, and
-scores on candidates, the same report card transfers to other candidate-ranking
-tasks.
+The division of labor is deliberate. \lcs{} and $(\mem,\kappa,\rho,\Delta)$ stay
+\emph{diagnostics} while CLEAR's steps C1--C3 produce the report card
+(Table~\ref{tab:clear}). Coverage conditioning helps most where raw leaderboards
+mislead (8-system CWQ $+0.323$; matched-pool $+0.533$) and least where they are
+accurate (WebQSP $+0.091$). Five operating steps are in Appendix~H. CLEAR's
+fields are defined for any candidate-based task; empirical validation here
+covers the KGQA benchmarks and panels above.
 
 \paragraph{C1: condition on coverage.} C1 separates how often the right answer
 reaches the pool from how well the model picks it once there. It reports the
@@ -793,11 +750,11 @@ example row follows below.}
 Field & Operational role & Status \\
 \midrule
 target axis & selection ($r$) vs.\ end-to-end ($\hits$) & required \\
-$c$, $c_{\text{clean}}$ & coverage, separate from selection & required \\
-$r^*$ (K-order avg.) & primary score; CI + rank interval & required \\
+$c$, $c_{\text{clean}}$ & C1: coverage apart from selection & required \\
+$r^*$ (K-order avg.) & C2/C3: clean score; CI + rank interval & required \\
 $\hits^*$, $\Delta$ & clean end-to-end; channel-one tax & required \\
 $\mem,\kappa,\rho$ & leakage diagnostics, not a subtracted scalar & recommended \\
-position share & ordered vs.\ shuffled gap (channel two) & optional (LLM) \\
+position share & C3: ordered vs.\ shuffled gap (LLM) & optional \\
 power flag & unresolved ranks if $n_{\text{cc}}$ too small & required \\
 \bottomrule
 \end{tabular}
@@ -813,9 +770,7 @@ the pipeline: decontamination retraining and dataset rebuilding change the model
 or benchmark, paraphrasing changes the questions, and a single adjusted score
 corrects at most one bias. CLEAR runs after the fact on saved dumps. When systems
 use pools of different sizes or contents, compare either on shared pools per
-budget or on $(c,r)$ and clean $r^*$ with rank intervals. \textbf{Never compare raw $\mem$ across pools or budgets,
-and treat cross-pool \lcs{} comparisons as heuristic} (Prop.~2, 5; only within a
-shared pool do \lcs{} and Hits@1 provably give the same order). Together, C1 handles coverage, C2 removes channel one on clean
+budget or on $(c,r)$ and clean $r^*$ with rank intervals. \textbf{Never compare raw $\mem$ across pools or budgets, and treat cross-pool \lcs{} comparisons as heuristic} (\S\ref{sec:theory}). Together, C1 handles coverage, C2 removes channel one on clean
 questions, and C3 damps position effects; when clean samples are too small, the
 card falls back to $r$ with intervals. \emph{Takeaway:} state the target, report
 $(c,r)$ and clean $r^*$ with intervals, and average orders: a report card on
@@ -838,25 +793,15 @@ reader setting (its Table~5: 85.3 \emph{Hit}).
 Recomputing all four released \texttt{predictions.jsonl} files (base/$+$RA on
 WebQSP/CWQ; all \texttt{rmanluo/RoG} in \texttt{args.txt}) with the verbatim
 scorer matches \texttt{eval\_result.txt} to $<10^{-9}$ and all released flags
-on 100\% of rows. Base recompute is 85.69/80.59/71.28 on WebQSP and
-66.81/61.74/59.43 on CWQ (every cell rounds to published base values); $+$RA
-is 90.72/82.80/73.49 and 68.65/62.79/60.45 (official file values, within 0.051pt of Table~1; Appendix~I). On identical outputs, list vs.\ first-line
-scoring alone shifts WebQSP by \textbf{5.10pt} (5.07--7.92pt across all four
-files). Requiring the first line in both GNN pool names and gold (out-of-pool
-$=0$) gives \textbf{65.85\%} (WebQSP, 20.39\% out-of-pool) and \textbf{50.30\%}
-(CWQ, 30.87\% out-of-pool): GNN pools are small (WebQSP median 3 names, $c=0.756$/$0.718$),
-random floors are 52.12\%/46.91\%, and $\mem$ scores 46.01\%/34.75\% (below chance: abstention and multi-gold pool structure, derived in Appendix~I). Retriever top-1 (59.15\%) is retrieval-stage, not
-reader \emph{H@1}.
+on 100\% of rows. Base recompute gives \emph{Hit}/\emph{H@1}/F1 values of 85.69/80.59/71.28 on WebQSP and 66.81/61.74/59.43 on CWQ (all round to published values); $+$RA gives 90.72/82.80/73.49 (WebQSP) and 68.65/62.79/60.45 (CWQ; within 0.051pt of Table~1 on \emph{Hit}/F1, vectors in Appendix~I). On identical outputs, first-line instead of list scoring shifts WebQSP by \textbf{5.10pt} (5.07--7.92pt across four files). Pool-projected first-line hits (in pool$\cap$gold, out-of-pool $=0$) are \textbf{65.85\%} (20.39\% out-of-pool) on WebQSP and \textbf{50.30\%} (30.87\%) on CWQ. The lookup scores below random floors (46.01\% vs.\ 52.12\% on WebQSP, 34.75\% vs.\ 46.91\% on CWQ) because it abstains on pools with no training-answer entity (18.00\% and 19.54\% of questions, where random draws still hit covered pools) and pools hold multiple golds; derivation and bins in Appendix~I. Retriever top-1 (59.15\%) is retrieval-stage, not reader \emph{H@1}.
 
 \paragraph{ProgRAG (reported, not recomputed).} ProgRAG releases no per-question
 dumps and requires its exact LLM backends to re-run. We therefore use only
 published numbers and mark them \emph{reported, not recomputed}: $+2.8/+11.1$
 over RoG on WebQSP/CWQ (Gemma2-9B) and $+4.7/+10.7$ (GPT-4o-mini). Its WebQSP gains ($+4.7$ GPT-4o-mini, $+2.8$ Gemma2-9B)
 are smaller than channel two there (14--19pt) and about $1/6$ of channel one
-($\Delta_{BC}=27.42$pt); its CWQ gain ($+11.1$) exceeds channel two (3.9--10.0)
-but is under a third of channel one (39.6). We do \emph{not} claim ProgRAG's
-gains come from leakage, which public dumps cannot test; contamination size
-alone rivals or exceeds leaderboard margins.
+($\Delta_{A-B}=27.42$pt); its CWQ gain ($+11.1$) exceeds channel two (3.9--10.0)
+but is under a third of channel one (39.6). We do \emph{not} claim ProgRAG's gains come from leakage: these compare raw-Hits@1 gains with calibrated DID gaps only as order-of-magnitude context, not as a leakage estimate.
 
 Headline scores reported without coverage and leakage metadata can mislead both
 absolute comparisons and relative system order. Selection-channel gains are
@@ -867,56 +812,32 @@ clean-question check.
 
 \section{Limitations}
 \label{sec:limits}
-\paragraph{Scope and applicability.} The framework and CLEAR apply to candidate-constrained
-ranking tasks, including KGQA, candidate-based open-domain QA, and retrieval
-reranking, because $(c,\mem,r)$ depend only on $(Q,G,C,M)$ and a frequency
-source. They do not apply to unconstrained open-ended generation without a
-bounded pool (out-of-pool predictions are already scored as misses and
-disclosed). Leakage capacity is not limited to multi-hop KGQA: answer overlap
-reaches $\rho=0.635$ on NaturalQuestions-open \cite{naturalquestions2019} and
-$\rho=0.946$ on 5--12-hop LongHop-KG (Appendix~I). Full CLEAR protocol runs on those new benchmarks remain future work.
+\paragraph{Scope and applicability.} CLEAR's fields depend only on $(Q,G,C,M)$
+and a frequency source, so they are defined for any candidate-constrained task
+and exclude unconstrained generation without pools (out-of-pool answers score 0).
+Empirically we validate CLEAR on three KGQA benchmarks and external panels;
+candidate-based open-domain QA and retrieval reranking need candidate pools
+there. Leakage overlap alone is high elsewhere ($\rho=0.635$ on NaturalQuestions-open \cite{naturalquestions2019},
+$\rho=0.946$ on LongHop-KG, overlap-only checks in Appendix~I). Full CLEAR protocol runs on those new benchmarks remain future work.
 
-\paragraph{Attribution and model breadth.} First, our retraining controls are
-quasi-causal, not full randomization (B2 fixes pools only), so we report both
-5.53pt (B2 primary) and $\le0$pt (B bound). Three-arm retraining runs only on WebQSP: on MetaQA it would
-keep 54 of 3{,}807 train questions (1.4\%), which is too few to train. CWQ and
-MetaQA DIDs (39.6pt, 27.0pt) use one checkpoint each, so they come with a
-two-proportion $z$-test and no seed variance. CWQ's 0.19B checkpoint name is
-unrecorded, although its score 0.239--0.268 matches the published family.
-Second, fine-tuned tests cover three families (124M/0.5B post hoc; 7B reader three-arm runs are future work) and untrained tests cover three 3--7B LLMs (two from Qwen). These
-limits bound effect sizes more than direction: three-arm retraining points the
-same way in 3/3 seeds across families, and observational gaps on CWQ and MetaQA agree.
+\paragraph{Attribution and model breadth.} Controls are quasi-causal, not full
+randomization (B2 fixes pools only), so we report 5.53pt (B2 primary) alongside
+Arm B's $-0.95$pt mean. Three-arm runs cover WebQSP only: MetaQA would keep 54 of 3{,}807 train questions (1.4\%). CWQ and
+MetaQA DIDs (39.6pt, 27.0pt) use one checkpoint each ($z$-test, no seed variance);
+CWQ's 0.19B checkpoint name is unrecorded (score 0.239--0.268 matches the family).
+Fine-tuned tests are 124M/0.5B post hoc (7B reader three-arm runs are future work); LLM tests cover three 3--7B models (two Qwen). Seed and family
+directions agree, but magnitudes are less portable.
 
-\paragraph{Pools, channel definitions, and power.} Third, $c$ and every metric
-vector belong to one stated retriever configuration. $\mem$ is never compared across pools/budgets and cross-pool \lcs{} is heuristic (\S\ref{sec:clear}). Pool mismatch on CWQ is
-a concrete instance: the three LLMs share pools, but CWQ's 0.19B saved top-100
-lists differ (LLM R1 = 200), with pool mismatch on 3{,}214/3{,}520 questions at
-R1 and 812/3{,}520 at R2 (WebQSP pools match). Cross-system CWQ numbers are
-relative. The matched-pool LLM gain $\Delta\tau=+0.533$ (\S\ref{sec:e4}) exceeds
-the full-panel $+0.323$, so pool mismatch cannot explain the CWQ benefit away.
-
-For channel definitions, channel two is familiarity: world popularity is
-bounded at $\lesssim$13\% of it (\S\ref{sec:e2b}), while world knowledge and
-pretraining text exposure are not separated (never split memory; separating
-them is future work).
-Position explains at most 33--65\% with a significant remainder. MetaQA's small
-clean subset (407) limits LLM-DID precision, so we exclude MetaQA from the
-familiarity claim. Finally, \lcs{} diagnoses memory but is not a stand-alone fix:
-it cannot correct coverage or separate systems sharing a pool (Prop.~5). Test
-sizes are 1{,}627/3{,}520/14{,}274 versus canonical 1{,}628/3{,}531, and small
-clean sets cap fine-grained ranks (MetaQA resolves only 4--7pt gaps). C3 is
-validated on WebQSP LLM lists (pipeline-level shuffling is future work), and tiny
-pools (median 3 for GNN-RAG) offer little leverage. These power limits appear on
-the report card as explicit flags rather than hidden inside point ranks, and the
-three regimes remain unchanged.
+\paragraph{Pools, channel definitions, and power.} Each metric vector belongs to
+one retriever pool (rule in \S\ref{sec:theory}). Pool mismatch on CWQ gives 0.19B
+lists differing from LLM R1 (200) on 3{,}214/3{,}520 questions (R1) and 812/3{,}520 (R2), but matched-pool gain $+0.533$ still beats full-panel $+0.323$. Channel two is prior familiarity: popularity is bounded at $\lesssim$13\% and position at 33--65\%, while world knowledge vs.\ pretraining text is not separated (separating them is future work). MetaQA's clean $n=407$ excludes it from the familiarity claim. \lcs{} cannot fix coverage or shared pools (Prop.~5 (Appendix~A)). Small test/clean sizes (1{,}627/3{,}520/14{,}274 vs.\ 1{,}628/3{,}531; MetaQA 4--7pt gap resolution), C3 tested on LLM lists only (pipeline shuffling future work), and tiny pools (median 3) are flagged on the card.
 
 \section{Conclusion}
 \label{sec:conclusion}
 Reliable reasoning needs reliable rulers. We decompose multi-hop KGQA Hits@1
 exactly ($\hits=\mem+c\cdot\lcs$) and identify two leakage channels that affect
-different systems: training-split memorization for fine-tuned pipelines
-(supported by controlled retraining) and training-side familiarity for untrained
-LLMs (partly positional, undetectable on synthetic titles). We show that there is
+different systems: train-train-split memorization for fine-tuned pipelines
+(supported by controlled retraining) and prior familiarity for untrained LLMs (partly positional). We show that there is
 no single corrected score that repairs every leaderboard. Correction helps where
 raw rankings are wrong and pools differ, hurts where raw rankings are already
 accurate, and cannot address missing candidates.
@@ -940,46 +861,46 @@ rounds by the authors against the audited results and the released
 per-question dumps; the authors take full responsibility for the paper.
 
 % =====================================================================
-\begin{thebibliography}{39}
-\bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}, pp. 32674--32682. DOI:10.1609/aaai.v40i39.40545.
-\bibitem{rog2023} Luo et al. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
+\begin{thebibliography}{43}
+\bibitem{prograg2026} Park, Yang, Kim, Park, and Kim. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}, pp. 32674--32682. DOI:10.1609/aaai.v40i39.40545.
+\bibitem{rog2023} Luo, Li, Haffari, and Pan. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
 \bibitem{gnnrag2025} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Efficient Large Language Model Reasoning on Knowledge Graphs. \emph{Findings of ACL 2025}, pp. 16682--16699. DOI:10.18653/v1/2025.findings-acl.856.
 \bibitem{subgraphrag2024} Li, Miao, and Li. Simple Is Effective: The Roles of Graphs and Large Language Models in Knowledge-Graph-Based Retrieval-Augmented Generation (SubgraphRAG). \emph{ICLR 2025}. arXiv:2410.20724.
-\bibitem{tog2023} Sun et al. Think-on-Graph: Deep and Responsible Reasoning of Large Language Model on Knowledge Graph (ToG). \emph{ICLR 2024}. arXiv:2307.07697.
-\bibitem{pog2024} Chen et al. Plan-on-Graph: Self-Correcting Adaptive Planning of Large Language Model on Knowledge Graphs (PoG). \emph{NeurIPS 2024}. arXiv:2410.23875.
-\bibitem{webqsp2016} Yih, Richardson, Meek, Chang, and Suh. The Value of Semantic Parse Labeling for Knowledge-Base Question Answering (WebQuestionsSP). \emph{ACL 2016}.
-\bibitem{cwq2018} Talmor and Berant. The Web as a Knowledge-base for Answering Complex Questions (ComplexWebQuestions). \emph{NAACL 2018}.
-\bibitem{metaqa2018} Zhang, Dai, Kozareva, Smola, and Song. Variational Reasoning for Question Answering with Knowledge Graph (MetaQA). \emph{AAAI 2018}. arXiv:1709.04071.
+\bibitem{tog2023} Sun, Xu, Tang, Wang, Lin, Gong, Ni, Shum, and Guo. Think-on-Graph: Deep and Responsible Reasoning of Large Language Model on Knowledge Graph (ToG). \emph{ICLR 2024}. arXiv:2307.07697.
+\bibitem{pog2024} Chen, Tong, Jin, Sun, Ye, and Xiong. Plan-on-Graph: Self-Correcting Adaptive Planning of Large Language Model on Knowledge Graphs (PoG). \emph{NeurIPS 2024}, pp. 37665--37691. DOI:10.52202/079017-1189.
+\bibitem{webqsp2016} Yih, Richardson, Meek, Chang, and Suh. The Value of Semantic Parse Labeling for Knowledge-Base Question Answering (WebQuestionsSP). \emph{ACL 2016 (Short Papers)}, pp. 201--206. DOI:10.18653/v1/P16-2033.
+\bibitem{cwq2018} Talmor and Berant. The Web as a Knowledge-base for Answering Complex Questions (ComplexWebQuestions). \emph{NAACL 2018}, pp. 641--651. DOI:10.18653/v1/N18-1059.
+\bibitem{metaqa2018} Zhang, Dai, Kozareva, Smola, and Song. Variational Reasoning for Question Answering with Knowledge Graph (MetaQA). \emph{AAAI 2018}. DOI:10.1609/aaai.v32i1.12057.
 \bibitem{qaoverlap2020} Lewis, Stenetorp, and Riedel. Question and Answer Test-Train Overlap in Open-Domain Question Answering Datasets. \emph{EACL 2021}, pp. 1000--1008. DOI:10.18653/v1/2021.eacl-main.86.
-\bibitem{iscqa2024} Gregucci, Xiong, Hern\'andez, Loconte, Minervini, Staab, and Vergari. Is Complex Query Answering Really Complex? \emph{ICML 2025}. arXiv:2410.12537.
+\bibitem{iscqa2024} Gregucci, Xiong, Hernandez, Loconte, Minervini, Staab, and Vergari. Is Complex Query Answering Really Complex?. \emph{ICML 2025}. arXiv:2410.12537.
 \bibitem{hiddenpathqa2026} Jo and Choi. HiddenPathQA: A Benchmark for Knowledge Graph Question Answering When Questions Hide Their Paths. arXiv:2611.11802.
 \bibitem{gtsqa2025} Cattaneo, Luschi, and Justus. Ground-Truth Subgraphs for Better Training and Evaluation of Knowledge Graph Augmented LLMs (GTSQA). \emph{TMLR 2026}. arXiv:2511.04473.
 \bibitem{dynbench2026} Gashkov, Perevalov, Eltsova, and Both. Towards Dynamically Generated KGQA Benchmark Datasets for Memorization-Resistant Evaluations (DynBench). \emph{KGSWC}, Springer LNCS, pp. 25--40, 2025. DOI:10.1007/978-3-032-13109-6\_3.
-\bibitem{kgragpitfalls2025} Zhang, Jiang, Chi, Chen, Elkoumy, Wang, Wu, Zhou, Pan, Wang, and Ma. Diagnosing and Addressing Pitfalls in KG-RAG Datasets: Toward More Reliable Benchmarking. \emph{NeurIPS 2025 Datasets and Benchmarks}. arXiv:2505.23495.
-\bibitem{factgap2026} Mo, Mo, and Zhu. Diagnosing the Fact-Grounding Gap in Multi-Hop Question Answering. \emph{EMNLP 2026}. arXiv:2609.17043.
-\bibitem{fano2025} Wan et al. A Fano-Style Accuracy Upper Bound for LLM Single-Pass Reasoning in Multi-Hop QA. \emph{ICLR 2026}. arXiv:2509.21199.
-\bibitem{rwkv2025} Peng et al. RWKV-7 ``Goose'' with Expressive Dynamic State Evolution. arXiv:2503.14456.
-\bibitem{qwen2024} Qwen2.5 Technical Report. arXiv:2412.15115.
-\bibitem{qwen3_2025} Qwen3 Technical Report. arXiv:2505.09388.
-\bibitem{llama32_2024} Llama 3.2: Revolutionizing Edge AI and Vision with Open, Customizable Models. Meta AI, 2024.
-\bibitem{carlini2021} Carlini et al. Extracting Training Data from Large Language Models. \emph{USENIX Security 2021}. arXiv:2012.07805.
-\bibitem{dodge2021} Dodge et al. Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus. \emph{EMNLP 2021}. arXiv:2104.08758.
-\bibitem{magar2022} Magar and Schwartz. Data Contamination: From Memorization to Exploitation. \emph{ACL 2022 (Short Papers)}, pp. 157--165. arXiv:2203.08242.
-\bibitem{sainz2023} Sainz, Campos, Garc\'ia-Ferrero, Etxaniz, Lopez de Lacalle, and Agirre. NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for each Benchmark. \emph{Findings of EMNLP 2023}, pp. 10776--10787. arXiv:2310.18018.
-\bibitem{jacovi2023} Jacovi, Caciularu, Goldman, and Goldberg. Stop Uploading Test Data in Plain Text: Practical Strategies for Mitigating Data Contamination by Evaluation Benchmarks. \emph{EMNLP 2023}, pp. 5075--5084. arXiv:2305.10160.
+\bibitem{kgragpitfalls2025} Zhang, Jiang, Chi, Chen, ElKoumy, Wang, Wu, Zhou, Pan, Wang, and Ma. Diagnosing and Addressing Pitfalls in KG-RAG Datasets: Toward More Reliable Benchmarking. \emph{NeurIPS 2025 Datasets and Benchmarks}, pp. 75490--75527. DOI:10.52202/085713-2274.
+\bibitem{factgap2026} Mo, Mo, and Zhu. Diagnosing the Fact-Grounding Gap in Multi-Hop Question Answering. \emph{EMNLP 2026}, pp. 19363--19376. DOI:10.18653/2026.emnlp-main.834.
+\bibitem{fano2025} Wan, Gao, Mu, Nakov, Wang, and Chen. A Fano-Style Accuracy Upper Bound for LLM Single-Pass Reasoning in Multi-Hop QA. \emph{ICLR 2026}. arXiv:2509.21199.
+\bibitem{rwkv2025} Peng, Zhang, Goldstein, Alcaide, Du, Hou, Lin, Liu, Lu, Merrill, Song, Tan, Utpala, Wilce, Wind, Wu, Wuttke, and Zhou-Zheng. RWKV-7 ``Goose'' with Expressive Dynamic State Evolution. \emph{COLM 2025}, pp. 6645--6699. DOI:10.52202/087201-0256.
+\bibitem{qwen2024} Qwen Team. Qwen2.5 Technical Report. arXiv:2412.15115.
+\bibitem{qwen3_2025} Qwen Team. Qwen3 Technical Report. arXiv:2505.09388.
+\bibitem{llama32_2024} Meta AI. Llama 3.2: Revolutionizing Edge AI and Vision with Open, Customizable Models. Meta AI Blog, September 2024.
+\bibitem{carlini2021} Carlini, Tramer, Wallace, Jagielski, Herbert-Voss, Lee, Roberts, Brown, Song, Erlingsson, Oprea, and Raffel. Extracting Training Data from Large Language Models. \emph{USENIX Security 2021}. \url{https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting}.
+\bibitem{dodge2021} Dodge, Sap, Marasovi\'c, Agnew, Ilharco, Groeneveld, Mitchell, and Gardner. Documenting Large Webtext Corpora: A Case Study on the Colossal Clean Crawled Corpus. \emph{EMNLP 2021}, pp. 1286--1305. DOI:10.18653/v1/2021.emnlp-main.98.
+\bibitem{magar2022} Magar and Schwartz. Data Contamination: From Memorization to Exploitation. \emph{ACL 2022 (Short Papers)}, pp. 157--165. DOI:10.18653/v1/2022.acl-short.18.
+\bibitem{sainz2023} Sainz, Campos, Garc\'ia-Ferrero, Etxaniz, de Lacalle, and Agirre. NLP Evaluation in Trouble: On the Need to Measure LLM Data Contamination for each Benchmark. \emph{Findings of EMNLP 2023}, pp. 10776--10787. DOI:10.18653/v1/2023.findings-emnlp.722.
+\bibitem{jacovi2023} Jacovi, Caciularu, Goldman, and Goldberg. Stop Uploading Test Data in Plain Text: Practical Strategies for Mitigating Data Contamination by Evaluation Benchmarks. \emph{EMNLP 2023}, pp. 5075--5084. DOI:10.18653/v1/2023.emnlp-main.308.
 \bibitem{golchin2023} Golchin and Surdeanu. Time Travel in LLMs: Tracing Data Contamination in Large Language Models. \emph{ICLR 2024}. arXiv:2308.08493.
 \bibitem{oren2024} Oren, Meister, Chatterji, Ladhak, and Hashimoto. Proving Test Set Contamination in Black Box Language Models. \emph{ICLR 2024}. arXiv:2310.17623.
-\bibitem{yang2023} Yang et al. Rethinking Benchmark and Contamination for Language Models with Rephrased Samples. arXiv:2311.04850.
-\bibitem{xusurvey2024} Xu, Guan, Greene, and Kechadi. Benchmark Data Contamination of Large Language Models: A Survey. arXiv:2406.04244, 2024.
+\bibitem{yang2023} Yang, Chiang, Zheng, Gonzalez, and Stoica. Rethinking Benchmark and Contamination for Language Models with Rephrased Samples. arXiv:2311.04850.
+\bibitem{xusurvey2024} Xu, Guan, Greene, and Kechadi. Benchmark Data Contamination of Large Language Models: A Survey. arXiv:2406.04244.
 \bibitem{chensurvey2025} Chen, Chen, Li, Jiang, Wan, He, Ran, Gu, Li, Xie, and Ray. Benchmarking Large Language Models Under Data Contamination: A Survey from Static to Dynamic Evaluation. \emph{EMNLP 2025}, pp. 10091--10109. DOI:10.18653/v1/2025.emnlp-main.511.
-\bibitem{balloccu2024} Balloccu et al. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}. arXiv:2402.03927.
-\bibitem{zobel1998} Zobel. How Reliable Are the Results of Large-Scale Information Retrieval Experiments? \emph{SIGIR 1998}, pp. 307--314.
-\bibitem{buckley2004} Buckley and Voorhees. Retrieval Evaluation with Incomplete Information. \emph{SIGIR 2004}, pp. 25--32.
-\bibitem{wang2016selection} Wang, Bendersky, Metzler, and Najork. Learning to Rank with Selection Bias in Personal Search. \emph{SIGIR 2016}.
-\bibitem{zheng2023judge} Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. \emph{NeurIPS 2023}. arXiv:2306.05685.
-\bibitem{wang2023fair} Wang et al. Large Language Models are not Fair Evaluators. \emph{ACL 2024}. arXiv:2305.17926.
-\bibitem{ragas2023} Es et al. RAGAS: Automated Evaluation of Retrieval Augmented Generation. arXiv:2309.15217.
-\bibitem{naturalquestions2019} Kwiatkowski et al. Natural Questions: A Benchmark for Question Answering Research. \emph{TACL 2019}. arXiv:1906.08237.
+\bibitem{balloccu2024} Balloccu, Schmidtov\'a, Lango, and Dusek. Leak, Cheat, Repeat: Data Contamination and Evaluation Malpractices in Closed-Source LLMs. \emph{EACL 2024}, pp. 67--93. DOI:10.18653/v1/2024.eacl-long.5.
+\bibitem{zobel1998} Zobel. How Reliable Are the Results of Large-Scale Information Retrieval Experiments?. \emph{SIGIR 1998}, pp. 307--314. DOI:10.1145/290941.291014.
+\bibitem{buckley2004} Buckley and Voorhees. Retrieval Evaluation with Incomplete Information. \emph{SIGIR 2004}, pp. 25--32. DOI:10.1145/1008992.1009000.
+\bibitem{wang2016selection} Wang, Bendersky, Metzler, and Najork. Learning to Rank with Selection Bias in Personal Search. \emph{SIGIR 2016}, pp. 115--124. DOI:10.1145/2911451.2911537.
+\bibitem{zheng2023judge} Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, and Stoica. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. \emph{NeurIPS 2023}, pp. 46595--46623. DOI:10.52202/075280-2020.
+\bibitem{wang2023fair} Wang, Li, Chen, Cai, Zhu, Lin, Cao, Kong, Liu, Liu, and Sui. Large Language Models are not Fair Evaluators. \emph{ACL 2024}, pp. 9440--9450. DOI:10.18653/v1/2024.acl-long.511.
+\bibitem{ragas2023} Es, James, Espinosa Anke, and Schockaert. RAGAS: Automated Evaluation of Retrieval Augmented Generation. \emph{EACL 2024 (System Demonstrations)}, pp. 150--158. DOI:10.18653/v1/2024.eacl-demo.16.
+\bibitem{naturalquestions2019} Kwiatkowski, Palomaki, Redfield, Collins, Parikh, Alberti, Epstein, Polosukhin, Devlin, Lee, Toutanova, Jones, Kelcey, Chang, Dai, Uszkoreit, Le, and Petrov. Natural Questions: A Benchmark for Question Answering Research. \emph{TACL 2019}, pp. 453--466. DOI:10.1162/tacl\_a\_00276.
 \bibitem{thomas2024measure} Thomas, Kazai, Craswell, and Spielman. What Matters in a Measure? A Perspective from Large-Scale Search Evaluation. \emph{SIGIR 2024}, pp. 282--292. DOI:10.1145/3626772.3657845.
 \bibitem{parry2025variations} Parry, Fr\"obe, Scells, Schlatt, Faggioli, Zerhoudi, MacAvaney, and Yang. Variations in Relevance Judgments and the Shelf Life of Test Collections. \emph{SIGIR 2025}, pp. 3387--3397. DOI:10.1145/3726302.3730308.
 \bibitem{balog2025rankers} Balog, Metzler, and Qin. Rankers, Judges, and Assistants: Towards Understanding the Interplay of LLMs in Information Retrieval Evaluation. \emph{SIGIR 2025}, pp. 3865--3875. DOI:10.1145/3726302.3730348.

@@ -1,6 +1,6 @@
 {
- "passed": 226,
- "total": 226,
+ "passed": 235,
+ "total": 235,
  "checks": [
   {
    "ok": true,
@@ -272,7 +272,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token silentlymixesthreeingredients"
+   "msg": "main tex contains framework/theory token mixespoolcoverage"
   },
   {
    "ok": true,
@@ -312,7 +312,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token $\\Delta_{BC}=22.77$and$26.68$pt"
+   "msg": "main tex contains framework/theory token $\\Delta_{A-B}=22.77$and$26.68$pt"
   },
   {
    "ok": true,
@@ -436,7 +436,7 @@
   },
   {
    "ok": true,
-   "msg": "exactly 'exactly recomputable' (lowercase, space) count == 3 (abstract/intro/\u00a73)"
+   "msg": "'exactly recomputable' (lowercase, space) count == 2 (intro/Sec. 3)"
   },
   {
    "ok": true,
@@ -584,11 +584,11 @@
   },
   {
    "ok": true,
-   "msg": "contributions are 3 elevated items (Theory / Empirics / Method)"
+   "msg": "contributions are 3 mechanism / boundary / report-card items"
   },
   {
    "ok": true,
-   "msg": "related work has 3 thematic blocks each ending with an explicit increment sentence"
+   "msg": "related work has 3 Distinction sentences"
   },
   {
    "ok": true,
@@ -896,7 +896,7 @@
   },
   {
    "ok": true,
-   "msg": "last two supplementary pages well-filled (chars: [2463, 2835])"
+   "msg": "last two supplementary pages well-filled (chars: [2638, 2835])"
   },
   {
    "ok": true,
@@ -905,6 +905,42 @@
   {
    "ok": true,
    "msg": "audit report messages themselves contain zero strings matched by leak/codename scanners"
+  },
+  {
+   "ok": true,
+   "msg": "no unvalidated open-domain/reranking transfer claim in abstract or Sec. 6"
+  },
+  {
+   "ok": true,
+   "msg": "MetaQA null not treated as channel-2 absence evidence; Table 3 labels fixed"
+  },
+  {
+   "ok": true,
+   "msg": "Arm B reported as -0.95pt mean within band (no <=0pt bound mislabeling)"
+  },
+  {
+   "ok": true,
+   "msg": "Delta_{A-B} replaces misnamed Delta_{BC} in main and supplement"
+  },
+  {
+   "ok": true,
+   "msg": "channel names unified as train-split memorization and prior familiarity"
+  },
+  {
+   "ok": true,
+   "msg": "CWQ partial rank agreement scoped without clean-best recovery; no dangling Prop. 2"
+  },
+  {
+   "ok": true,
+   "msg": "all Proposition 5 and 6b pointers explicitly reference Appendix A"
+  },
+  {
+   "ok": true,
+   "msg": "43 bib entries have full authors (no et al.) and verified DOIs (no XLNet ID)"
+  },
+  {
+   "ok": true,
+   "msg": "final reference page has only references up to [43] (max ref 43)"
   }
  ]
 }
