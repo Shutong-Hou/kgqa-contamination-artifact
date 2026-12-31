@@ -8,6 +8,9 @@
       "dataset": "webqsp",
       "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
       "verified_from_predictions_jsonl": true,
+      "det_blob_sha1_exact_upstream_match": true,
+      "det_blob_sha1_match_after_crlf_norm": true,
+      "det_semantic_self_consistency_rows": 1628,
       "predictions_blob_sha1": "6969c414de2d93fdee14ab6f0d8514e68a2b3911",
       "n": 1628,
       "recomputed_pct": {
@@ -48,6 +51,9 @@
       "dataset": "webqsp",
       "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
       "verified_from_predictions_jsonl": true,
+      "det_blob_sha1_exact_upstream_match": true,
+      "det_blob_sha1_match_after_crlf_norm": true,
+      "det_semantic_self_consistency_rows": 1628,
       "predictions_blob_sha1": "9d06ed25e3e66084da535c1ccb097ec02639087a",
       "n": 1628,
       "recomputed_pct": {
@@ -86,6 +92,9 @@
       "dataset": "cwq",
       "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
       "verified_from_predictions_jsonl": true,
+      "det_blob_sha1_exact_upstream_match": true,
+      "det_blob_sha1_match_after_crlf_norm": true,
+      "det_semantic_self_consistency_rows": 3531,
       "predictions_blob_sha1": "097df515e08cd1943dad950e252e0f73596e4c1c",
       "n": 3531,
       "recomputed_pct": {
@@ -126,6 +135,9 @@
       "dataset": "cwq",
       "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
       "verified_from_predictions_jsonl": true,
+      "det_blob_sha1_exact_upstream_match": true,
+      "det_blob_sha1_match_after_crlf_norm": true,
+      "det_semantic_self_consistency_rows": 3531,
       "predictions_blob_sha1": "6eed5b412758227de05646307c6e3e102bcb76e8",
       "n": 3531,
       "recomputed_pct": {
@@ -242,10 +254,5 @@
     "In Findings of ACL 2025 Table 1, GNN-RAG uses 7B fine-tuned Llama2/RoG readers (Table 5 separately reports zero-training LLM backbones such as ChatGPT at 85.3 WebQSP / 64.1 CWQ Hit with GNN-RAG).",
     "In official evaluate_results.py, Accuracy is mean gold substring recall over all output lines (not Hits@1); Hit is any gold substring in all lines joined; Hit1 (Table 2 H@1) is gold substring in the first line only.",
     "In pool-projected metrics, a hit requires the first non-empty predicted line to be a member of BOTH the released GNN pool names and the gold names (exact string match); out-of-pool answers are misses, so hit <= coverage on every question."
-  ],
-  "findings_acl2025_table5_chatgpt_plus_gnnrag_hit": {
-    "WebQSP": 85.3,
-    "CWQ": 64.1
-  },
-  "findings_acl2025_doi": "10.18653/v1/2025.findings-acl.856"
+  ]
 }

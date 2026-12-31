@@ -33,8 +33,8 @@ Reproduction order:
                                   data/freq_train_metaqa.json and full-test regeneration dump)
 4. e2_infer.py / e2_analysis.py            -> LLM-DID two-channel measurement
 4b. e2_popularity_fetch.py / e2_popularity_regression.py -> Wikipedia-pageviews popularity control
-   (fetcher calls wikimedia.org pageviews REST API; cached data/wiki_pageviews.json is included,
-   regression runs offline: OLS/logit with bootstrap share-explained)
+   (fetcher calls wikimedia.org pageviews REST API; cached data/wiki_pageviews.json is included;
+   regression needs REFDATA pointing to upstream data dir with webqsp/test.jsonl for gold ids, then OLS/logit + bootstrap)
 5. e2_shuffle_infer.py / e2_shuffle_analysis.py -> order-randomization ablation
                                               (position share of channel two, WebQSP)
 6. e2_abstain_check.py                     -> abstention decomposition
@@ -55,16 +55,22 @@ REFDATA (rog_qa data dir), REFBUNDLE, ROGQA_CODE, REFDATA_ROOT, METAQA_RAW_TRAIN
 GOOSERAG_DATA / GOOSERAG_QWEN / GOOSERAG_GPT2 / GOOSERAG_RWKV7 / GOOSERAG_PYTHIA,
 GPT2_MODEL (defaults are placeholder names, so unset variables fail loudly rather
 than silently reading the wrong path).
-Offline-runnable from this repo alone: clear_protocol.py, metaqa_fulltest_capacity.py,
-e2_popularity_regression.py, make_pipeline_fig.py, make_paper_figs.py, verify_gnnrag_official.py, derive_gnnrag_pool_stats.py,
+Offline-runnable from this repo alone (tested with no REFDATA env): clear_protocol.py, metaqa_fulltest_capacity.py,
+make_pipeline_fig.py, make_paper_figs.py, verify_gnnrag_official.py, derive_gnnrag_pool_stats.py,
 make_appendix_tables.py, make_clear_appendix_tables.py, make_appendix_moved_tables.py.
+Requires REFDATA: e2_popularity_regression.py (reads upstream webqsp/test.jsonl via REFDATA plus included data/wiki_pageviews.json).
 External leaderboard rule (Sec. 5, Sec. 7, Appendix I): ext-* readers are evaluated on the shared
 R1 panel pool and GNN-RAG on its own released GNN pool; Hits@1 is pool-projected (out-of-pool answers
 score 0), so Hits@1 <= c holds for every external row.
-Note on verify_gnnrag_official.py offline mode: without --pred-dir, the script verifies the shipped official
-detailed_eval_result.jsonl and eval_result.txt files by git blob SHA-1 and recomputes all pool metrics offline;
-every numeric metric matches the predictions.jsonl mode to <1e-12, and provenance fields mode and
-verified_from_predictions_jsonl are truthfully set to offline-det mode so provenance is never misrepresented.
+Note on verify_gnnrag_official.py offline mode: without --pred-dir, the script verifies official eval_result.txt and
+args.txt byte-exact by git blob SHA-1, verifies det.jsonl by git blob SHA-1 when byte-exact plus 100% per-row semantic
+flag/F1 self-consistency under the official scorer, and checks aggregates against eval_result.txt to <1e-9; it also
+recomputes all pool metrics offline. Numeric metrics match the predictions.jsonl mode to <1e-12; per-file
+det_blob_sha1_* fields and verified_from_predictions_jsonl record exactly what was verified.
+Note on anonymized repository mirrors (e.g., anonymous.4open.science): such mirrors normalize text files to LF line
+endings and may replace whole-word strings matching the owner handle in raw text files. Prereg SHA-256 hashes here
+are defined on LF-normalized files and match on downloaded copies; all offline scripts above and the GNN-RAG
+verifier were also executed directly on a downloaded mirror snapshot and reproduce the reported metrics.
 Manuscript metadata: both draft_sigir.tex and supplementary_sigir.tex keep the official SIGIR 2027 CFP
 documentclass line byte-identical (sigconf,natbib=true,anonymous=true) and use official acmart preamble
 macros (\acmConference with SIGIR 2027 dates/venue, \setcopyright{none}, empty ISBN/DOI) to clear template

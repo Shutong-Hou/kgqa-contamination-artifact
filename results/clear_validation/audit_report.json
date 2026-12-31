@@ -936,7 +936,7 @@
   },
   {
    "ok": true,
-   "msg": "43 bib entries have full authors (no et al.) and verified DOIs (no XLNet ID)"
+   "msg": "43 bib entries follow verified >=8-author et al. rule (10 keys) and verified DOIs (no XLNet ID)"
   },
   {
    "ok": true,
