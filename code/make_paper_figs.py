@@ -322,7 +322,7 @@ syy = sum((y - my) ** 2 for y in ys)
 slope = sxy / sxx
 inter = my - slope * mx
 r = sxy / math.sqrt(sxx * syy)
-assert round(r, 2) == -0.77 and round(slope, 2) == -0.51, (r, slope)
+assert round(r, 2) == -0.78 and round(slope, 2) == -0.48, (r, slope)
 
 fx0, fx1 = ax3.get_xlim()
 fy0, fy1 = ax3.get_ylim()
@@ -337,7 +337,7 @@ ax3.tick_params(labelsize=6.8)
 ax3.set_xlabel("raw-ranking agreement with clean truth, τ(Hits@1)",
                fontsize=7.0, color=INK, labelpad=3.5)
 ax3.set_ylabel("correction effect, Δτ", fontsize=7.2, color=INK, labelpad=2.5)
-fig3.text(0.5, 1 - 0.145 / H3, "Correction benefit tracks the leaderboard's initial error",
+fig3.text(0.5, 1 - 0.145 / H3, "Correction effect versus initial ranking agreement",
           ha="center", va="center", fontsize=7.4, fontweight="bold", color=INK)
 
 leg_handles = [

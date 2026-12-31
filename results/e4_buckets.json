@@ -17,15 +17,15 @@
   ]
  },
  "webqsp_14sys": {
-  "tau_A": 0.7888888888888889,
-  "tau_B": 0.6850933289361891,
-  "delta": -0.10379555995269973,
+  "tau_A": 0.8652231568278274,
+  "tau_B": 0.7598832656550462,
+  "delta": -0.1053398911727812,
   "n": 1627,
   "n_clean": 588,
   "truth_order": [
+   "ext-BERT-path",
    "ext-T5-path",
    "ext-Qwen-path-ft",
-   "ext-BERT-path",
    "qwen2.5-7b-R2",
    "qwen2.5-7b-R1",
    "indomain_0.19B-R2",
@@ -40,16 +40,16 @@
   ]
  },
  "webqsp_15sys": {
-  "tau_A": 0.8173076923076923,
-  "tau_B": 0.5550302767044407,
-  "delta": -0.2622774156032516,
+  "tau_A": 0.8835367875204522,
+  "tau_B": 0.5604453344640336,
+  "delta": -0.3230914530564186,
   "n": 1627,
   "n_clean": 588,
   "truth_order": [
    "GNN-RAG-official",
+   "ext-BERT-path",
    "ext-T5-path",
    "ext-Qwen-path-ft",
-   "ext-BERT-path",
    "qwen2.5-7b-R2",
    "qwen2.5-7b-R1",
    "indomain_0.19B-R2",
@@ -84,8 +84,14 @@
   },
   "GNN-RAG (official, own pool)": {
    "n_out_of_pool": 332,
-   "n_any_hit": 1387,
-   "any_hit_rate": 0.8524892440073756
+   "out_of_pool_rate": 0.20405654578979718,
+   "any_pool_hit": 1190,
+   "any_pool_hit_rate": 0.7314074984634297,
+   "pool_first_hit_rate": 0.6588813767670559,
+   "pool_median": 3.0,
+   "pool_mean": 7.933620159803319,
+   "pool_max": 231,
+   "n": 1627
   }
  },
  "webqsp_buckets": {
@@ -241,12 +247,18 @@
   }
  },
  "cwq_gnnrag": {
-  "n_out_of_pool": 1079
+  "n_out_of_pool": 1079,
+  "n": 3520,
+  "out_of_pool_rate": 0.3065340909090909,
+  "pool_first_hit_rate": 0.5045454545454545,
+  "pool_median": 2.0,
+  "pool_mean": 7.867045454545455,
+  "pool_max": 425
  },
  "cwq_9sys": {
   "tau_A": 0.14085904245475275,
-  "tau_B": 0.3333333333333333,
-  "delta": 0.19247429087858056,
+  "tau_B": 0.1111111111111111,
+  "delta": -0.029747931343641648,
   "n": 3520,
   "n_clean": 1391,
   "truth_order": [
@@ -300,8 +312,8 @@
   },
   "hop=2": {
    "tau_A": 0.253546276418555,
-   "tau_B": 0.4444444444444444,
-   "delta": 0.19089816802588944,
+   "tau_B": 0.3333333333333333,
+   "delta": 0.07978705691477833,
    "n": 1466,
    "n_clean": 576,
    "truth_order": [

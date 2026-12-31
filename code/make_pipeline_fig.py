@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Figure 1: four-panel overview (correction verdict, GNN-RAG recomputation,
+"""Figure 1: four-panel overview (correction verdict, GNN-RAG scoring rules,
 three-arm decontamination DID, and the audit-to-CLEAR pipeline).
 
 Canvas is sized to the exact physical print width (\\columnwidth = 3.3368 in),
@@ -59,6 +59,7 @@ plt.rcParams.update({
 WORK = Path(os.environ.get("FIG_WORK_DIR", str(Path(__file__).resolve().parents[1])))
 RES = WORK / "results"
 PAPER = Path(os.environ["FIG_OUT_DIR"]) if os.environ.get("FIG_OUT_DIR") else WORK / "paper"
+PAPER.mkdir(parents=True, exist_ok=True)
 OUT_PDF = PAPER / "fig_pipeline.pdf"
 OUT_SVG = PAPER / "fig_pipeline.svg"
 OUT_PNG = Path(os.environ["FIG_PREVIEW_PNG"]) if os.environ.get("FIG_PREVIEW_PNG") else None
@@ -88,10 +89,17 @@ vC, sC = arm_pt("randomdrop")
 vB2, sB2 = arm_pt("decontamv")
 vB, sB = arm_pt("decontam")
 
-# Quoted constants from Table 1 / Sec. 7 and E3 GNN-RAG recompute (0.5915, floor 0.5203).
-GN_PUB = 87.9
-GN_RECOMP = 59.2
-GN_FLOOR = 52.0
+# GNN-RAG official reader recompute (verify_gnnrag_official.py output; n=1,628 released rows).
+GN_OFF = json.loads((RES / "gnnrag_official_verification.json").read_text(encoding="utf-8"))
+GN_CFG = GN_OFF["configs"]["webqsp_base"]
+GN_POOL_FULL = GN_OFF["pool_projected_base"]["webqsp"]["all_released_pool_matched"]
+GN_HIT_LIST = GN_CFG["recomputed_pct"]["Hit"]
+GN_HIT_1ST = GN_CFG["recomputed_pct"]["H@1"]
+GN_HIT_POOL = GN_POOL_FULL["hit_pool_first"] * 100.0
+GN_T2_LIST = GN_CFG["published_ref_pct"]["Hit"]
+GN_T2_1ST = GN_CFG["published_ref_pct"]["H@1"]
+assert round(GN_HIT_LIST, 2) == 85.69 and round(GN_HIT_1ST, 2) == 80.59
+assert round(GN_HIT_POOL, 2) == 65.85 and round(GN_HIT_LIST - GN_HIT_1ST, 2) == 5.10
 
 assert round(d_w, 2) == -0.34 and round(ci_w[0], 3) == -0.411 and round(ci_w[1], 3) == -0.098
 assert round(d_c, 2) == 0.53 and round(ci_c[0], 3) == 0.267 and round(ci_c[1], 3) == 0.533
@@ -211,39 +219,44 @@ ftext(0.03, 1.185, "† CWQ matched-pool LLM (full +0.32); MetaQA: 407 clean Qs 
       fontsize=5.9, color=MUTED, style="italic")
 
 # =============================================================================
-# Panel (b) -- GNN-RAG recomputation (own panel, unit = Hits@1 points)
+# Panel (b) -- GNN-RAG reader: one released dump, three scoring rules
 # =============================================================================
-ftext(0.03, 1.365, "(b) GNN-RAG recomputation (WebQSP)", fontsize=7.4, fontweight="bold")
-ftext(3.31, 1.365, "Hits@1 (points)", fontsize=6.2, color=MUTED,
+ftext(0.03, 1.35, "(b) GNN-RAG reader: scoring rules", fontsize=7.4, fontweight="bold")
+ftext(3.31, 1.35, "WebQSP (%)", fontsize=6.2, color=MUTED,
       style="italic", ha="right")
 
-ax2 = axes_in(0.86, 1.495, 2.40, 0.40)
-ax2.set_xlim(0, 106)
-ax2.set_ylim(-0.62, 1.62)
+ax2 = axes_in(0.90, 1.425, 2.35, 0.48)
+ax2.set_xlim(0, 112)
+ax2.set_ylim(-0.60, 3.35)
 ax2.set_axisbelow(True)
-for gx in (0, 20, 40, 60, 80):
+for gx in (0, 25, 50, 75, 100):
     ax2.axvline(gx, color=GRID, lw=0.6, zorder=0)
 for s in ("top", "right"):
     ax2.spines[s].set_visible(False)
 ax2.spines["left"].set_color(SPINE)
 ax2.spines["bottom"].set_color(SPINE)
-ax2.barh(1.0, GN_PUB, height=0.58, facecolor="#f2f4f7", edgecolor=MUTED,
-         linewidth=0.8, linestyle=(0, (3, 2)), zorder=2)
-ax2.barh(0.0, GN_FLOOR, height=0.58, color=FLOOR, edgecolor="none", zorder=2)
-ax2.barh(0.0, GN_RECOMP - GN_FLOOR, left=GN_FLOOR, height=0.58, color=BLUE,
-         edgecolor="none", zorder=2)
-ax2.text(GN_FLOOR / 2, 0.0, "floor 52.0 (88%)", ha="center", va="center",
-         fontsize=5.9, color="#2c3947", fontweight="bold", zorder=4)
-ax2.text(GN_RECOMP + 1.8, 0.0, f"{GN_RECOMP:.1f}", ha="left", va="center",
-         fontsize=6.8, color=BLUE, fontweight="bold", zorder=4)
-ax2.text(GN_PUB + 1.8, 1.0, f"{GN_PUB:.1f}", ha="left", va="center",
-         fontsize=6.8, color=INK, fontweight="bold", zorder=4)
-ax2.set_yticks([0, 1])
-ax2.set_yticklabels(["Recomputed", "Published"], fontsize=6.4, color=INK)
+
+b_data = [
+    (2.0, "List Hit", GN_HIT_LIST, GN_T2_LIST, BLUE),
+    (1.0, "1st-line", GN_HIT_1ST, GN_T2_1ST, BLUE),
+    (0.0, "Pool-1st", GN_HIT_POOL, None, GREEN),
+]
+for y, _lab, val, pub, col in b_data:
+    ax2.barh(y, val, height=0.66, color=col, alpha=0.90, edgecolor="none", zorder=3)
+    if pub is not None:
+        ax2.plot([pub], [y], marker="D", ms=4.6, mfc="white", mec=INK, mew=0.9, zorder=6)
+    ax2.text(val + 3.4, y, f"{val:.2f}", ha="left", va="center",
+             fontsize=6.5, color=col, fontweight="bold", zorder=5)
+
+ax2.set_yticks([0, 1, 2])
+ax2.set_yticklabels(["Pool-1st", "1st-line", "List Hit"], fontsize=6.4, color=INK)
 ax2.tick_params(axis="y", length=0, pad=3)
-ax2.set_xticks([0, 20, 40, 60, 80])
+ax2.set_xticks([0, 25, 50, 75, 100])
 ax2.tick_params(axis="x", labelsize=6.2, labelcolor=BODY, length=2.2, width=0.7,
                 color=SPINE, pad=1.5)
+
+ax2.text(2.5, 2.95, r"$\diamond$ pub. 85.7/80.6; list-1st gap = 5.10 pt",
+         ha="left", va="center", fontsize=6.0, color=BODY, zorder=7)
 
 ftext(0.03, 2.105, "MetaQA-3hop lookup: Mem 27.0 of 0.556 (decomposition in Fig. 2).",
       fontsize=6.1, color=MUTED, style="italic")

@@ -1,0 +1,251 @@
+{
+  "source_repo": "https://github.com/cmavro/GNN-RAG",
+  "reader_model_from_args_txt": "rmanluo/RoG (7B fine-tuned LLaMA2 RoG reader)",
+  "scoring_script": "llm/src/qa_prediction/evaluate_results.py (verbatim normalize/match/eval_*)",
+  "configs": {
+    "webqsp_base": {
+      "label": "Gnn-Rag (base, WebQSP)",
+      "dataset": "webqsp",
+      "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
+      "verified_from_predictions_jsonl": true,
+      "predictions_blob_sha1": "6969c414de2d93fdee14ab6f0d8514e68a2b3911",
+      "n": 1628,
+      "recomputed_pct": {
+        "Accuracy": 73.76651533728501,
+        "Hit": 85.68796068796068,
+        "H@1": 80.58968058968058,
+        "F1": 71.28257365406769,
+        "Precision": 77.18506449319466,
+        "Recall": 73.76651533728501
+      },
+      "official_eval_result_txt_pct": {
+        "Accuracy": 73.76651533728501,
+        "Hit": 85.68796068796068,
+        "H@1": 80.58968058968058,
+        "F1": 71.28257365406769,
+        "Precision": 77.18506449319466,
+        "Recall": 73.76651533728501
+      },
+      "max_abs_diff_vs_official_eval_txt": 0.0,
+      "det_rows_matched_flags_and_f1": 1628,
+      "published_ref_pct": {
+        "Hit": 85.7,
+        "H@1": 80.6,
+        "F1": 71.3
+      },
+      "published_source": "Findings of ACL 2025 Table 1 (Hit,F1) and Table 4 default GNN row (Hit,H@1,F1)",
+      "hit_minus_h1_pt": 5.0982800982800995,
+      "first_line_exact_norm_em_pct": 80.34398034398035,
+      "hit1_substring_minus_exact_em_pt": 0.24570024570023463,
+      "abs_diff_vs_published_pt": {
+        "Hit": -0.012039312039320293,
+        "H@1": -0.010319410319411304,
+        "F1": -0.017426345932307186
+      }
+    },
+    "webqsp_ra": {
+      "label": "Gnn-Rag+RA (WebQSP)",
+      "dataset": "webqsp",
+      "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
+      "verified_from_predictions_jsonl": true,
+      "predictions_blob_sha1": "9d06ed25e3e66084da535c1ccb097ec02639087a",
+      "n": 1628,
+      "recomputed_pct": {
+        "Accuracy": 82.9532337788689,
+        "Hit": 90.72481572481573,
+        "H@1": 82.8009828009828,
+        "F1": 73.4900197824918,
+        "Precision": 73.23341722290509,
+        "Recall": 82.9532337788689
+      },
+      "official_eval_result_txt_pct": {
+        "Accuracy": 82.9532337788689,
+        "Hit": 90.72481572481573,
+        "H@1": 82.8009828009828,
+        "F1": 73.4900197824918,
+        "Precision": 73.23341722290509,
+        "Recall": 82.9532337788689
+      },
+      "max_abs_diff_vs_official_eval_txt": 0.0,
+      "det_rows_matched_flags_and_f1": 1628,
+      "published_ref_pct": {
+        "Hit": 90.7,
+        "F1": 73.5
+      },
+      "published_source": "Findings of ACL 2025 Table 1 (Hit,F1); H@1 not printed in Table 1 (H@1 recompute matches official eval_result.txt Hit1)",
+      "hit_minus_h1_pt": 7.923832923832933,
+      "first_line_exact_norm_em_pct": 82.30958230958231,
+      "hit1_substring_minus_exact_em_pt": 0.4914004914004835,
+      "abs_diff_vs_published_pt": {
+        "Hit": 0.02481572481572414,
+        "F1": -0.00998021750820044
+      }
+    },
+    "cwq_base": {
+      "label": "Gnn-Rag (base, CWQ)",
+      "dataset": "cwq",
+      "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
+      "verified_from_predictions_jsonl": true,
+      "predictions_blob_sha1": "097df515e08cd1943dad950e252e0f73596e4c1c",
+      "n": 3531,
+      "recomputed_pct": {
+        "Accuracy": 62.76966324662397,
+        "Hit": 66.80826961200793,
+        "H@1": 61.73888416879071,
+        "F1": 59.42654256015807,
+        "Precision": 60.54345624327585,
+        "Recall": 62.76966324662397
+      },
+      "official_eval_result_txt_pct": {
+        "Accuracy": 62.76966324662397,
+        "Hit": 66.80826961200793,
+        "H@1": 61.73888416879071,
+        "F1": 59.42654256015807,
+        "Precision": 60.54345624327585,
+        "Recall": 62.76966324662397
+      },
+      "max_abs_diff_vs_official_eval_txt": 0.0,
+      "det_rows_matched_flags_and_f1": 3531,
+      "published_ref_pct": {
+        "Hit": 66.8,
+        "H@1": 61.7,
+        "F1": 59.4
+      },
+      "published_source": "Findings of ACL 2025 Table 1 (Hit,F1) and Table 4 default GNN row (Hit,H@1,F1)",
+      "hit_minus_h1_pt": 5.069385443217222,
+      "first_line_exact_norm_em_pct": 61.59728122344945,
+      "hit1_substring_minus_exact_em_pt": 0.14160294534126194,
+      "abs_diff_vs_published_pt": {
+        "Hit": 0.008269612007936189,
+        "H@1": 0.038884168790708884,
+        "F1": 0.026542560158070216
+      }
+    },
+    "cwq_ra": {
+      "label": "Gnn-Rag+RA (CWQ)",
+      "dataset": "cwq",
+      "mode": "predictions.jsonl (git-blob SHA-1 verified) + official evaluate_results.py",
+      "verified_from_predictions_jsonl": true,
+      "predictions_blob_sha1": "6eed5b412758227de05646307c6e3e102bcb76e8",
+      "n": 3531,
+      "recomputed_pct": {
+        "Accuracy": 65.00780922839806,
+        "Hit": 68.64910790144435,
+        "H@1": 62.786745964316054,
+        "F1": 60.448091645187766,
+        "Precision": 60.49905897458652,
+        "Recall": 65.00780922839806
+      },
+      "official_eval_result_txt_pct": {
+        "Accuracy": 65.00780922839806,
+        "Hit": 68.64910790144435,
+        "H@1": 62.786745964316054,
+        "F1": 60.448091645187766,
+        "Precision": 60.49905897458652,
+        "Recall": 65.00780922839806
+      },
+      "max_abs_diff_vs_official_eval_txt": 0.0,
+      "det_rows_matched_flags_and_f1": 3531,
+      "published_ref_pct": {
+        "Hit": 68.7,
+        "F1": 60.4
+      },
+      "published_source": "Findings of ACL 2025 Table 1 (Hit,F1); H@1 recompute matches official eval_result.txt Hit1",
+      "hit_minus_h1_pt": 5.8623619371282985,
+      "first_line_exact_norm_em_pct": 62.36193712829227,
+      "hit1_substring_minus_exact_em_pt": 0.42480883602378583,
+      "abs_diff_vs_published_pt": {
+        "Hit": -0.05089209855565002,
+        "F1": 0.04809164518776754
+      }
+    }
+  },
+  "pool_projected_base": {
+    "webqsp": {
+      "all_released_pool_matched": {
+        "hit_pool_first": 0.6584766584766585,
+        "hit_pool_any": 0.730958230958231,
+        "in_pool_first": 0.7960687960687961,
+        "out_of_pool_first": 0.20393120393120392,
+        "cov": 0.7561425061425061,
+        "random_floor": 0.5212163156408841,
+        "mem": 0.46007371007371006,
+        "first_exact_norm_em": 0.8034398034398035,
+        "off_hit1_on_subset": 0.8058968058968059,
+        "off_hit_on_subset": 0.8568796068796068,
+        "n": 1628,
+        "pool_median": 3.0,
+        "pool_mean": 7.92997542997543,
+        "pool_max": 231,
+        "off_hit_pct": 85.68796068796068,
+        "off_h1_pct": 80.5896805896806
+      },
+      "panel_intersection": {
+        "hit_pool_first": 0.6588813767670559,
+        "hit_pool_any": 0.7314074984634297,
+        "in_pool_first": 0.7959434542102028,
+        "out_of_pool_first": 0.20405654578979718,
+        "cov": 0.7566072526121697,
+        "random_floor": 0.5215366698607002,
+        "mem": 0.4603564843269822,
+        "first_exact_norm_em": 0.8039336201598033,
+        "off_hit1_on_subset": 0.8063921327596804,
+        "off_hit_on_subset": 0.8574062692071297,
+        "n": 1627,
+        "pool_median": 3.0,
+        "pool_mean": 7.933620159803319,
+        "pool_max": 231,
+        "off_hit_pct": 85.74062692071297,
+        "off_h1_pct": 80.63921327596803
+      }
+    },
+    "cwq": {
+      "all_released_pool_matched": {
+        "hit_pool_first": 0.5029736618521665,
+        "hit_pool_any": 0.5590484282073067,
+        "in_pool_first": 0.6913055791560464,
+        "out_of_pool_first": 0.30869442084395354,
+        "cov": 0.7176437269895214,
+        "random_floor": 0.46906800292647005,
+        "mem": 0.34749362786745963,
+        "first_exact_norm_em": 0.6159728122344945,
+        "off_hit1_on_subset": 0.6173888416879071,
+        "off_hit_on_subset": 0.6680826961200793,
+        "n": 3531,
+        "pool_median": 2.0,
+        "pool_mean": 7.861229113565562,
+        "pool_max": 425,
+        "off_hit_pct": 66.80826961200793,
+        "off_h1_pct": 61.73888416879071
+      },
+      "panel_intersection": {
+        "hit_pool_first": 0.5045454545454545,
+        "hit_pool_any": 0.5607954545454545,
+        "in_pool_first": 0.6934659090909091,
+        "out_of_pool_first": 0.3065340909090909,
+        "cov": 0.7198863636363636,
+        "random_floor": 0.47053384043561525,
+        "mem": 0.34857954545454545,
+        "first_exact_norm_em": 0.615625,
+        "off_hit1_on_subset": 0.6170454545454546,
+        "off_hit_on_subset": 0.6676136363636364,
+        "n": 3520,
+        "pool_median": 2.0,
+        "pool_mean": 7.867045454545455,
+        "pool_max": 425,
+        "off_hit_pct": 66.76136363636364,
+        "off_h1_pct": 61.70454545454545
+      }
+    }
+  },
+  "notes": [
+    "In Findings of ACL 2025 Table 1, GNN-RAG uses 7B fine-tuned Llama2/RoG readers (Table 5 separately reports zero-training LLM backbones such as ChatGPT at 85.3 WebQSP / 64.1 CWQ Hit with GNN-RAG).",
+    "In official evaluate_results.py, Accuracy is mean gold substring recall over all output lines (not Hits@1); Hit is any gold substring in all lines joined; Hit1 (Table 2 H@1) is gold substring in the first line only.",
+    "In pool-projected metrics, a hit requires the first non-empty predicted line to be a member of BOTH the released GNN pool names and the gold names (exact string match); out-of-pool answers are misses, so hit <= coverage on every question."
+  ],
+  "findings_acl2025_table5_chatgpt_plus_gnnrag_hit": {
+    "WebQSP": 85.3,
+    "CWQ": 64.1
+  },
+  "findings_acl2025_doi": "10.18653/v1/2025.findings-acl.856"
+}

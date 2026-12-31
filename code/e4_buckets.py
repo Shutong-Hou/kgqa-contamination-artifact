@@ -84,7 +84,11 @@ def llm_recs_webqsp(model, k):
 
 
 def ext_recs(path, pool_map, freq, etrain):
-    """External system joined to the panel pool: pred given, pool/cov/mem computed."""
+    """External reader joined to the shared panel pool.
+
+    Pool rule (Section 3 Scope): a prediction counts as a hit iff it is a member
+    of the stated pool cs AND in gold g; out-of-pool strings are scored as misses
+    (abstention), so hit => cov holds on every question."""
     out = []
     n_out_of_pool = 0
     for line in open(path, encoding="utf-8"):
@@ -96,7 +100,8 @@ def ext_recs(path, pool_map, freq, etrain):
         pred = r["pred"]
         g = pm["gold"]
         cs = set(pm["pool"])
-        if pred not in cs:
+        in_pool = pred in cs
+        if not in_pool:
             n_out_of_pool += 1
         best = None
         for e in cs:
@@ -104,59 +109,66 @@ def ext_recs(path, pool_map, freq, etrain):
                 kk = (-freq.get(e, 0), e)
                 if best is None or kk < best:
                     best = kk
-        out.append({"id": qid, "gold": g, "hit": bool(pred in g),
+        out.append({"id": qid, "gold": g,
+                    "hit": bool(in_pool and pred in g),
                     "cov": bool(g & cs), "mem": bool(best and best[1] in g),
-                    "out_of_pool": pred not in cs})
+                    "out_of_pool": not in_pool})
     out[-1]["_n_out"] = n_out_of_pool  # stash on last record for reporting
     return out
 
 
 def gnnrag_recs(ds, pool_map, freq, etrain):
-    """Official GNN-RAG full-system predictions (rearev-sbert) joined to their own
-    released candidate pools (local gnnrag_{ds}_test.jsonl, cand = GNN answer nodes).
+    """Official GNN-RAG reader predictions (rearev-sbert release, RoG-7B reader)
+    evaluated on GNN-RAG's own released candidate pools (cand = GNN answer nodes;
+    CWQ pool file built from the release's test.info + entities_names.json).
 
-    Primary hit = FIRST predicted line in gold (selection convention, comparable to
-    top-1 systems); their published any-line convention is reported separately via
-    the per-record 'hit_any' flag. Out-of-pool predictions disclosed."""
+    Pool rule: primary hit = first non-empty predicted line belongs to BOTH the
+    pool name set cs and gold g (out-of-pool predictions are misses), so hit => cov
+    on every question. Frequency lookup and coverage use the same pool cs.
+    Single source of truth used by both e4_buckets.py and eval_scores.py."""
     pdir = RES / "e4_external"
     preds = {str(r["id"]): r for r in
              (json.loads(l) for l in open(pdir / f"gnnrag_{ds}_predictions.jsonl",
                                           encoding="utf-8") if l.strip())}
+    pool_file = (REF / "gnnrag_webqsp_test.jsonl") if ds == "webqsp" else (
+        pdir / "gnnrag_cwq_test.jsonl")
     pools = {str(r["id"]): r for r in
-             (json.loads(l) for l in open(REF / f"gnnrag_{ds}_test.jsonl",
-                                          encoding="utf-8") if l.strip())}
+             (json.loads(l) for l in open(pool_file, encoding="utf-8") if l.strip())}
     out = []
-    n_out = n_any = 0
+    n_out = n_any_pool = 0
+    psizes = []
     for qid, pm in pool_map.items():
         pr = preds[qid]
         cand = pools[qid]["cand"]
-        cand_names = []
-        for c in cand:
-            nm = c[1] if len(c) > 1 and isinstance(c[1], str) else None
-            if nm:
-                cand_names.append(nm)
+        cand_names = [c[1] for c in cand if len(c) > 1 and isinstance(c[1], str)]
         cs = set(cand_names)
+        psizes.append(len(cs))
         g = pm["gold"]
         lines = [s.strip() for s in str(pr["prediction"]).splitlines() if s.strip()]
         first = lines[0] if lines else None
-        first_in = first in g
-        if not first_in:
-            first_in = first is not None and first.lower() in {x.lower() for x in g}
-        hit_any = any(s in g or s.lower() in {x.lower() for x in g} for s in lines)
-        n_any += hit_any
-        if first is None or first not in cs:
+        in_pool = first is not None and first in cs
+        if not in_pool:
             n_out += 1
+        any_pool = any(s in cs and s in g for s in lines)
+        n_any_pool += any_pool
         best = None
         for e in cs:
             if e in etrain:
                 kk = (-freq.get(e, 0), e)
                 if best is None or kk < best:
                     best = kk
-        out.append({"id": qid, "gold": g, "hit": bool(first_in),
-                    "hit_any": bool(hit_any), "cov": bool(g & cs),
-                    "mem": bool(best and best[1] in g), "out_of_pool": first not in cs})
+        out.append({"id": qid, "gold": g,
+                    "hit": bool(in_pool and first in g),
+                    "hit_any_pool": bool(any_pool), "cov": bool(g & cs),
+                    "mem": bool(best and best[1] in g), "out_of_pool": not in_pool})
     out[-1]["_n_out"] = n_out
-    out[-1]["_n_any"] = n_any
+    out[-1]["_n_any_pool"] = n_any_pool
+    out[-1]["_pool_stats"] = {
+        "pool_median": float(sorted(psizes)[len(psizes) // 2]),
+        "pool_mean": sum(psizes) / len(psizes),
+        "pool_max": int(max(psizes)),
+        "n": len(out),
+    }
     return out
 
 
@@ -253,10 +265,13 @@ def main() -> int:
     gnn = gnnrag_recs("webqsp", pool_map, freq, etrain)
     assert [x["id"] for x in gnn] == ids0, "gnnrag webqsp join"
     n_out = gnn[-1].pop("_n_out")
-    n_any = gnn[-1].pop("_n_any")
+    n_any_pool = gnn[-1].pop("_n_any_pool")
+    pst = gnn[-1].pop("_pool_stats")
     ext_out["GNN-RAG (official, own pool)"] = {
-        "n_out_of_pool": n_out, "n_any_hit": n_any,
-        "any_hit_rate": n_any / len(gnn)}
+        "n_out_of_pool": n_out, "out_of_pool_rate": n_out / len(gnn),
+        "any_pool_hit": n_any_pool, "any_pool_hit_rate": n_any_pool / len(gnn),
+        "pool_first_hit_rate": sum(r["hit"] for r in gnn) / len(gnn),
+        **pst}
     recs["GNN-RAG-official"] = gnn
     tags_ext = list(recs)
 
@@ -310,43 +325,25 @@ def main() -> int:
             recs_c[f"{m}-{v}"] = A.records_llm(m, "cwq", k)
     for k, v in ((None, "R1"), (50, "R2")):
         recs_c[f"indomain_0.19B-{v}"] = A.records_ind("cwq", k)
-    # official GNN-RAG on its own released pool (CWQ)
+    # official GNN-RAG on its own released pool (CWQ) -- shared helper
     ids_c = [r["id"] for r in recs_c["indomain_0.19B-R1"]]
     pool_map_c = {}
     for r in json.load(open(REF / "_cwq_test_pool.json", encoding="utf-8")):
         pool_map_c[str(r["id"])] = {"gold": set(r["gold"])}
-    gnn_c = []
-    preds_c = {str(r["id"]): r for r in
-               (json.loads(l) for l in open(RES / "e4_external" /
-                                            "gnnrag_cwq_predictions.jsonl",
-                                            encoding="utf-8") if l.strip())}
-    pools_c = {str(r["id"]): r for r in
-               (json.loads(l) for l in open(RES / "e4_external" /
-                                            "gnnrag_cwq_test.jsonl",
-                                            encoding="utf-8") if l.strip())}
-    n_out_c = 0
-    for qid in ids_c:
-        pr = preds_c[qid]
-        cand = pools_c[qid]["cand"]
-        cand_names = [c[1] for c in cand if len(c) > 1 and isinstance(c[1], str)]
-        cs = set(cand_names)
-        g = pool_map_c[qid]["gold"]
-        lines = [s.strip() for s in str(pr["prediction"]).splitlines() if s.strip()]
-        first = lines[0] if lines else None
-        first_in = first in g or (first is not None and
-                                  first.lower() in {x.lower() for x in g})
-        if first is None or first not in cs:
-            n_out_c += 1
-        best = None
-        for e in cs:
-            if e in etrain_c:
-                kk = (-freq_c.get(e, 0), e)
-                if best is None or kk < best:
-                    best = kk
-        gnn_c.append({"id": qid, "gold": g, "hit": bool(first_in),
-                      "cov": bool(g & cs), "mem": bool(best and best[1] in g)})
+    gnn_c = gnnrag_recs("cwq", pool_map_c, freq_c, etrain_c)
+    n_out_c = gnn_c[-1].pop("_n_out")
+    gnn_c[-1].pop("_n_any_pool")
+    pst_c = gnn_c[-1].pop("_pool_stats")
     recs_c["GNN-RAG-official"] = gnn_c
-    res["cwq_gnnrag"] = {"n_out_of_pool": n_out_c}
+    res["cwq_gnnrag"] = {"n_out_of_pool": n_out_c, "n": len(gnn_c),
+                         "out_of_pool_rate": n_out_c / len(gnn_c),
+                         "pool_first_hit_rate": sum(r["hit"] for r in gnn_c) / len(gnn_c),
+                         **pst_c}
+    for t in recs_c:
+        assert [r["id"] for r in recs_c[t]] == ids_c, t
+    for t in list(recs) + list(recs_c):
+        rr = recs[t] if t in recs else recs_c[t]
+        assert all(r["hit"] <= r["cov"] for r in rr), f"hit>cov in {t}"
     ids_c = [r["id"] for r in recs_c["indomain_0.19B-R1"]]
     for t in recs_c:
         assert [r["id"] for r in recs_c[t]] == ids_c, t

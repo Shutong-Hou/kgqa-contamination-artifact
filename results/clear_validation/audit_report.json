@@ -1,6 +1,6 @@
 {
- "passed": 99,
- "total": 99,
+ "passed": 208,
+ "total": 208,
  "checks": [
   {
    "ok": true,
@@ -124,6 +124,18 @@
   },
   {
    "ok": true,
+   "msg": "all external leaderboard rows satisfy Hits@1 <= c, 0 <= r_all <= 1, 0 <= r* <= 1"
+  },
+  {
+   "ok": true,
+   "msg": "all 6 ext-* pool-projected Hits@1 and c independently recomputed from raw JSONL"
+  },
+  {
+   "ok": true,
+   "msg": "GNN-RAG panel Hits@1 and c independently recomputed on GNN pool (out-of-pool = miss)"
+  },
+  {
+   "ok": true,
    "msg": "internal 8-system CWQ clean rank matches paper (Q2.5-R2 1, Q3-R2 2, 0.19B 6-7)"
   },
   {
@@ -188,6 +200,10 @@
   },
   {
    "ok": true,
+   "msg": "artifact ships the appendix table generators"
+  },
+  {
+   "ok": true,
    "msg": "all cite keys defined (missing: [])"
   },
   {
@@ -212,7 +228,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains +0.191"
+   "msg": "main tex contains +0.218"
   },
   {
    "ok": true,
@@ -256,7 +272,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token retrieval-augmentedgeneration,LLM-as-judgeassessment"
+   "msg": "main tex contains framework/theory token silentlymixesthreeingredients"
   },
   {
    "ok": true,
@@ -264,7 +280,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token Clean-residueandorder-averagingproperties"
+   "msg": "main tex contains framework/theory token clean-residueandorder-averagingproperties"
   },
   {
    "ok": true,
@@ -280,7 +296,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token EvaluationbiasesintheLLMera"
+   "msg": "main tex contains framework/theory token IRandLLMevaluationbiases"
   },
   {
    "ok": true,
@@ -288,15 +304,271 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token anonymizedcompanionsubmission"
-  },
-  {
-   "ok": true,
    "msg": "main tex contains framework/theory token PoolmismatchonCWQ"
   },
   {
    "ok": true,
-   "msg": "main tex abstract has LLM-era opening"
+   "msg": "main tex contains framework/theory token GPT-2-124M"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains framework/theory token $\\Delta_{BC}=22.77$and$26.68$pt"
+  },
+  {
+   "ok": true,
+   "msg": "SIGIR 2027 Generative AI Disclosure section present"
+  },
+  {
+   "ok": true,
+   "msg": "CWQ top-10 range is the recomputed 25--41% at R1 (no stale 24--41)"
+  },
+  {
+   "ok": true,
+   "msg": "bucket fit described as hop count and question length (pool splits not in fit)"
+  },
+  {
+   "ok": true,
+   "msg": "tie sentence scoped to the 8-system WebQSP panel"
+  },
+  {
+   "ok": true,
+   "msg": "track pairing: abstract sample track (27.0/97.4/99.95), intro full-test track (97.1/99.8)"
+  },
+  {
+   "ok": true,
+   "msg": "all 0.270 mentions are anchored to published s2000/sample track"
+  },
+  {
+   "ok": true,
+   "msg": "all 0.290 mentions anchored to full-test/pool-100 track"
+  },
+  {
+   "ok": true,
+   "msg": "CWQ Delta tau pairing: +0.323 full 8-system panel vs +0.533 matched-pool 6-LLM panel"
+  },
+  {
+   "ok": true,
+   "msg": "local WebQSP GNN-RAG predictions.jsonl matches pinned upstream git blob SHA-1"
+  },
+  {
+   "ok": true,
+   "msg": "independent official-scorer recompute of GNN-RAG WebQSP predictions reproduces Hit=85.6880 H@1=80.5897"
+  },
+  {
+   "ok": true,
+   "msg": "all 4 released GNN-RAG predictions.jsonl verified from raw files (<1e-9 vs eval_result.txt, 100% det flags)"
+  },
+  {
+   "ok": true,
+   "msg": "base GNN-RAG recomputed Hit/H@1/F1 round to Findings Table 1/4 on 6/6 cells"
+  },
+  {
+   "ok": true,
+   "msg": "GNN-RAG verification JSON panel pool hits match external leaderboards"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports verified GNN-RAG value 85.69"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports verified GNN-RAG value 80.59"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports verified GNN-RAG value 5.10"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports verified GNN-RAG value 65.85"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports verified GNN-RAG value 50.30"
+  },
+  {
+   "ok": true,
+   "msg": "stale false 87.9/59.2 pair absent from main tex"
+  },
+  {
+   "ok": true,
+   "msg": "stale buggy external Delta tau values (-0.262, -0.104, +0.192) absent from main tex"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains recomputed webqsp_14sys Delta tau = -0.105"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains recomputed webqsp_15sys Delta tau = -0.323"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains recomputed cwq_9sys Delta tau = -0.030"
+  },
+  {
+   "ok": true,
+   "msg": "Crossref/ACL-verified bibliography entries (GNN-RAG Findings 2025, ProgRAG AAAI 2026, Lewis EACL 2021)"
+  },
+  {
+   "ok": true,
+   "msg": "abstract and intro contain no causal/prove strong words"
+  },
+  {
+   "ok": true,
+   "msg": "prominent bold pool/budget non-comparability rules present in Sec. 3 and Sec. 6"
+  },
+  {
+   "ok": true,
+   "msg": "B2 fixed-pool 5.53pt primary estimate and Delta_BC not pure-causal stated"
+  },
+  {
+   "ok": true,
+   "msg": "r=-0.97 scoped as descriptive n=3 trend, not a law"
+  },
+  {
+   "ok": true,
+   "msg": "GNN-RAG marked recomputed and ProgRAG marked reported, not recomputed"
+  },
+  {
+   "ok": true,
+   "msg": "Limitations explicitly defer 7B three-arm, new-benchmark full CLEAR, and familiarity-source split"
+  },
+  {
+   "ok": true,
+   "msg": "exactly 'exactly recomputable' (lowercase, space) count == 3 (abstract/intro/\u00a73)"
+  },
+  {
+   "ok": true,
+   "msg": "zero banned adjectives (shockingly/critically/strikingly/remarkably)"
+  },
+  {
+   "ok": true,
+   "msg": "abstract is self-contained background-first declarative prose (no question opener)"
+  },
+  {
+   "ok": true,
+   "msg": "abstract covers background, pain, method, results, and CLEAR meaning"
+  },
+  {
+   "ok": true,
+   "msg": "intro RQ1-RQ3 framing and 4 Crossref-verified SIGIR references present"
+  },
+  {
+   "ok": true,
+   "msg": "GPT-2 DID csv/summary has 5 arms x 3 seeds (15 rows)"
+  },
+  {
+   "ok": true,
+   "msg": "GPT-2 did_summary and 3seed_summary agree (<1e-9)"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 GPT-2 cell matches 3-seed summary: $19.96\\pm2.67$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 GPT-2 cell matches 3-seed summary: $\\mathbf{-2.81\\pm0.81}$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 GPT-2 cell matches 3-seed summary: $5.40\\pm1.04$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 GPT-2 cell matches 3-seed summary: $-4.27\\pm0.87$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 GPT-2 cell matches 3-seed summary: $8.82\\pm1.84$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has cross-architecture transferability defense sentence"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has no stale GPT-2 single-seed claim: single-seedGPT-2"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has no stale GPT-2 single-seed claim: post hoc, single seed"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has no stale GPT-2 single-seed claim: not a seed-variance confirmation"
+  },
+  {
+   "ok": true,
+   "msg": "main tex has no stale GPT-2 single-seed claim: $18.30$"
+  },
+  {
+   "ok": true,
+   "msg": "Qwen DID csv/summary has 5 arms x 3 seeds (15 rows)"
+  },
+  {
+   "ok": true,
+   "msg": "Qwen did_summary and 3seed_summary agree (<1e-9)"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 Qwen cell matches 3-seed summary: $27.66\\pm2.93$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 Qwen cell matches 3-seed summary: $\\mathbf{0.98\\pm3.69}$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 Qwen cell matches 3-seed summary: $22.28\\pm1.87$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 Qwen cell matches 3-seed summary: $4.37\\pm4.11$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex Table 2 Qwen cell matches 3-seed summary: $23.20\\pm1.24$"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports the Qwen2.5-0.5B family and its panel Hits@1"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains revision token boundsthepopularitycomponent"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains revision token Thepreregverdictappliestotheseedmean"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains revision token smallestQwenC$-$Bcontrastis17.0pt"
+  },
+  {
+   "ok": true,
+   "msg": "main tex contains revision token boundedat$\\lesssim$13\\%"
+  },
+  {
+   "ok": true,
+   "msg": "popularity-control numbers match e2_popularity.json (main + Appendix E)"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary includes symbol reference table and GNN-RAG official verification table"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary (bibliography-free) contains no \\cite commands"
+  },
+  {
+   "ok": true,
+   "msg": "main tex reports MetaQA decontamination keeps 54/3,807 (1.4%)"
+  },
+  {
+   "ok": true,
+   "msg": "Table 1 MetaQA column matches full-test capacity recomputation"
   },
   {
    "ok": true,
@@ -308,7 +580,75 @@
   },
   {
    "ok": true,
-   "msg": "main PDF is 9 pages (got 9)"
+   "msg": "intro opens with declarative 27.0 half-score hook; abstract keeps mixture hook"
+  },
+  {
+   "ok": true,
+   "msg": "contributions are 3 elevated items (Theory / Empirics / Method)"
+  },
+  {
+   "ok": true,
+   "msg": "related work has 3 thematic blocks each ending with an explicit increment sentence"
+  },
+  {
+   "ok": true,
+   "msg": "sections 3-6 each end with one Takeaway sentence (4 total)"
+  },
+  {
+   "ok": true,
+   "msg": "Limitations opens with Scope and applicability incl. NQ-open and LongHop capacity"
+  },
+  {
+   "ok": true,
+   "msg": "CLEAR five-step procedure and field guide moved from main body to Appendix H"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary includes all new layered/audit tables (arms, prereg, clearfull, nc1, judgehits)"
+  },
+  {
+   "ok": true,
+   "msg": "verbatim LLM-as-judge prompt and decoding settings present in Appendix J"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary SHA-256 matches artifact plan/e4_prereg.md"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary SHA-256 matches artifact plan/bullet3_decontam_prereg.md"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary SHA-256 matches artifact plan/e2_prereg.md"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary SHA-256 matches artifact plan/e2shuffle_prereg.md"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary bucket note excludes pool splits from the 10-point fit"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary feature-row count and main-section cross-ref corrected"
+  },
+  {
+   "ok": true,
+   "msg": "generated moved tables carry exact audited values"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF content within 9 pages (references start p.9)"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF at most 10 pages incl. references (got 10)"
+  },
+  {
+   "ok": true,
+   "msg": "SIGIR desk-reject rule: no non-reference content (figures/tables/sections/disclosure) after page 9"
   },
   {
    "ok": true,
@@ -344,7 +684,39 @@
   },
   {
    "ok": true,
-   "msg": "supplementary PDF is 6 pages (got 6)"
+   "msg": "Fig 1 states 0.556 published pipeline score without mislabeling it SOTA"
+  },
+  {
+   "ok": true,
+   "msg": "Fig 1 has four dedicated story panels, new GNN-RAG scoring-rule bars, and explicit C1/C2/C3 blocks"
+  },
+  {
+   "ok": true,
+   "msg": "Fig 1 has no stale 87.9 or 59.2 text"
+  },
+  {
+   "ok": true,
+   "msg": "Fig 3 annotates benchmark Delta tau values and distinguishes WebQSP/CWQ slices"
+  },
+  {
+   "ok": true,
+   "msg": "Fig 2 decomposition figure states s2000 Mem 27.0 vs published 0.556 explicitly"
+  },
+  {
+   "ok": true,
+   "msg": "all six main tables T1-T6 are separate non-overlapping floats with tabular bodies"
+  },
+  {
+   "ok": true,
+   "msg": "T1 and T2 are separate table floats and T2 has complete five-arm body"
+  },
+  {
+   "ok": true,
+   "msg": "Table 6 caption matches its field-per-row schema body"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF page count in [8, 9] (got 9; online appendix has no venue page limit)"
   },
   {
    "ok": true,
@@ -380,11 +752,71 @@
   },
   {
    "ok": true,
+   "msg": "supplementary PDF contains gpt2replication(posthoc,threeseeds)"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains 13.09pt"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains qwen2.50.5breplication(posthoc,threeseeds)"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains quickreference"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains 85.69"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains 68.6491"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary PDF contains precisiondecomposition"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary compile log clean (no Overfull/Undefined)"
+  },
+  {
+   "ok": true,
+   "msg": "supplementary has zero lowercase undefined-reference warnings and no ??"
+  },
+  {
+   "ok": true,
+   "msg": "judgehits label present in supplementary .aux (float not swallowed by end-of-doc balance)"
+  },
+  {
+   "ok": true,
    "msg": "main compile log clean (negligible vbox: [])"
   },
   {
    "ok": true,
+   "msg": "main log has no undefined reference warnings (case-insensitive)"
+  },
+  {
+   "ok": true,
    "msg": "artifact leak scan clean (leaks: [])"
+  },
+  {
+   "ok": true,
+   "msg": "extended personal/institution/local-path leak scan clean (hits: [])"
+  },
+  {
+   "ok": true,
+   "msg": "artifact draft_sigir.tex and supplementary_sigir.tex are anonymized"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF metadata anonymous (Author=None)"
+  },
+  {
+   "ok": true,
+   "msg": "main PDF text anonymized with anonymous.4open link and GenAI tool disclosure intact"
   },
   {
    "ok": true,
@@ -393,6 +825,10 @@
   {
    "ok": true,
    "msg": "artifact has CLEAR_CARDS.md"
+  },
+  {
+   "ok": true,
+   "msg": "artifact GNN-RAG verification JSON matches project verified values"
   },
   {
    "ok": true,

@@ -75,7 +75,8 @@ for key, title in [("webqsp_15sys", "WebQSP, 15 systems"),
     L.append(r"\centering\scriptsize\setlength{\tabcolsep}{3pt}")
     L.append(r"\caption{CLEAR clean-residue leaderboard (%s; $n=%d$, clean=%d). "
              r"$r^*$ with 95\%% bootstrap CI, exposure gap $\Delta=r^{\exp}-r^*$, "
-             r"rank shift raw$\to$clean, and bootstrap rank CI.}"
+             r"rank shift raw$\to$clean, and rank CI. Hits@1 is pool-projected "
+             r"(out-of-pool $=0$) on $c$'s pool (\texttt{ext-*}: R1 pool; GNN-RAG: own GNN pool).}"
              % (title, d["n_q"], d["n_clean"]))
     L.append(r"\label{tab:ext_%s}" % key)
     L.append(r"\begin{tabular}{lcccccc}")

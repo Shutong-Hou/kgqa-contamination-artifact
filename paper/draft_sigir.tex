@@ -42,10 +42,7 @@ training-split overlap: deleting overlapping training items collapses WebQSP's
 Zero-training large language models (LLMs) instead gain 14--19 points from prior
 familiarity, of which at most 33--65\% is positional. Subtracting memorization
 helps rankings only when raw rankings are already wrong and pools differ: it
-hurts on WebQSP, helps on CWQ, and cannot recover missing candidates. GNN-RAG's
-published 87.9 on WebQSP recomputes from released pools to 59.2, of which 52.0
-is random
-guessing. We turn these findings into CLEAR, a zero-retraining report card that
+hurts on WebQSP, helps on CWQ, and cannot recover missing candidates. GNN-RAG's released reader reproduces published WebQSP scores under official rules, yet first-line scoring drops 5.10 points. We turn these findings into CLEAR, a zero-retraining report card that
 combines coverage, clean-question precision with rank intervals, and order
 averaging. It transfers to open-domain question answering and retrieval
 reranking, giving benchmark maintainers a concrete alternative to a single
@@ -103,8 +100,7 @@ from that of the model. Fine-tuned pipelines exploit training-split overlap.
 On WebQSP this gap is 23--29pt across five seeds, and removing overlapping
 training questions cuts it to 5.5pt with a decontaminated re-ranker and $\le0$pt
 when the whole pipeline is decontaminated, while removing the same number at
-random leaves 23.4pt. This is quasi-causal evidence from controlled retraining,
-not full randomization (\S\ref{sec:bullet3}). Zero-training large language
+random leaves 23.4pt. This is evidence from controlled retraining, not full randomization (\S\ref{sec:bullet3}). Zero-training large language
 models (LLMs) never see these training labels, yet gain 14--19pt on exposed
 questions from familiarity: world knowledge or pretraining text, with candidate
 position explaining at most 33--65\% of it and entity popularity at most
@@ -114,7 +110,7 @@ Table~\ref{tab:channels} contrasts the two channels at a glance (\S\ref{sec:meas
 \emph{For RQ2, we find a clear boundary: subtracting memory helps only where
 the raw leaderboard is already wrong and pools differ.} Across three benchmarks
 the gain from switching to \lcs{} rankings correlates descriptively with initial
-ranking error ($r=-0.97$; $-0.77$ over ten experiments sharing questions).
+ranking error ($r=-0.97$ over three benchmarks, descriptive only; $-0.78$ over ten experiments sharing questions).
 Correction is harmful on WebQSP ($\Delta\tau=-0.34$, $P=0.004$), helpful on CWQ
 ($+0.32$ full panel, $+0.53$ matched pools), and gives no leverage on MetaQA
 ($-0.05$). Within a single shared pool it changes nothing by construction (null
@@ -126,9 +122,7 @@ leaderboard (\S\ref{sec:e4}).
 corrected score.} \textsc{Clear} (CLEAR) packages three measurements on saved
 predictions: coverage conditioning, clean-subset precision with rank intervals,
 and averaging over shuffled candidate orders (\S\ref{sec:clear}). Applying the
-same decomposition to published numbers shows why this matters. GNN-RAG's
-published 87.9 on WebQSP recomputes from its released pools to 59.2, of which
-52.0 is random guessing inside small pools (\S\ref{sec:reread}).
+same decomposition to published numbers shows why this matters. GNN-RAG's released reader reproduces published WebQSP scores officially, yet drops from 85.69\% list Hit to 80.59\% H@1 on first lines alone (\S\ref{sec:reread}).
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -157,15 +151,16 @@ file bundled with the anonymized artifact.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig_pipeline.pdf}
-\Description{Four-panel summary: (a) forest plot of correction effect delta-tau with 95 percent confidence intervals for WebQSP, CWQ and MetaQA; (b) GNN-RAG WebQSP Hits@1 bars: published 87.9 versus recomputed 59.2 with random-pool floor 52.0 (88 percent); (c) RWKV7 three-arm DID bars with standard-deviation error bars: A 26.5, C 23.4, B2 5.5, B minus 0.95 points, with shaded preregistered 3-point band; (d) pipeline from per-question dumps through exact decomposition and two-channel audit to CLEAR blocks C1 coverage, C2 clean r-star with rank intervals, and C3 order averaging.}
-\caption{Audit verdicts and CLEAR. (a) Correction effect $\Delta\tau$ (95\%
-CI) against clean-selection truth (CWQ$\dagger$: matched-pool LLM panel, full
-panel $+0.32$; MetaQA: 407 clean questions, low power). (b) GNN-RAG WebQSP
-Hits@1: published $87.9$ versus recomputed $59.2$ (random floor $52.0$).
-(c) Three-arm WebQSP DID (five seeds, mean$\pm$SD): B removes overlap ($\le3$pt
-preregistered band), C removes equal size at random, B2 cleans only the verifier.
-(d) Audit-to-CLEAR on saved dumps, zero retraining: C1 reports $(c,r)$ apart, C2
-scores clean $r^*$ with rank intervals, C3 averages $K{=}3$ orders.}
+\Description{Four-panel summary: (a) forest plot of correction effect delta-tau with 95 percent confidence intervals for WebQSP, CWQ and MetaQA; (b) GNN-RAG WebQSP reader bars on one released predictions file under three scoring rules: official list Hit 85.69, official first-line H@1 80.59, and pool-projected first-line hit 65.85, with published values marked by diamonds; (c) RWKV7 three-arm DID bars with standard-deviation error bars: A 26.5, C 23.4, B2 5.5, B minus 0.95 points, with shaded preregistered 3-point band; (d) pipeline from per-question dumps through exact decomposition and two-channel audit to CLEAR blocks C1 coverage, C2 clean r-star with rank intervals, and C3 order averaging.}
+\caption{Audit verdicts and CLEAR ($\Delta\tau$: Kendall $\tau$-b change vs.\
+clean $r^*$; positive = helps). (a) Correction effect (95\% CI; $\dagger$CWQ:
+matched-pool, full 8-system $+0.32$; MetaQA: 407 clean). (b) GNN-RAG WebQSP
+reader ($n{=}1{,}628$): list \emph{Hit} (gold in any line), first-line \emph{H@1},
+and pool-projected first-line hit (in pool$\cap$gold, out-of-pool $=0$);
+diamonds: published $85.7$/$80.6$ (its Table~1/4). (c) WebQSP DID (calibrated
+exposed$-$clean gap, pt, 5 seeds): B drops overlap ($\le$3pt band), C random
+equal-size drop, B2 cleans verifier on fixed pools. (d) Audit-to-CLEAR on saved
+dumps: C1 gives $c$ and $r=\hits/c$, C2 clean $r^*$ intervals, C3 $K{=}3$ orders.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -196,7 +191,7 @@ multi-hop QA attribute failures along one stage at a time: retrieval versus
 reasoning \cite{prograg2026,factgap2026}, single-pass capacity \cite{fano2025},
 or dataset pitfalls \cite{kgragpitfalls2025}. The systems they evaluate span
 LLM graph reasoning and retrieval pipelines such as ToG \cite{tog2023}, PoG
-\cite{pog2024}, RoG \cite{rog2023}, GNN-RAG \cite{gnnrag2024}, and SubgraphRAG
+\cite{pog2024}, RoG \cite{rog2023}, GNN-RAG \cite{gnnrag2025}, and SubgraphRAG
 \cite{subgraphrag2024}, which form the audited population here.
 \emph{Our increment:} instead of counting errors at one stage, we decompose the
 score against a fixed lookup baseline and test when correcting scores improves
@@ -245,11 +240,11 @@ $r_{\mem}=\mem/c$. The \emph{random-within-pool floor} $f$ is the expected score
 of uniform random guessing from each pool, $f=\frac{1}{|Q|}\sum_q |G(q)\cap
 C(q)|/|C(q)|$ (Prop.~6b).
 
-\emph{Scope}: the decomposition applies to candidate-constrained systems
-($M(q)\in C(q)$). Free-generation outputs outside the pool are scored 0 and the
-out-of-candidate rate is reported. \lcs{} is a \emph{within-pool} measure: it
-quantifies selection under one fixed retrieval configuration. Neither $\mem$
-nor \lcs{} is comparable across retrievers or pool budgets.
+\emph{Scope}: for candidate-constrained systems ($M(q)\in C(q)$), out-of-pool
+generation scores 0 and is disclosed. \textbf{Pool and budget rule:} raw $\mem$
+is \textbf{never compared across pools or budgets}; cross-pool \lcs{}/\hits{}
+comparisons remain sensitive to pool easiness (\S\ref{sec:e4}), while within one
+shared pool \lcs{} and \hits{} give identical orders (NC1). Symbols: Appendix~A.
 
 \emph{Task-agnostic scope}: these definitions need only $(Q,G,C,M)$ and a
 frequency source, such as training gold here or corpus frequency elsewhere.
@@ -350,10 +345,10 @@ pool, not to retrieval quality in general.
 \subsection{Leakage capacity differs across benchmarks}
 \begin{table}[t]
 \centering
-\caption{Leakage capacity on full test sets ($^\dagger$RoG split / MetaQA original
-raw train file; pools at R1 = 100/200/100 candidates; $c_{\text{full}}$ is pool
-coverage before truncation; ``clean residue'' = questions with no train-answer
-overlap).}
+\caption{Leakage capacity on full test sets ($\rho$ train-gold overlap,
+$\kappa$ reachable overlap, $\mem$ lookup Hits@1; $^\dagger$RoG split / MetaQA
+raw train; R1 pools 100/200/100; $c_{\text{full}}$ untruncated coverage; clean
+residue: no train-gold overlap).}
 \label{tab:capacity}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -388,7 +383,7 @@ against random guessing: (covered precision on exposed minus clean) minus (the
 same difference for uniform random guesses from the pools), in points (pt).
 We call this difference-in-differences measure \emph{DID}. Pooling training
 answers removes the easy-pool explanation only partly, so controlled retraining
-below tests causality directly.
+below tests this with retraining.
 
 Without retraining, DIDs are 26.47$\pm$2.23pt on WebQSP (panel, 5 seeds:
 23.3--29.0), 39.6pt on CWQ ($z=19.6$), and 27.0pt on MetaQA's published pool
@@ -407,9 +402,9 @@ rules out the gap being explained by popularity or difficulty alone.
 
 \begin{table}[t]
 \centering
-\caption{Three-arm decontamination control on WebQSP (DID, pt, mean$\pm$std):
-RWKV7-0.19B (five seeds), GPT-2-124M and Qwen2.5-0.5B (post hoc, three seeds
-each; B2/C2: panel relation head + arm verifier).}
+\caption{Three-arm decontamination on WebQSP (DID: calibrated exposed$-$clean
+gap, pt, mean$\pm$std): RWKV7-0.19B (five seeds), GPT-2-124M and Qwen2.5-0.5B
+(post hoc, three seeds each; B2/C2: fixed panel head/pools, retrained verifier).}
 \label{tab:arms}
 \footnotesize
 \setlength{\tabcolsep}{1.5pt}
@@ -429,23 +424,21 @@ C2 & panel head + randomdrop verifier & $24.72\pm3.79$ & $8.82\pm1.84$ & $23.20\
 Band verdict: Arm B's gap is $-0.95\pm2.09$pt ($z$ 0.4--1.2, not significant),
 inside the preregistered $\le3$pt band. Decontamination removes the gap, whereas
 deleting the same amount at random does not (C stays at 23.38pt against A's
-26.47pt). Under the frozen rules the verdict is leakage exploitation. The net
-split-memory effect is $\Delta_{BC}=\text{gap}_A-\text{gap}_B=\text{DID}_{\text{adj}}=27.42$pt.
+26.47pt). Under the frozen rules the verdict is leakage exploitation. The observed A$-$B contrast is $\Delta_{BC}=\text{gap}_A-\text{gap}_B=27.42$pt.
 
 Arms B2 and C2 locate where this gap lives. We keep the candidate-generating
 stages (walker and relation head) fixed so candidate pools are identical, and
 retrain only the final re-ranker (verifier). Cleaning only the verifier (B2)
 already drops the gap from 26.5 to 5.5pt: about 79\% of the gap lives in
-selection rather than candidate retrieval. Comparing B2 with C2 isolates this
-selection effect, since both re-rankers see equal-size training lists and differ
-only in overlap removal.
+selection rather than candidate retrieval. Comparing B2 with C2 contrasts overlap removal against equal-size random removal on fixed pools.
 
 \emph{Training-composition disclosure and two bounds.} Decontamination removes
 more multi-relation questions than chance: the 1{,}261 kept questions yield
 3{,}466 feature rows against 7{,}219--9{,}721 under random deletion, so Arm B
-also makes retrieval harder. To avoid relying on Arm B alone, we report two
-numbers. Our primary estimate is the fixed-pool B2 result,
-\textbf{5.53pt (B2, confound-free)}, which sits in the prereg 3--10pt mixed band. Arm B's $\le0$pt is the strongest bound. After full
+also makes retrieval harder. Our primary estimate is the fixed-pool B2 result,
+\textbf{5.53pt (B2, fixed pools)} (prereg 3--10pt band); $\Delta_{BC}=27.42$pt is
+not pure-causal since training composition also shifts (B2 fixes pools only).
+Arm B's $\le0$pt is a bound. After full
 decontamination, exposed and clean hit rates no longer differ significantly
 (five-seed means 0.241 vs.\ 0.226; all per-seed $z$ tests ns).
 
@@ -529,7 +522,7 @@ prior roughly half driven by position.
 
 \begin{table}[t]
 \centering
-\caption{The two contamination channels.}
+\caption{Two contamination channels (DID in pt; $\Delta_{BC}$: A$-$B contrast; sizes are pool-specific).}
 \label{tab:channels}
 \footnotesize
 \renewcommand{\arraystretch}{1.08}
@@ -572,7 +565,7 @@ different pools (per-experiment residuals in Appendix~I).
 
 \begin{table*}[t]
 \centering
-\caption{Correction effect against clean-selection truth (J1/J2 both fail).}
+\caption{Correction effect vs.\ clean $r^*$ (answer-disjoint covered precision; Kendall $\tau$-b: $\tau_A$ raw Hits@1, $\tau_B$ LC-Score; $\Delta\tau=\tau_B-\tau_A>0$ = helps). J1/J2 both fail.}
 \label{tab:regime}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccc}
@@ -630,34 +623,35 @@ high $\mem$ caused by easy, smaller pools (smaller pools have higher $r^*$).
 $A$ and $B$ each get one pairwise ordering right and three wrong:
 $\Delta\tau\approx-0.05$.
 
-\paragraph{The pattern and its replication.} Across the three benchmarks,
-$\Delta\tau$ tracks $\tau_A$ ($r=-0.97$, $n{=}3$): correction helps where raw
-rankings are more wrong. Slicing benchmarks by hop count and question length adds
-seven ranking experiments (Figure~\ref{fig:regime}, squares), giving $r=-0.77$
-(slope $-0.51$) over ten points. Correction hurts on accurate slices (WebQSP
-hop-1 $\Delta\tau=-0.26$) and helps on polluted ones (CWQ hop-2 $+0.19$; per-bucket
-numbers in Appendix~I). We call this a \emph{three-regime pattern}, not a fitted
-law: three benchmarks are few, the ten experiments share questions, and bucket
-truths are noisy.
+\paragraph{The pattern and its replication.} Across three benchmarks
+($n{=}3$), $\Delta\tau$ correlates descriptively with $\tau_A$ ($r=-0.97$; a
+trend, not a law). Slicing benchmarks by hop count and question length adds
+seven experiments (Figure~\ref{fig:regime}, squares), giving $r=-0.78$ (slope
+$-0.48$) over ten shared-question points. Correction hurts on accurate slices
+(WebQSP hop-1 $-0.26$) and is mixed on CWQ slices (hop-2 $+0.08$; Appendix~I).
+We call this a \emph{three-regime pattern}, not a fitted law: three benchmarks
+are few, the ten experiments share questions, and bucket truths are noisy.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{fig2_regime.pdf}
 \Description{Scatter plot of correction effect Delta tau versus raw-ranking agreement tau_A for three benchmarks and seven within-benchmark buckets; the fitted line has a negative slope.}
-\caption{Correction effect $\Delta\tau=\tau_B-\tau_A$ (positive = helps) versus
-raw-ranking agreement $\tau_A$ (circles: benchmarks, widest 95\% CI over three
-bootstrap seeds, with $\Delta\tau$ annotated; open blue squares: WebQSP slices;
-filled blue squares: CWQ slices; dashed: least-squares fit over ten points).
-CWQ is the full 8-system panel ($+0.32$), unlike Figure~\ref{fig:pipeline}(a).}
+\caption{Correction effect $\Delta\tau=\tau_B-\tau_A$ vs.\ $\tau_A$ (Kendall
+$\tau$-b with clean $r^*$; $\tau_B$ LC-Score, $\tau_A$ raw Hits@1; $\Delta\tau>0$
+= helps; circles: benchmarks with widest 95\% CI; open blue squares: WebQSP
+slices on 8 internal systems; filled blue squares: CWQ slices on 9 systems with
+GNN-RAG; dashed: descriptive fit, not a law). Benchmark CWQ is the full 8-system
+panel ($+0.32$, exact $+0.323$), unlike matched-pool Fig.~\ref{fig:pipeline}(a) ($+0.533$).}
 \label{fig:regime}
 \end{figure}
 
 \paragraph{Robustness: external systems, power, truth definition.} Three checks
-bound how far this reading goes (Appendix~I). First, external systems preserve
-both directions. Six external reader prediction sets (14 WebQSP systems) give
-$\Delta\tau=-0.104$. Official GNN-RAG on its own pools gives $-0.262$ at 15
-WebQSP systems and $+0.192$ at 9 CWQ systems, with out-of-pool answers counted
-as misses. Second, clean subsets limit statistical precision. 95\% CI
+bound how far this reading goes (Appendix~I). First, external systems with out-of-pool answers scored 0 keep
+WebQSP negative ($\Delta\tau=-0.105$ at 14 systems on the shared R1 pool,
+$-0.323$ at 15 with GNN-RAG on its own pool) and give $-0.030$ at 9 CWQ systems
+(vs.\ $+0.323$ at 8 internal): GNN-RAG already leads raw and clean orders there
+($r^*=0.614$), while $r$ still gains $+0.248$ over raw Hits@1 ($+0.278$ over
+\lcs{}). Second, clean subsets limit statistical precision. 95\% CI
 half-widths around $\Delta\tau$ are $\pm0.16/\pm0.08/\pm0.07$. Pooling WebQSP and
 CWQ clean questions ($n=1{,}979$) gives a small non-significant gain
 ($\Delta\tau=+0.035$), as expected when mixing an accurate and a reversed
@@ -683,7 +677,7 @@ Hits@1 (12 wins, 2 ties, 1 loss) and than \lcs{} (13 wins, 2 ties, 0 losses).
 The division of labor is deliberate. \lcs{} remains a \emph{diagnostic}
 ($\mem,\kappa,\rho$, gap $\Delta$), while CLEAR separates diagnosis from ranking
 through three steps C1--C3 and a report card (Table~\ref{tab:clear}). CLEAR's
-gain over raw Hits@1 is largest where raw leaderboards mislead most (CWQ $+0.323$;
+gain over raw Hits@1 is largest where raw leaderboards mislead most (8-system CWQ $+0.323$;
 matched-pool $+0.533$) and smallest where they are accurate (WebQSP $+0.091$),
 with no benchmark-level drop. Five operating steps, field meanings, and code
 are in Appendix~H. Because CLEAR's fields depend only on pools, gold sets, and
@@ -699,7 +693,7 @@ WebQSP and 9-system CWQ panels, hop/length buckets, and pool splits), experiment
 share questions. We therefore compute CIs per experiment rather than treating
 wins as independent trials. Ranking by $r$ matches clean truth $r^*$ better than
 raw Hits@1 on 12 experiments (2 ties, 1 loss; mean $\Delta\tau=+0.107$) and better
-than \lcs{} on 13 (2 ties, 0 losses; mean $\Delta\tau=+0.191$; 1000 resamples
+than \lcs{} on 13 (2 ties, 0 losses; mean $\Delta\tau=+0.218$; 1000 resamples
 $\times$ 3 seeds).
 
 Per benchmark (Table~\ref{tab:clearbench}; $\tau_R$ ranks by $r$, and the last
@@ -715,7 +709,7 @@ closer to end-to-end truth there (Appendix~I), so stating the target comes first
 
 \begin{table}[t]
 \centering
-\caption{Benchmark-level agreement with clean-selection truth $r^*$ (8 systems):
+\caption{Benchmark-level agreement with clean $r^*$ (8 internal systems; $r^*$ = clean covered precision):
 $\tau_A$ ranks by raw Hits@1, $\tau_R$ by covered precision $r$, and
 $\Delta\tau_{R-A}=\tau_R-\tau_A$ (similarly $\Delta\tau_{R-B}$).}
 \label{tab:clearbench}
@@ -748,8 +742,8 @@ On inverted CWQ, clean $r^*$ puts qwen2.5-7b-R2 first ($r^*=0.368$, rank CI
 $[1,1]$) and qwen3-4b-R2 second ($0.304$, $[2,2]$). Both 0.19B systems move from
 raw ranks 1--2 down to 6--7 ($\Delta=0.37$--$0.40$ vs.\ 0.04--0.10 for LLMs):
 raw Hits@1 rewards training-answer exposure, whereas $r^*$ rewards generalizable
-selection. On 15-system WebQSP, \texttt{ext-BERT-plain} falls from rank 5 to 13
-($\Delta=0.28$) while GNN-RAG stays first ($[1,1]$). Rank intervals also report
+selection. On 15-system WebQSP, \texttt{ext-BERT-plain} falls from rank 9 to 13
+($\Delta=0.28$) while GNN-RAG stays first ($r^*=0.834$, $[1,1]$). Rank intervals also report
 ties honestly: on the 8-system WebQSP panel, the top two have $r^*=0.565$ and
 $0.559$ with identical rank CI $[1,2]$, so a strict \#1/\#2 split is not
 supported. Gaps smaller than the minimum detectable gap (7.6--7.9pt WebQSP,
@@ -809,9 +803,9 @@ the pipeline: decontamination retraining and dataset rebuilding change the model
 or benchmark, paraphrasing changes the questions, and a single adjusted score
 corrects at most one bias. CLEAR runs after the fact on saved dumps. When systems
 use pools of different sizes or contents, compare either on shared pools per
-budget or on $(c,r)$ and clean $r^*$ with rank intervals. Use \lcs{} only within
-one pool (Prop.~2, 5; the matched-pool CWQ comparison in \S\ref{sec:e4} is
-interpretable). Together, C1 handles coverage, C2 removes channel one on clean
+budget or on $(c,r)$ and clean $r^*$ with rank intervals. \textbf{Never compare raw $\mem$ across pools or budgets,
+and treat cross-pool \lcs{} comparisons as heuristic} (Prop.~2, 5; only within a
+shared pool do \lcs{} and Hits@1 provably give the same order). Together, C1 handles coverage, C2 removes channel one on clean
 questions, and C3 damps position effects; when clean samples are too small, the
 card falls back to $r$ with intervals. \emph{Takeaway:} state the target, report
 $(c,r)$ and clean $r^*$ with intervals, and average orders: a report card on
@@ -823,33 +817,37 @@ saved dumps, not one corrected scalar.
 We finally apply the framework to published scores from two widely cited KGQA
 systems. This illustrates RQ3 on reported numbers rather than new training runs.
 
-\paragraph{GNN-RAG (recomputed) \cite{gnnrag2024}.} GNN-RAG reports 87.9 WebQSP
-Hits@1 with its LLM reader. On its own released pools ($n=1{,}628$ questions),
-recomputing from released \texttt{predictions.jsonl} gives 59.2 Hits@1. Of these
-59.2 points, 52.0 (88\%) equal the expected score of random guessing inside
-those pools (\emph{random-within-pool floor} $f$). The pools are tiny: median
-size 3, mean 8.1, max 326, with coverage $c=0.756$. A frequency lookup even
-scores $-6.1$pt \emph{below} that random floor.
+\paragraph{GNN-RAG (recomputed from released predictions) \cite{gnnrag2025}.}
+Published GNN-RAG uses a 7B fine-tuned RoG reader and reports \emph{Hit} 85.7,
+F1 71.3 on WebQSP (CWQ 66.8/59.4; its Table~1) and \emph{H@1} 80.6 (CWQ 61.7;
+its Table~4). Its official scorer checks \emph{Hit} on any output line and
+\emph{H@1} on the first line only (gold substring after normalization), and
+labels mean gold recall ``Accuracy'' (73.77\%); untrained ChatGPT is a separate
+reader setting (its Table~5: 85.3 \emph{Hit}).
 
-The gap therefore comes from small pools and coverage, not memorization: about
-a quarter of questions have no gold in the pool at all. Under our scoring (first
-predicted line must be in gold and in the pool for pool-based credit), 20.4\% of
-its WebQSP answers fall outside its own pool, while 85.2\% of questions contain
-gold among \emph{some} predicted line. Adding GNN-RAG preserves both regime
-directions: $\Delta\tau=-0.262$ at 15 WebQSP systems and $+0.192$ at 9 CWQ systems.
+Recomputing all four released \texttt{predictions.jsonl} files (base/$+$RA on
+WebQSP/CWQ; all \texttt{rmanluo/RoG} in \texttt{args.txt}) with the verbatim
+scorer matches \texttt{eval\_result.txt} to $<10^{-9}$ and all released flags
+on 100\% of rows. Base recompute is 85.69/80.59/71.28 on WebQSP and
+66.81/61.74/59.43 on CWQ (every cell rounds to published base values); $+$RA
+is 90.72/82.80/73.49 and 68.65/62.79/60.45 (official file values, within 0.051pt of Table~1; Appendix~I). On identical outputs, list vs.\ first-line
+scoring alone shifts WebQSP by \textbf{5.10pt} (5.07--7.92pt across all four
+files). Requiring the first line in both GNN pool names and gold (out-of-pool
+$=0$) gives \textbf{65.85\%} (WebQSP, 20.39\% out-of-pool) and \textbf{50.30\%}
+(CWQ, 30.87\% out-of-pool): GNN pools are small (WebQSP median 3 names, $c=0.756$/$0.718$),
+random floors are 52.12\%/46.91\%, and $\mem$ scores 46.01\%/34.75\% (below
+chance, a pool property). Retriever top-1 (59.15\%) is retrieval-stage, not
+reader \emph{H@1}.
 
 \paragraph{ProgRAG (reported, not recomputed).} ProgRAG releases no per-question
 dumps and requires its exact LLM backends to re-run. We therefore use only
 published numbers and mark them \emph{reported, not recomputed}: $+2.8/+11.1$
-over RoG on WebQSP/CWQ (Gemma2-9B) and $+4.7/+10.7$ (GPT-4o-mini). Compared with
-the channel sizes we measured, its largest WebQSP gain ($+4.7$ with GPT-4o-mini;
-$+2.8$ with Gemma2-9B) is smaller than the LLM familiarity channel there
-(14--19pt) and about $1/6$ of the memorization channel ($\Delta_{BC}=27.42$pt).
-Its CWQ gain ($+11.1$) exceeds channel two (3.9--10.0) but is under a third of
-channel one (39.6). We do \emph{not} claim ProgRAG's gains come from leakage,
-because without per-question dumps that cannot be tested. We claim only that
-leaderboard differences of this size are smaller than the measured size of
-contamination.
+over RoG on WebQSP/CWQ (Gemma2-9B) and $+4.7/+10.7$ (GPT-4o-mini). Its WebQSP gains ($+4.7$ GPT-4o-mini, $+2.8$ Gemma2-9B)
+are smaller than channel two there (14--19pt) and about $1/6$ of channel one
+($\Delta_{BC}=27.42$pt); its CWQ gain ($+11.1$) exceeds channel two (3.9--10.0)
+but is under a third of channel one (39.6). We do \emph{not} claim ProgRAG's
+gains come from leakage, which public dumps cannot test; contamination size
+alone rivals or exceeds leaderboard margins.
 
 Headline scores reported without coverage and leakage metadata can mislead both
 absolute comparisons and relative system order. Selection-channel gains are
@@ -867,25 +865,21 @@ source. They do not apply to unconstrained open-ended generation without a
 bounded pool (out-of-pool predictions are already scored as misses and
 disclosed). Leakage capacity is not limited to multi-hop KGQA: answer overlap
 reaches $\rho=0.635$ on NaturalQuestions-open \cite{naturalquestions2019} and
-$\rho=0.946$ on 5--12-hop LongHop-KG (Appendix~I). Running the full CLEAR
-protocol on those tasks remains future work.
+$\rho=0.946$ on 5--12-hop LongHop-KG (Appendix~I). Full CLEAR protocol runs on those new benchmarks remain future work.
 
 \paragraph{Attribution and model breadth.} First, our retraining controls are
-quasi-causal, not full randomization, because decontamination also removes
-multi-relation questions. We therefore report both 5.53pt (B2 primary) and
-$\le0$pt (B bound). Three-arm retraining runs only on WebQSP: on MetaQA it would
+quasi-causal, not full randomization (B2 fixes pools only), so we report both
+5.53pt (B2 primary) and $\le0$pt (B bound). Three-arm retraining runs only on WebQSP: on MetaQA it would
 keep 54 of 3{,}807 train questions (1.4\%), which is too few to train. CWQ and
 MetaQA DIDs (39.6pt, 27.0pt) use one checkpoint each, so they come with a
 two-proportion $z$-test and no seed variance. CWQ's 0.19B checkpoint name is
 unrecorded, although its score 0.239--0.268 matches the published family.
-Second, fine-tuned tests cover three families (post-hoc 124M and 0.5B backbones,
-not 7B readers) and untrained tests cover three 3--7B LLMs (two from Qwen). These
+Second, fine-tuned tests cover three families (124M/0.5B post hoc; 7B reader three-arm runs are future work) and untrained tests cover three 3--7B LLMs (two from Qwen). These
 limits bound effect sizes more than direction: three-arm retraining points the
 same way in 3/3 seeds across families, and observational gaps on CWQ and MetaQA agree.
 
 \paragraph{Pools, channel definitions, and power.} Third, $c$ and every metric
-vector belong to one stated retriever configuration. $\mem$ and \lcs{} must never
-be compared across different pools (\S\ref{sec:clear}). Pool mismatch on CWQ is
+vector belong to one stated retriever configuration. $\mem$ is never compared across pools/budgets and cross-pool \lcs{} is heuristic (\S\ref{sec:clear}). Pool mismatch on CWQ is
 a concrete instance: the three LLMs share pools, but CWQ's 0.19B saved top-100
 lists differ (LLM R1 = 200), with pool mismatch on 3{,}214/3{,}520 questions at
 R1 and 812/3{,}520 at R2 (WebQSP pools match). Cross-system CWQ numbers are
@@ -894,7 +888,8 @@ the full-panel $+0.323$, so pool mismatch cannot explain the CWQ benefit away.
 
 For channel definitions, channel two is familiarity: world popularity is
 bounded at $\lesssim$13\% of it (\S\ref{sec:e2b}), while world knowledge and
-pretraining text exposure are not separated (never called split memory).
+pretraining text exposure are not separated (never split memory; separating
+them is future work).
 Position explains at most 33--65\% with a significant remainder. MetaQA's small
 clean subset (407) limits LLM-DID precision, so we exclude MetaQA from the
 familiarity claim. Finally, \lcs{} diagnoses memory but is not a stand-alone fix:
@@ -924,8 +919,8 @@ average over $K{=}3$ orders. Extending CLEAR to open-domain QA is the immediate
 next step. Until then, every candidate-based leaderboard should publish three
 inexpensive items alongside its scores: coverage $c$, leakage statistics
 ($\rho,\kappa,\mem$), and per-question predictions. Without them, cross-model
-scores compare different ceilings as if they measured one ability (our GNN-RAG
-and ProgRAG readings).
+scores compare different ceilings as if they measured one ability (GNN-RAG's 5.10pt
+rule gap; ProgRAG's missing dumps).
 
 \section*{Generative AI Disclosure}
 Kimi K3.2 Flash was used for language and format proofreading and translation
@@ -937,16 +932,16 @@ per-question dumps; the authors take full responsibility for the paper.
 
 % =====================================================================
 \begin{thebibliography}{39}
-\bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}. arXiv:2511.10240.
+\bibitem{prograg2026} Park et al. ProgRAG: Hallucination-Resistant Progressive Retrieval and Reasoning over Knowledge Graphs. \emph{AAAI 2026}, pp. 32674--32682. DOI:10.1609/aaai.v40i39.40545.
 \bibitem{rog2023} Luo et al. Reasoning on Graphs: Faithful and Interpretable Large Language Model Reasoning (RoG). \emph{ICLR 2024}. arXiv:2310.01061.
-\bibitem{gnnrag2024} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Large Language Model Reasoning. arXiv:2405.20139.
+\bibitem{gnnrag2025} Mavromatis and Karypis. GNN-RAG: Graph Neural Retrieval for Efficient Large Language Model Reasoning on Knowledge Graphs. \emph{Findings of ACL 2025}, pp. 16682--16699. DOI:10.18653/v1/2025.findings-acl.856.
 \bibitem{subgraphrag2024} Li, Miao, and Li. Simple Is Effective: The Roles of Graphs and Large Language Models in Knowledge-Graph-Based Retrieval-Augmented Generation (SubgraphRAG). \emph{ICLR 2025}. arXiv:2410.20724.
 \bibitem{tog2023} Sun et al. Think-on-Graph: Deep and Responsible Reasoning of Large Language Model on Knowledge Graph (ToG). \emph{ICLR 2024}. arXiv:2307.07697.
 \bibitem{pog2024} Chen et al. Plan-on-Graph: Self-Correcting Adaptive Planning of Large Language Model on Knowledge Graphs (PoG). \emph{NeurIPS 2024}. arXiv:2410.23875.
 \bibitem{webqsp2016} Yih, Richardson, Meek, Chang, and Suh. The Value of Semantic Parse Labeling for Knowledge-Base Question Answering (WebQuestionsSP). \emph{ACL 2016}.
 \bibitem{cwq2018} Talmor and Berant. The Web as a Knowledge-base for Answering Complex Questions (ComplexWebQuestions). \emph{NAACL 2018}.
 \bibitem{metaqa2018} Zhang, Dai, Kozareva, Smola, and Song. Variational Reasoning for Question Answering with Knowledge Graph (MetaQA). \emph{AAAI 2018}. arXiv:1709.04071.
-\bibitem{qaoverlap2020} Lewis, Stenetorp, and Riedel. Question and Answer Test-Train Overlap in Open-Domain Question Answering Datasets. arXiv:2008.02637.
+\bibitem{qaoverlap2020} Lewis, Stenetorp, and Riedel. Question and Answer Test-Train Overlap in Open-Domain Question Answering Datasets. \emph{EACL 2021}, pp. 1000--1008. DOI:10.18653/v1/2021.eacl-main.86.
 \bibitem{iscqa2024} Gregucci, Xiong, Hern\'andez, Loconte, Minervini, Staab, and Vergari. Is Complex Query Answering Really Complex? \emph{ICML 2025}. arXiv:2410.12537.
 \bibitem{hiddenpathqa2026} Jo and Choi. HiddenPathQA: A Benchmark for Knowledge Graph Question Answering When Questions Hide Their Paths. arXiv:2611.11802.
 \bibitem{gtsqa2025} Cattaneo, Luschi, and Justus. Ground-Truth Subgraphs for Better Training and Evaluation of Knowledge Graph Augmented LLMs (GTSQA). \emph{TMLR 2026}. arXiv:2511.04473.

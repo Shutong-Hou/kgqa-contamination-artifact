@@ -1,0 +1,82 @@
+{
+  "webqsp_base": {
+    "upstream_dir": "llm/results/KGQA-GNN-RAG/rearev-sbert/RoG-webqsp/RoG/test/results_gen_rule_path_RoG-webqsp_RoG_test_predictions_3_False_jsonl/False",
+    "files": {
+      "webqsp_base_det.jsonl": {
+        "upstream_name": "detailed_eval_result.jsonl",
+        "git_blob_sha1": "0dd02c61cdc7fb40c6fe8dbb1afcbabf623ad011",
+        "size": 888293
+      },
+      "webqsp_base_eval.txt": {
+        "upstream_name": "eval_result.txt",
+        "git_blob_sha1": "ae1bc9a85db39add436d20d5f90c9a0639d371c7",
+        "size": 151
+      },
+      "webqsp_base_args.txt": {
+        "upstream_name": "args.txt",
+        "git_blob_sha1": "ef984c7477e9e08bebf83e0345158b919192ae86",
+        "size": 554
+      }
+    }
+  },
+  "webqsp_ra": {
+    "upstream_dir": "llm/results/KGQA-GNN-RAG-RA/rearev-sbert/RoG-webqsp/RoG/test/results_gen_rule_path_RoG-webqsp_RoG_test_predictions_3_False_jsonl/False",
+    "files": {
+      "webqsp_ra_det.jsonl": {
+        "upstream_name": "detailed_eval_result.jsonl",
+        "git_blob_sha1": "4a3c52ffc7eba29a2c9c157b11797db7947063fd",
+        "size": 956024
+      },
+      "webqsp_ra_eval.txt": {
+        "upstream_name": "eval_result.txt",
+        "git_blob_sha1": "b81674505834d2b77c55e4060733bf9be9c4bbfb",
+        "size": 147
+      },
+      "webqsp_ra_args.txt": {
+        "upstream_name": "args.txt",
+        "git_blob_sha1": "a354271c70a3e5e4ca25390bb04763cc0c51aafd",
+        "size": 549
+      }
+    }
+  },
+  "cwq_base": {
+    "upstream_dir": "llm/results/KGQA-GNN-RAG/rearev-sbert/RoG-cwq/RoG/test/results_gen_rule_path_RoG-cwq_RoG_test_predictions_3_False_jsonl/False",
+    "files": {
+      "cwq_base_det.jsonl": {
+        "upstream_name": "detailed_eval_result.jsonl",
+        "git_blob_sha1": "b2f4fb44d71603cfd315cdaffd6dcd6d96fe4d88",
+        "size": 923622
+      },
+      "cwq_base_eval.txt": {
+        "upstream_name": "eval_result.txt",
+        "git_blob_sha1": "9c7f90ef265f99c56457fd4c9790751a13ea8dab",
+        "size": 151
+      },
+      "cwq_base_args.txt": {
+        "upstream_name": "args.txt",
+        "git_blob_sha1": "11ac3523366036db20f1074bef1d0d8c2921008f",
+        "size": 548
+      }
+    }
+  },
+  "cwq_ra": {
+    "upstream_dir": "llm/results/KGQA-GNN-RAG-RA/rearev-sbert/RoG-cwq/RoG/test/results_gen_rule_path_RoG-cwq_RoG_test_predictions_3_False_jsonl/False",
+    "files": {
+      "cwq_ra_det.jsonl": {
+        "upstream_name": "detailed_eval_result.jsonl",
+        "git_blob_sha1": "6de60313886b692ddbf0c2df9600d7180fa3caa2",
+        "size": 943356
+      },
+      "cwq_ra_eval.txt": {
+        "upstream_name": "eval_result.txt",
+        "git_blob_sha1": "ab276d2bae9bcd6d24311855989d355367882ba4",
+        "size": 153
+      },
+      "cwq_ra_args.txt": {
+        "upstream_name": "args.txt",
+        "git_blob_sha1": "955fdf2f3e24a12feceb180c01fce3c275cf848b",
+        "size": 544
+      }
+    }
+  }
+}

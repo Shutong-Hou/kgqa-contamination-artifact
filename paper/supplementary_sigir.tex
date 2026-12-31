@@ -1,5 +1,5 @@
 % =====================================================================
-% SIGIR 2027 — Online Appendix (supplementary material)
+% SIGIR 2027 Online Appendix (supplementary material)
 % Bundled with the anonymous artifact repository; NOT part of the 9-page
 % submission PDF (SIGIR counts appendix content toward the page limit).
 % =====================================================================
@@ -11,6 +11,8 @@
 \newcommand{\Etrain}{E_{\text{train}}}
 \newtheorem{proposition}{Proposition}
 \emergencystretch=2.5em
+\setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
 
 \title{Two Channels of Benchmark Contamination in Multi-Hop KGQA:\\ Online Appendix}
 
@@ -66,6 +68,41 @@ element of $C(q)$, so its expected hit is $|G(q)\cap C(q)|/|C(q)|$, the
 random-within-pool floor; any excess is content-dependent. For $K$ independent
 permutations with order-induced variance $\sigma^2$, the mean has variance
 $\sigma^2/K$. \hfill$\square$
+
+
+\subsection{Notation and comparability reference}
+\label{app:notation}
+Table~\ref{tab:notation} collects all main-paper symbols and their scope rules.
+
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Notation quick reference. Comparability rule: raw $\mem$ is never
+compared across pools or budgets; cross-pool \lcs{} comparisons are heuristic;
+$r$ and $r^*$ are always reported together with their pool coverage $c$.}
+\label{tab:notation}
+\begin{tabular}{p{0.86in}p{2.38in}p{0.86in}p{2.23in}}
+\toprule
+Symbol & Meaning & Symbol & Meaning \\
+\midrule
+$Q$, $G(q)$ & Test set ($|Q|$ items); gold answers of question $q$ &
+$c$, $c_{\text{clean}}$ & Pool coverage on all questions / on clean $Q_0$ \\
+$C(q)$, $M(q)$ & Candidate pool of $q$; system pick ($\in C(q)$) or $\bot$ (abstain, scored 0) &
+$\rho$, $\kappa$ & Train-gold overlap rate $P[G\cap\Etrain\neq\emptyset]$; reachable rate $P[G\cap C\cap\Etrain\neq\emptyset]$ \\
+$\Etrain$, $\text{freq}$ & Training gold entity set; per-question training frequency of an entity &
+$\mem$, $r_{\mem}$ & Frequency-lookup Hits@1 on $C(q)$; lookup covered precision $\mem/c$ \\
+$Q_0$ (clean) & Clean residue $\{q:G(q)\cap\Etrain=\emptyset\}$; exposed $=$ complement &
+$r=\hits/c$, $r^*$ & Covered precision on covered questions; $r$ restricted to covered clean $Q_0$ (truth axis) \\
+$\lcs$ (LC-Score) & $(\hits-\mem)/c$; selection residual over lookup on a stated pool &
+$f$ & Random-within-pool floor $\frac{1}{|Q|}\sum_q |G(q)\cap C(q)|/|C(q)|$ \\
+DID, LLM-DID & Model (exp$-$clean $r$) minus random (exp$-$clean $r$), in pt; LLM version (abstain $=$ miss) &
+$\Delta_{BC}$ & Observed DID contrast $\mathrm{DID}_A-\mathrm{DID}_B$ in pt (Arm B$-$A gap drop) \\
+$\hits^*$ & Clean end-to-end Hits@1 on $Q_0$ ($c_{\text{clean}}r^*$) &
+$\tau_A,\tau_B,\tau_R$ & Kendall $\tau$-b with $r^*$ for rankings by Hits@1, LC-Score, and $r$ \\
+$\Delta\tau$ & $\tau_B-\tau_A$ for LC correction; $\Delta_{R-A}=\tau_R-\tau_A$, $\Delta_{R-B}=\tau_R-\tau_B$ & NC1, C1--C3 & Within-pool order check; CLEAR steps: coverage $(c,r)$, clean $r^*$, order averaging \\
+B, C, B2, C2 & Decontam arm, equal-size random-drop arm, and fixed-head verifier-only versions & $\Delta$, position share & Exposure gap $r^{\mathrm{exp}}-r^*$ in CLEAR C2; ordered vs.\ shuffled LLM-DID share \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \section{Full metric vectors and LLM-DID details}
 \label{app:tables}
@@ -280,15 +317,20 @@ root (\texttt{results/}, \texttt{code/}, \texttt{plan/}, \texttt{paper/}).
 hop$=-1$ buckets excluded as structurally signal-free, $c\approx0$). The six
 external prediction sets are the released \texttt{ext\_*\_preds.jsonl} files
 (BERT/T5/Qwen readers on path/plain prompts, 1{,}627 WebQSP questions each),
-joined to the shared panel pool by question id; their out-of-pool rates are
-disclosed per system. The GNN-RAG row uses its official
-\texttt{predictions.jsonl} (rearev-sbert release) joined to its own released
-candidate pools; the CWQ pool is reconstructed from the release's
+joined to the shared R1 panel pool by question id; their out-of-pool rates
+(14.3--30.8\%) are disclosed per system. For both \texttt{ext-*} and GNN-RAG
+rows, Hits@1 is pool-projected: the prediction (single \texttt{pred} string for
+\texttt{ext-*}, first non-empty line for GNN-RAG) must lie in both the stated
+pool name set $C(q)$ and $G(q)$, so out-of-pool predictions score 0 and
+Hits@1 $\le c$ holds per system. The GNN-RAG row uses its official
+\texttt{predictions.jsonl} (rearev-sbert release) joined to its own GNN
+candidate pools (its panel first-line out-of-pool rates are 20.41\% WebQSP and
+30.65\% CWQ); the CWQ pool is reconstructed from the release's
 \texttt{test.info} and MID$\to$name table (index join verified on
 3{,}430/3{,}531 rows; the remaining 101 are mojibake rows joined by released
-order), where 26\% of candidates lack a surface form and are scored under their
-raw MID (coverage and memorization correspondingly conservative) and 7 of
-3{,}531 rows have an empty pool.
+order), where 25.7\% of candidate entries lack a surface form and fall back to
+their raw MID (pool matching, coverage, and memorization conservative on
+those names) and 7 of 3{,}531 rows (5 of the 3{,}520 panel rows) have an empty pool.
 
 \section{Prompts and decoding}
 \label{app:prompt}
@@ -376,15 +418,14 @@ leaderboard:
 \begin{enumerate}
 \item \textbf{Coverage $c$} of the disclosed candidate pool --- the fraction of
 the score that is reachable at all; without it, cross-system comparisons
-compare different ceilings (our CWQ and GNN-RAG readings).
+compare different ceilings (CWQ pool mismatch and GNN-RAG's coverage ceiling).
 \item \textbf{Mem-score and leakage capacity} ($\rho,\kappa$) against the train
 split, plus the \emph{clean residue} $|\{q: G(q)\cap\Etrain=\emptyset\}|/|Q|$ ---
 the headroom of the memorization channel and the power of any future clean-split
 analysis (MetaQA: 2.85\%).
 \item \textbf{Per-question dumps} in a fixed schema (id, gold, ordered pool,
 prediction) --- they make the decomposition recomputable, enable external
-re-reads, and cost nothing (ProgRAG's gains are unrecomputable for exactly this
-reason).
+re-reads, and cost nothing (ProgRAG releases no per-question dumps for this check).
 \end{enumerate}
 Report the CLEAR card rather than a single scalar: the pair $(c,r)$ (or clean
 $r^*$ with bootstrap rank intervals where the clean residue has power), the
@@ -469,30 +510,79 @@ bootstrap tails are discrete: $+0.323$ lies near its 97.5th percentile $+0.326$
 
 \textbf{Extended E4 robustness details.} (i) \emph{Buckets.} Beyond the three
 benchmarks, hop and question-length tertile buckets add seven points to the fit
-($N{=}10$; Table~\ref{tab:boot15}): WebQSP hop-1 $\tau_A=+0.76,\Delta\tau=-0.26$;
-long questions $\tau_A=+0.33,\Delta\tau=-0.33$; CWQ hop-2 $+0.19$; hop-1 $-0.03$.
+($N{=}10$; Table~\ref{tab:boot15}; WebQSP slices use the 8 internal systems, CWQ
+hop slices the 9-system panel with GNN-RAG): WebQSP hop-1 $\tau_A=+0.76$, $\Delta\tau=-0.26$;
+long questions $\tau_A=+0.33$, $\Delta\tau=-0.33$; CWQ hop-2 $\Delta\tau=+0.08$; hop-1 $-0.03$.
 Pool-size splits ($\Delta\tau=0.00$/$-0.19$) enter Table~\ref{tab:boot15} only.
-(ii) \emph{External
-systems.} Six external prediction sets (BERT/T5/Qwen readers, path and plain
-prompts, 1{,}627 WebQSP questions each) scored on the shared panel pool give a
-14-system $\tau_A=0.789,\tau_B=0.685,\Delta\tau=-0.104$ (vs.\ $-0.338$ at 8).
-Official GNN-RAG reader predictions on its own released pools give 15 WebQSP
-systems $\tau_A=0.817,\tau_B=0.555,\Delta\tau=-0.262$ and 9 CWQ systems
-$\tau_A=0.141,\tau_B=0.333,\Delta\tau=+0.192$ (vs.\ $+0.323$ at 8); clean
+(ii) \emph{External systems.} Six external prediction sets (BERT/T5/Qwen readers,
+path and plain prompts, 1{,}627 WebQSP questions each) on the shared R1 pool with
+out-of-pool answers scored 0 give 14-system $\tau_A=0.865$, $\tau_B=0.760$, $\Delta\tau=-0.105$
+(vs.\ $-0.338$ at 8), with $r$ at $\tau_R=0.894$ ($R{-}A$ +0.029, $R{-}B$ +0.134).
+Official GNN-RAG reader predictions on its own GNN pool under the same pool rule
+give 15 WebQSP systems $\tau_A=0.884$, $\tau_B=0.560$, $\Delta\tau=-0.323$, $\tau_R=0.908$
+and 9 CWQ systems $\tau_A=0.141$, $\tau_B=0.111$, $\Delta\tau=-0.030$, $\tau_R=0.389$
+(vs.\ $\Delta\tau=+0.323$ at 8 internal CWQ systems). On 9-system CWQ, GNN-RAG tops both
+raw Hits@1 (0.505) and clean $r^*$ (0.614), so subtracting $\mem$ and dividing by its
+pool coverage ($c=0.720$) penalizes its pool and lowers $\tau_B$, whereas $r=\hits/c$
+does not subtract $\mem$ and still gains over both ($R{-}A$ +0.248, $R{-}B$ +0.278). Clean
 leaderboards are in Tables~\ref{tab:ext_webqsp_15sys} and~\ref{tab:ext_cwq_9sys}.
-Free-form readers have 14--31\% out-of-pool predictions (scored as miss), which
-dilutes pool-constrained \lcs{} division. (iii) \emph{Power.} Observed 95\% CI
+(iii) \emph{Power.} Observed 95\% CI
 half-widths around $\Delta\tau$ are $\pm0.16$ (WebQSP $n_{\text{clean}}{=}588$),
 $\pm0.08$ (CWQ 1{,}391), $\pm0.07$ (MetaQA 407; 2.85\% clean residue). A pooled
 clean test over WebQSP$+$CWQ ($n{=}1{,}979$ clean questions, standard metrics
-averaged across benchmarks) gives $\tau_A=+0.036,\tau_B=+0.071,\Delta\tau=+0.035$
+averaged across benchmarks) gives $\tau_A=+0.036, \tau_B=+0.071,\Delta\tau=+0.035$
 --- sign-consistent with CWQ and indistinguishable from zero. (iv) \emph{Truth
 and sensitivity.} Under clean Hits@1$^*$ (abstain$=$miss; Table~\ref{tab:alt_hstar}),
 CWQ flips ($\tau_A=+0.393>\tau_B=+0.109$) because Hits@1$^*$ mixes selection with
 coverage. On the common-support clean subset ($n=384$, all 8 cover), full-test
-$A,B$ score $\tau_A=+0.250,\tau_B=+0.255$ against common-support truth, and
+$A,B$ score $\tau_A=+0.250, \tau_B=+0.255$ against common-support truth, and
 re-ranking on that subset ($c=1,\mem=0$) gives $\tau=0.964$ (tie-capped maximum).
 NC1 (within-pool \lcs{} order $=$ Hits@1 order) passes on all three benchmarks.
+
+
+\textbf{GNN-RAG official reader recompute and pool projection.}
+Table~\ref{tab:gnnofficial} verifies all four released reader dumps. All four use
+\texttt{rmanluo/RoG} (\texttt{args.txt}); official \emph{Hit} is gold substring
+presence in joined lines and \emph{H@1} is first-line only, whereas ``Accuracy'' in
+\texttt{eval\_result.txt} is mean gold substring recall.
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{GNN-RAG released reader recompute (\%). \emph{Hit} = gold in any line;
+\emph{H@1} = first line; Pub.\ = GNN-RAG (Findings of ACL 2025) Table~1 Hit/F1.}
+\label{tab:gnnofficial}
+\begin{tabular}{lcccc}
+\toprule
+Variant & Pub.\ Hit/F1 & \emph{Hit} & \emph{H@1} & F1 \\
+\midrule
+WebQSP base & 85.7/71.3 & 85.69 & 80.59 & 71.28 \\
+WebQSP $+$RA & 90.7/73.5 & 90.72 & 82.80 & 73.49 \\
+CWQ base & 66.8/59.4 & 66.81 & 61.74 & 59.43 \\
+CWQ $+$RA & 68.7/60.4 & 68.65 & 62.79 & 60.45 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\columnwidth}\scriptsize
+Base \emph{H@1} is also in its Table~4 (80.6 WebQSP, 61.7 CWQ; base \emph{Hit}/F1 match
+Tables~1 and~4). Recompute matches official \texttt{eval\_result.txt} to $<10^{-9}$
+and all released per-question flags on 100\% of rows. CWQ $+$RA \emph{Hit} is exactly
+68.6491\% in both recompute and \texttt{eval\_result.txt} (0.051pt below Table~1's 68.7).
+Script: \texttt{code/verify\_gnnrag\_official.py} (pinned Git blob SHA-1s).
+\end{minipage}
+\end{table}
+
+Across the four files in Table~\ref{tab:gnnofficial}, list-to-first-line gaps (\emph{Hit}
+minus \emph{H@1}) are 5.10, 7.92, 5.07, and 5.86pt, while substring vs.\ exact normalized
+first-line equality changes \emph{H@1} by only 0.14--0.49pt. Under the exact-string pool
+rule on all pool-matched released rows (1{,}628 WebQSP, 3{,}531 CWQ), pool-projected
+first-line hit is 65.85\% (WebQSP, 20.39\% out-of-pool) and 50.30\% (CWQ, 30.87\% out-of-pool);
+any-line in-pool hit is 73.10\% and 55.90\%. Coverage on these pools is 0.7561 and 0.7176,
+random floors are 52.12\% and 46.91\%, and lookup $\mem$ is 46.01\% and 34.75\%. Pool size
+in unique names has median/mean/max 3/7.93/231 (WebQSP) and 2/7.86/425 (CWQ). Retriever
+top-1 candidate (retrieval stage) hits 59.15\% on WebQSP pools. On the panel intersection
+(1{,}627 and 3{,}520 IDs), pool-projected Hits@1 is 0.6589 and 0.5045
+with out-of-pool rates 20.41\% and 30.65\%, matching
+Tables~\ref{tab:ext_webqsp_15sys} and~\ref{tab:ext_cwq_9sys}.
 
 \begin{table}[t]
 \centering
@@ -629,7 +719,7 @@ preregistered endpoints of \texttt{llm\_judge/prereg.md} are reported:
 identity residual ($\le5.6\times10^{-17}$ per run), position rates
 (Table~\ref{tab:judge}), DID with CIs, clean precision and leaderboard $\tau$.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
 \caption{Judge exposed/clean hit rates and precision decomposition.}
 \label{tab:judgehits}
