@@ -9,11 +9,11 @@ not a frozen preregistration file.
 
 | Frozen file | Freeze date recorded inside file | SHA-256 (LF-normalized UTF-8) |
 |---|---|---|
-| `e4_prereg.md` | 2026-12-05 (data-collection band plan) | `` |
-| `bullet3_decontam_prereg.md` | 2026-12-05; amendments 2026-12-05 and 2026-12-25 | `` |
-| `e2_prereg.md` | 2026-12-05 | `` |
-| `e2shuffle_prereg.md` | 2026-12-08 | `` |
-| `validation_prereg.md` | 2026-12-14 (before validation analysis runs on frozen dumps) | `` |
+| `e4_prereg.md` | 2026-12-05 (data-collection band plan) | `f0230c003450b457f6561528f9194b4806030567cfa40d9cb10ad86b63670954` |
+| `bullet3_decontam_prereg.md` | 2026-12-05; amendments 2026-12-05 and 2026-12-25 | `4316ac478168fdfe921ca86047443acc8f8c191f977cc20a17a67b323afe44fe` |
+| `e2_prereg.md` | 2026-12-05 | `c4603c6a1271545ca03873623c9c8ec1a8fac02d21e995e2cc3d307ed3c699ed` |
+| `e2shuffle_prereg.md` | 2026-12-08 | `56c35aa620974098bb98bb9281451439bb2f99edb62f5b1f342d79927c3a9c84` |
+| `validation_prereg.md` | 2026-12-14 (before validation analysis runs on frozen dumps) | `3b4943163854afcf7431465fe7e20c06d5082d5136b32cc4f378f4bcbed34b41` |
 
 ## Freeze timing and scope of each plan
 
