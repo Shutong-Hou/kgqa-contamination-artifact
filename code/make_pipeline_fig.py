@@ -73,8 +73,8 @@ B3 = json.loads((RES / "bullet3_did_summary.json").read_text(encoding="utf-8"))
 
 d_w = J["datasets"]["webqsp"]["tau_b_canonical"]["delta"]
 ci_w = A["datasets"]["webqsp"]["delta_tau_boot"]["42"]["ci"]
-d_c = MP["panels"]["llm6"]["delta_tau"]
-ci_c = MP["bootstrap"]["llm6"]["ci_widest"]
+d_c = J["datasets"]["cwq"]["tau_b_canonical"]["delta"]
+ci_c = A["datasets"]["cwq"]["delta_tau_boot"]["42"]["ci"]
 d_m = M["tau_B"] - M["tau_A"]
 ci_m = M["seeds"]["42"]["ci"]
 
@@ -102,7 +102,7 @@ assert round(GN_HIT_LIST, 2) == 85.69 and round(GN_HIT_1ST, 2) == 80.59
 assert round(GN_HIT_POOL, 2) == 65.85 and round(GN_HIT_LIST - GN_HIT_1ST, 2) == 5.10
 
 assert round(d_w, 2) == -0.34 and round(ci_w[0], 3) == -0.411 and round(ci_w[1], 3) == -0.098
-assert round(d_c, 2) == 0.53 and round(ci_c[0], 3) == 0.267 and round(ci_c[1], 3) == 0.533
+assert round(d_c, 2) == 0.32 and round(ci_c[0], 3) == 0.175 and round(ci_c[1], 3) == 0.326
 assert round(d_m, 2) == -0.05 and round(ci_m[0], 3) == -0.121 and round(ci_m[1], 3) == 0.025
 assert round(vA, 1) == 26.5 and round(vC, 1) == 23.4 and round(vB2, 1) == 5.5 and round(vB, 2) == -0.95
 
@@ -199,7 +199,7 @@ axa.tick_params(axis="x", length=2.4, width=0.7, color=SPINE, pad=1.8)
 blend_a = blended_transform_factory(axa.transAxes, axa.transData)
 rows = [
     (2.0, "WebQSP", "hurts", d_w, ci_w, RED),
-    (1.0, "CWQ†", "helps", d_c, ci_c, GREEN),
+    (1.0, "CWQ", "helps", d_c, ci_c, GREEN),
     (0.0, "MetaQA", "no leverage", d_m, ci_m, PURPLE),
 ]
 for y, name, verdict, d, ci, col in rows:
@@ -215,7 +215,7 @@ for y, name, verdict, d, ci, col in rows:
     axa.text(1.05, y - 0.28, f"[{fnum(ci[0], 3, True)}, {fnum(ci[1], 3, True)}]",
              transform=blend_a, ha="left", va="center", fontsize=6.2, color=MUTED)
 
-ftext(0.03, 1.185, "† CWQ matched-pool LLM (full +0.32); MetaQA: 407 clean Qs (low power).",
+ftext(0.03, 1.185, "Full 8-system panels (cross-budget LLM CWQ +0.53). MetaQA: 407 clean Qs.",
       fontsize=5.9, color=MUTED, style="italic")
 
 # =============================================================================
@@ -239,7 +239,7 @@ ax2.spines["bottom"].set_color(SPINE)
 b_data = [
     (2.0, "List Hit", GN_HIT_LIST, GN_T2_LIST, BLUE),
     (1.0, "1st-line", GN_HIT_1ST, GN_T2_1ST, BLUE),
-    (0.0, "Pool-1st", GN_HIT_POOL, None, GREEN),
+    (0.0, "Pool-proj.", GN_HIT_POOL, None, GREEN),
 ]
 for y, _lab, val, pub, col in b_data:
     ax2.barh(y, val, height=0.66, color=col, alpha=0.90, edgecolor="none", zorder=3)
@@ -249,7 +249,7 @@ for y, _lab, val, pub, col in b_data:
              fontsize=6.5, color=col, fontweight="bold", zorder=5)
 
 ax2.set_yticks([0, 1, 2])
-ax2.set_yticklabels(["Pool-1st", "1st-line", "List Hit"], fontsize=6.4, color=INK)
+ax2.set_yticklabels(["Pool-proj.", "1st-line", "List Hit"], fontsize=6.4, color=INK)
 ax2.tick_params(axis="y", length=0, pad=3)
 ax2.set_xticks([0, 25, 50, 75, 100])
 ax2.tick_params(axis="x", labelsize=6.2, labelcolor=BODY, length=2.2, width=0.7,

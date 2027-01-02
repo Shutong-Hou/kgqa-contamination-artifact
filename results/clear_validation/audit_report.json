@@ -1,6 +1,6 @@
 {
- "passed": 235,
- "total": 235,
+ "passed": 254,
+ "total": 254,
  "checks": [
   {
    "ok": true,
@@ -232,15 +232,15 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains WebQSP&$+0.909$&$+1.000$&$+0.091$&$+0.429$"
+   "msg": "main tex contains WebQSP(8systems)&$+0.909$&$+0.571$&$+1.000$"
   },
   {
    "ok": true,
-   "msg": "main tex contains CWQ&$-0.109$&$+0.214$&$+0.323$&$0.000$"
+   "msg": "main tex contains CWQ(8systems)&$-0.109$&$+0.214$&$+0.214$"
   },
   {
    "ok": true,
-   "msg": "main tex contains MetaQA&$+0.691$&$+0.786$&$+0.095$&$+0.143$"
+   "msg": "main tex contains MetaQA(8sys.,regen.\\pool)&$+0.691$&$+0.643$&$+0.786$"
   },
   {
    "ok": true,
@@ -280,7 +280,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token clean-residueandorder-averagingproperties"
+   "msg": "main tex contains framework/theory token poolproperty"
   },
   {
    "ok": true,
@@ -288,7 +288,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token graph-neuralretrieval"
+   "msg": "main tex contains framework/theory token cross-budget"
   },
   {
    "ok": true,
@@ -304,7 +304,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains framework/theory token PoolmismatchonCWQ"
+   "msg": "main tex contains framework/theory token nativepooldiffers"
   },
   {
    "ok": true,
@@ -332,7 +332,7 @@
   },
   {
    "ok": true,
-   "msg": "track pairing: abstract sample track (27.0/97.4/99.95), intro full-test track (97.1/99.8)"
+   "msg": "subsample/full-test pairing: abstract subsample (27.0/97.4/99.95), intro full test (97.1/99.8)"
   },
   {
    "ok": true,
@@ -344,7 +344,7 @@
   },
   {
    "ok": true,
-   "msg": "CWQ Delta tau pairing: +0.323 full 8-system panel vs +0.533 matched-pool 6-LLM panel"
+   "msg": "CWQ Delta tau pairing: +0.323 full 8-system panel vs +0.533 cross-budget 6-LLM panel"
   },
   {
    "ok": true,
@@ -420,7 +420,7 @@
   },
   {
    "ok": true,
-   "msg": "B2 fixed-pool 5.53pt primary estimate and Delta_BC not pure-causal stated"
+   "msg": "B2 fixed-pool 5.53pt primary estimate and non-causal A-B contrast stated"
   },
   {
    "ok": true,
@@ -540,7 +540,7 @@
   },
   {
    "ok": true,
-   "msg": "main tex contains revision token Thepreregverdictappliestotheseedmean"
+   "msg": "main tex contains revision token notpreregisteredbandverdicts"
   },
   {
    "ok": true,
@@ -588,11 +588,11 @@
   },
   {
    "ok": true,
-   "msg": "related work has 3 Distinction sentences"
+   "msg": "related work uses natural transition sentences without Distinction labels"
   },
   {
    "ok": true,
-   "msg": "sections 3-6 each end with one Takeaway sentence (4 total)"
+   "msg": "3 Takeaway sentences remain across sections (merged sections deduplicated)"
   },
   {
    "ok": true,
@@ -628,6 +628,10 @@
   },
   {
    "ok": true,
+   "msg": "supplementary SHA-256 matches artifact plan/validation_prereg.md"
+  },
+  {
+   "ok": true,
    "msg": "supplementary bucket note excludes pool splits from the 10-point fit"
   },
   {
@@ -648,7 +652,7 @@
   },
   {
    "ok": true,
-   "msg": "SIGIR desk-reject rule: no non-reference content (figures/tables/sections/disclosure) after page 9"
+   "msg": "SIGIR desk-reject rule: pages 10+ contain only references (zero body/section/disclosure/float spillover)"
   },
   {
    "ok": true,
@@ -704,7 +708,7 @@
   },
   {
    "ok": true,
-   "msg": "all six main tables T1-T6 are separate non-overlapping floats with tabular bodies"
+   "msg": "five merged/non-overlapping main tables numbered T1-T5 in order, all five cited in main text"
   },
   {
    "ok": true,
@@ -716,7 +720,7 @@
   },
   {
    "ok": true,
-   "msg": "supplementary PDF page count in [8, 10] (got 10; online appendix bundled with artifact has no venue page limit)"
+   "msg": "supplementary PDF page count in [10, 12] (got 11; online appendix bundled with artifact has no venue page limit)"
   },
   {
    "ok": true,
@@ -760,7 +764,7 @@
   },
   {
    "ok": true,
-   "msg": "supplementary PDF contains qwen2.50.5breplication(posthoc,threeseeds)"
+   "msg": "supplementary PDF contains qwen2.50.5binstructreplication(posthoc,threeseeds)"
   },
   {
    "ok": true,
@@ -892,11 +896,15 @@
   },
   {
    "ok": true,
+   "msg": "supplementary has 22 table labels numbered contiguously 1..22 (no dropped/jammed table)"
+  },
+  {
+   "ok": true,
    "msg": "supplementary table numbers appear in non-decreasing page order (no float queue inversions)"
   },
   {
    "ok": true,
-   "msg": "last two supplementary pages well-filled (chars: [2638, 2835])"
+   "msg": "last two supplementary pages well-filled (chars: [2994, 2922])"
   },
   {
    "ok": true,
@@ -924,7 +932,7 @@
   },
   {
    "ok": true,
-   "msg": "channel names unified as train-split memorization and prior familiarity"
+   "msg": "channel names unified as training-split memorization (no train-train doubling) and prior familiarity"
   },
   {
    "ok": true,
@@ -932,7 +940,7 @@
   },
   {
    "ok": true,
-   "msg": "all Proposition 5 and 6b pointers explicitly reference Appendix A"
+   "msg": "no reversed Prop. 5 citations; Proposition pointers explicitly reference Appendix A"
   },
   {
    "ok": true,
@@ -941,6 +949,74 @@
   {
    "ok": true,
    "msg": "final reference page has only references up to [43] (max ref 43)"
+  },
+  {
+   "ok": true,
+   "msg": "artifact h15_and_negctrl.json byte-identical (LF-normalized) to computed verification JSON"
+  },
+  {
+   "ok": true,
+   "msg": "Qwen2.5-0.5B always written in full as Qwen2.5-0.5B-Instruct in main and supplement"
+  },
+  {
+   "ok": true,
+   "msg": "per-question lookup entity denoted L(q) and scalar hit rate Mem without symbol overload"
+  },
+  {
+   "ok": true,
+   "msg": "WebQSP LC failure attributed to subtracting pool Mem via verified Qwen R1/R2 0.039->0.077 mechanism"
+  },
+  {
+   "ok": true,
+   "msg": "H1-validation three frozen criteria independently recomputed and both 13/15 denominators stated"
+  },
+  {
+   "ok": true,
+   "msg": "CI-qualified CLEAR claims (4/15 vs raw, 8/15 vs LC) and cross-budget r CI [+0.267,+0.667] verified from JSON"
+  },
+  {
+   "ok": true,
+   "msg": "3->5 seed history (-1.15/5.87pt), B2 band exclusion, and conservative B2 override match prereg and summary JSON"
+  },
+  {
+   "ok": true,
+   "msg": "no unbacked timestamped claim; validation_prereg.md byte-identical original shipped with English plan README; internal log not shipped"
+  },
+  {
+   "ok": true,
+   "msg": "MetaQA surviving-verifier drift (0.5921 vs 0.6026, -4.7pt) and CWQ unrecoverable checkpoint disclosed in main"
+  },
+  {
+   "ok": true,
+   "msg": "clean/exposed defined strictly by training-gold overlap and channel-2 source not overclaimed as pretraining leakage"
+  },
+  {
+   "ok": true,
+   "msg": "ProgRAG* marked without UQ per Table 1 footnote; cross-metric ratios removed; 39.6pt labeled single-checkpoint"
+  },
+  {
+   "ok": true,
+   "msg": "C3 cites position-bias papers, wang2016selection placed in Related Work, 43/43 bibitems cited with no ?. punctuation"
+  },
+  {
+   "ok": true,
+   "msg": "H5 Rcal independently recomputed (0W/2T/6L) and H2 empirical coverage honestly marked outside frozen +/-1pt band"
+  },
+  {
+   "ok": true,
+   "msg": "Appendix E popularity regression note no longer mislabels REFDATA-dependent script as offline-only"
+  },
+  {
+   "ok": true,
+   "msg": "12-05 MetaQA E4 pivot (52/2000 clean < 300) and J1 note translated without altering frozen JSON"
+  },
+  {
+   "ok": true,
+   "msg": "Fig 1 shows Pool-proj. and full 8-system CWQ +0.32; Fig 3 slice labels carry WQ/CWQ prefixes"
+  },
+  {
+   "ok": true,
+   "msg": "supplement reference to main CLEAR report-card table matches merged Table 5"
   }
  ]
 }

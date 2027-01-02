@@ -57,7 +57,8 @@ GPT2_MODEL (defaults are placeholder names, so unset variables fail loudly rathe
 than silently reading the wrong path).
 Offline-runnable from this repo alone (tested with no REFDATA env): clear_protocol.py, metaqa_fulltest_capacity.py,
 make_pipeline_fig.py, make_paper_figs.py, verify_gnnrag_official.py, derive_gnnrag_pool_stats.py,
-make_appendix_tables.py, make_clear_appendix_tables.py, make_appendix_moved_tables.py.
+make_appendix_tables.py, make_clear_appendix_tables.py, make_appendix_moved_tables.py,
+compute_h15_and_negctrl.py (regenerates results/clear_validation/h15_and_negctrl.json offline and deterministically).
 Requires REFDATA: e2_popularity_regression.py (reads upstream webqsp/test.jsonl via REFDATA plus included data/wiki_pageviews.json).
 External leaderboard rule (Sec. 5, Sec. 7, Appendix I): ext-* readers are evaluated on the shared
 R1 panel pool and GNN-RAG on its own released GNN pool; Hits@1 is pool-projected (out-of-pool answers

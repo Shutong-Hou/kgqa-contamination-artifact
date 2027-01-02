@@ -1,0 +1,27 @@
+\begin{table*}[!tbp]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{H5 negative-control candidates (frozen decision: excluded from main offering).
+$R_{\mathrm{cal}}=r-(\mem-\mathrm{Rand})/c$ uses per-question \texttt{exp\_hit} from the canonical e4 dump
+on the 8 panels reproducible offline from shipped e4 records alone (WebQSP 8-system, hop-1/2,
+length-short/mid/long, CWQ 8-system, MetaQA 8-system; their $\tau_{\mathrm{raw}},\tau_{\mathrm{LC}},\tau_{r}$
+match Table~\ref{tab:boot15} to $<10^{-12}$). Shrinkage uses $w\cdot r^*_{\mathrm{sub}}+(1-w)\cdot r$
+with $w=m/(m+100)$ over 150 subsamples of $m$ clean questions (seed 42); cells show mean $\tau$ with full-clean
+$r^*$ / mean RMSE of scores. Reproduce with \texttt{code/compute\_h15\_and\_negctrl.py}.}
+\label{tab:negctrl}
+\begin{tabular}{@{}p{0.14\textwidth}p{0.21\textwidth}p{0.16\textwidth}p{0.20\textwidth}p{0.15\textwidth}@{}}
+\toprule
+Candidate & Setting & Candidate ($\tau$ / RMSE) & Comparator ($\tau$ / RMSE) & Outcome \\
+\midrule
+$R_{\mathrm{cal}}$ & WebQSP (8 systems) & $0.786$ / --- & $r$: $1.000$ / --- & lower than $r$ \\
+$R_{\mathrm{cal}}$ & CWQ (8 systems) & $0.214$ / --- & $r$: $0.214$ / --- & ties $r$, no gain \\
+$R_{\mathrm{cal}}$ & MetaQA (8 sys., regen.\ pool) & $0.714$ / --- & $r$: $0.786$ / --- & lower than $r$ \\
+$R_{\mathrm{cal}}$ & All 8 verifiable panels (see note) & 0W/2T/6L vs.\ $r$ & $r$ on same 8 & \textbf{rejected} \\
+shrink to $r$ & WebQSP, $m{=}50$ clean & $0.864$ / $0.084$ & naive $r^*$: $0.504$ / $0.085$ & better $\tau$ on WQ \\
+shrink to $r$ & WebQSP, $m{=}100$ clean & $0.893$ / $0.066$ & naive $r^*$: $0.646$ / $0.055$ & better $\tau$ on WQ \\
+shrink to $r$ & CWQ, $m{=}50$ clean & $0.423$ / $0.097$ & naive $r^*$: $0.582$ / $0.083$ & worse $\tau$ \\
+shrink to $r$ & CWQ, $m{=}100$ clean & $0.504$ / $0.075$ & naive $r^*$: $0.699$ / $0.058$ & worse $\tau$ \\
+shrink to $r$ & MetaQA, $m{=}50$ clean & $0.839$ / $0.091$ & naive $r^*$: $0.831$ / $0.052$ & mixed; RMSE worse \\
+shrink to $r$ & MetaQA, $m{=}100$ clean & $0.890$ / $0.068$ & naive $r^*$: $0.904$ / $0.034$ & worse $\tau$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

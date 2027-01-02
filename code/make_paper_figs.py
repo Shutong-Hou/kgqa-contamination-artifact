@@ -274,8 +274,8 @@ for ds, name in (("webqsp", "WebQSP"), ("cwq", "CWQ"), ("metaqa", "MetaQA")):
         tau_a, tau_b = c["A"], c["B"]
     pts.append((name, tau_a, tau_b - tau_a, lo, hi, "benchmark", ds))
 
-w_labels = {"hop=1": "hop 1", "hop=2": "hop 2",
-            "qlen_short": "len short", "qlen_mid": "len mid", "qlen_long": "len long"}
+w_labels = {"hop=1": "WQ hop 1", "hop=2": "WQ hop 2",
+            "qlen_short": "WQ len-short", "qlen_mid": "WQ len-mid", "qlen_long": "WQ len-long"}
 for k, v in B["webqsp_buckets"].items():
     if v["n_clean"] >= 50 and not k.startswith("pool"):
         assert k in w_labels, f"unexpected bucket label {k}"
@@ -284,7 +284,7 @@ for k, v in B["webqsp_buckets"].items():
 for k, v in B["cwq_buckets"].items():
     if v["n_clean"] >= 50 and not k.endswith("hop=-1"):
         assert k in ("hop=1", "hop=2"), f"unexpected CWQ bucket {k}"
-        pts.append(("hop 1" if k == "hop=1" else "hop 2", v["tau_A"], v["delta"],
+        pts.append(("CWQ hop 1" if k == "hop=1" else "CWQ hop 2", v["tau_A"], v["delta"],
                     v["delta"], v["delta"], "bucket_c", "cwq"))
 assert len(pts) == 10, len(pts)
 
@@ -413,14 +413,14 @@ fixed_specs = [
     ("WebQSP\n−0.34", 0.9092413793103449, -0.3378, RED, 6.8, (1.12, -0.16)),
     ("CWQ\n+0.32", -0.109109, 0.3234, GREEN, 6.8, (0.06, 0.323)),
     ("MetaQA\n−0.05", 0.6910233190806425, -0.0482, PURPLE, 6.8, (0.691, 0.105)),
-    ("len short", None, None, "#245a94", 6.6, (0.76, -0.335)),
+    ("WQ short", None, None, "#245a94", 6.6, (0.76, -0.335)),
 ]
 # fill exact coordinates from audited points rather than rounded literals
 ls_match = [p_ for p_ in kpts if p_[5] == "bucket_w" and abs(p_[1] - 0.8895) < 1e-2][0]
 fixed_specs[0] = ("WebQSP\n" + f"{bpts[0][2]:+.2f}".replace("-", "−"), bpts[0][1], bpts[0][2], RED, 6.8, (1.12, -0.16))
 fixed_specs[1] = ("CWQ\n" + f"{bpts[1][2]:+.2f}".replace("-", "−"), bpts[1][1], bpts[1][2], GREEN, 6.8, (0.06, 0.323))
 fixed_specs[2] = ("MetaQA\n" + f"{bpts[2][2]:+.2f}".replace("-", "−"), bpts[2][1], bpts[2][2], PURPLE, 6.8, (0.691, 0.105))
-fixed_specs[3] = ("len short", ls_match[1], ls_match[2], "#245a94", 6.6, (0.74, -0.35))
+fixed_specs[3] = ("WQ short", ls_match[1], ls_match[2], "#245a94", 6.6, (0.74, -0.35))
 
 fixed_artists, fixed_leaders_list, fixed_bboxes_all = [], [], []
 for text_s, x, y, col, fs, (tx, ty) in fixed_specs:
@@ -507,7 +507,7 @@ def best_slot(text_s, x, y, placed_boxes, placed_leaders):
     own_center = to_disp(x, y)
     above_fit = (y - (slope * x + inter)) >= 0
     angles = angle_sets[above_fit]
-    radii = (11, 16, 22, 29, 37, 46)
+    radii = (12, 18, 25, 33, 42, 52, 62)
     fontsize = 6.6
     best = None
     ci_idx = 0
