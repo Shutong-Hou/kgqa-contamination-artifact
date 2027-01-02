@@ -27,9 +27,6 @@
 answering, evaluation methodology, retrieval-augmented \mbox{generation},
 large language models}
 
-
-
-
 % Official SIGIR 2027 conference metadata for review (clears default ACM template placeholders)
 % CAMERA-READY: remove this review metadata block to restore ACM copyright, ISBN, and DOI
 \acmConference[SIGIR 2027]{The 50th International ACM SIGIR Conference on Research and Development in Information Retrieval}{July 19--24, 2027}{San Jose, CA, USA}
@@ -618,7 +615,7 @@ leaderboard is inverted: the 0.19B tops raw Hits@1 ($0.2676$) with bottom-tier c
 $r^*$ ($0.1524$/$0.1888$). Both $r$ and \lcs{} raise agreement from $-0.109$ to
 $+0.214$ ($\Delta_{r-\mathrm{raw}}=+0.323$, CI $[+0.175,+0.397]$; LC$-$raw $+0.323$,
 CI $[+0.175,+0.326]$, $P>0.999$). Yet \lcs{} still ranks 0.19B-R2 first ($0.386$ on
-its small pool) and neither finds the clean-best system (Qwen2.5-R2 leads by 6.4pt,
+its small pool) and neither finds the clean-best system (Qwen2.5-7B-R2 leads by 6.4pt,
 $r^*=0.368$, CI $[1,1]$): J2 fails. On the \emph{cross-budget} 6-LLM panel (three
 models on R1 and R2; pools shared within budget, not across budgets), agreement
 rises from $+0.333$ to $+0.867$ ($\Delta=+0.533$ for both $r$ and \lcs{}). By
@@ -628,7 +625,7 @@ each model). On the $n=384$ clean questions all 8 systems cover, equalizing
 coverage removes the gain (Appendix~I).
 
 \paragraph{The pattern and its replication.} Across three benchmarks
-($n{=}3$), $\Delta\tau$ correlates descriptively with $\tau_A$ ($r=-0.97$; a
+($n{=}3$), $\Delta\tau$ correlates descriptively with $\tau_{\mathrm{raw}}$ ($r=-0.97$; a
 trend, not a law). Slicing benchmarks by hop count and question length adds
 seven experiments (Figure~\ref{fig:regime}, squares), giving $r=-0.78$ (slope $-0.48$) over ten points (three benchmarks and seven slices). Correction hurts on accurate slices
 (WebQSP hop-1 $-0.26$) and is mixed on CWQ slices (hop-2 $+0.08$; Appendix~I).
@@ -638,8 +635,8 @@ We call this a \emph{three-regime pattern}, not a fitted law: three benchmarks a
 \centering
 \includegraphics[width=\columnwidth]{fig2_regime.pdf}
 \Description{Scatter plot of correction effect Delta tau versus raw-ranking agreement tau_A for three benchmarks and seven within-benchmark buckets; the fitted line has a negative slope.}
-\caption{Correction effect $\Delta\tau=\tau_B-\tau_A$ vs.\ $\tau_A$ (Kendall
-$\tau$-b with clean $r^*$; $\tau_B$ LC-Score, $\tau_A$ raw Hits@1; $\Delta\tau>0$
+\caption{Correction effect $\Delta\tau=\tau_{\mathrm{LC}}-\tau_{\mathrm{raw}}$ vs.\ $\tau_{\mathrm{raw}}$ (Kendall
+$\tau$-b with clean $r^*$; $\tau_{\mathrm{LC}}$ LC-Score, $\tau_{\mathrm{raw}}$ raw Hits@1; $\Delta\tau>0$
 = helps; circles: benchmark panels (95\% CI); open blue squares: WebQSP
 slices on 8 internal systems; filled blue squares: CWQ slices on 9 systems with
 GNN-RAG; dashed: descriptive fit, not a law). Benchmark points use the 8-system
@@ -659,7 +656,6 @@ CWQ clean questions ($n=1{,}979$) gives a small non-significant gain
 ($\Delta\tau=+0.035$), as expected when mixing an accurate and a reversed
 benchmark. Third, target choice interacts with pool budgets (\S\ref{sec:clear}).
 
-
 \section{From Diagnosis to Protocol: CLEAR}
 \label{sec:clear}
 
@@ -672,7 +668,7 @@ end-to-end target Hits@1$^*$ instead of $r^*$, raw Hits@1 stays closer on CWQ
 CLEAR (coverage conditioning, leakage-exposure conditioning, and order
 randomization) therefore keeps \lcs{} and $(\mem,\kappa,\rho)$ as
 \emph{diagnostics} and ties C1--C3 (Table~\ref{tab:clear}) to measured failures: C1 reports $(c,r)$, C2
-scores clean $r^*$ where lookup is zero (placing Qwen2.5-R2 first on CWQ with
+scores clean $r^*$ where lookup is zero (placing Qwen2.5-7B-R2 first on CWQ with
 $r^*=0.368$, CI $[1,1]$), and C3 averages orders to damp position bias.
 
 The estimands ($A{=}$Hits@1, $B{=}$LC-Score, $R{=}r$ in the validation plan's
@@ -748,7 +744,7 @@ Appendix~J) shows the same pattern. Under the stored order, Hits@1 is 0.446
 (top-10 picks 76\%, first-position 41\%) and judge LLM-DID is 16.4pt [11.4, 21.3].
 Two shuffled orders cut Hits@1 to 0.337/0.318 and DID to 9.8/10.8pt (CIs exclude 0;
 position share at most 37\%). Judge $r^*$ ($0.597$) still beats single-choice
-Qwen2.5-R2 ($0.565$) and keeps $\tau_R=1.000$. LLM judges inherit position and
+Qwen2.5-7B-R2 ($0.565$) and keeps $\tau_{r}=1.000$. LLM judges inherit position and
 familiarity priors; C3 mitigates rather than removes them.
 
 \begin{table}[t]
@@ -817,12 +813,8 @@ are of similar order to channel-two familiarity gaps ($14$--$19$pt WebQSP,
 $3.9$--$10.0$pt CWQ) and smaller than channel-one overlap advantages. We do
 \emph{not} claim ProgRAG's gains come from leakage: we cite them only as scale context, not as a decomposition of ProgRAG's scores.
 
-Headline scores reported without coverage and leakage metadata can mislead both
-absolute comparisons and relative system order. Selection-channel gains are
-orthogonal to the memorization channel we measure: a re-ranker on the same pool
-can improve \lcs{} on a contaminated benchmark. Contamination diagnostics and
-selection quality should therefore be reported separately, alongside a
-clean-question check.
+Scores reported without coverage and leakage metadata can mislead absolute and relative comparisons; Selection-channel gains are
+orthogonal to memorization, so contamination diagnostics and clean-question checks should be reported alongside scores.
 
 \section{Limitations}
 \label{sec:limits}
@@ -841,7 +833,7 @@ CWQ's 0.19B checkpoint file identity is unrecoverable from local metadata (famil
 directions agree, but magnitudes are less portable.
 
 \paragraph{Pools, channel definitions, and power.} Each metric vector belongs to
-one retriever pool (rule in \S\ref{sec:theory}). CWQ's 0.19B native pool differs from LLM R1 on 3{,}214/3{,}520 questions (R1) and 812/3{,}520 (R2), but cross-budget gain $+0.533$ still beats full-panel $+0.323$. Channel two is prior familiarity: popularity is bounded at $\lesssim$13\% and position at 33--65\%, while world knowledge vs.\ pretraining text is not separated (separating them is future work). MetaQA's clean $n=407$ excludes it from the familiarity claim. \lcs{} cannot fix coverage or shared pools (Eq.~\eqref{eq:refdecomp}). Small test/clean sizes (1{,}627/3{,}520/14{,}274 vs.\ 1{,}628/3{,}531; MetaQA 4--7pt gap resolution), C3 tested on LLM lists only (pipeline shuffling future work), and tiny pools (median 3) are flagged on the card.
+one retriever pool (rule in \S\ref{sec:theory}). CWQ's 0.19B native pool differs from LLM R1 on 3{,}214/3{,}520 questions (R1) and 812/3{,}520 (R2), but cross-budget gain $+0.533$ still beats full-panel $+0.323$. Channel two is prior familiarity: popularity is bounded at $\lesssim$13\% and position at 33--65\%, while world knowledge vs.\ pretraining text is not separated (separating them is future work). MetaQA's clean $n=407$ excludes it from the familiarity claim. \lcs{} cannot fix coverage or shared pools (Eq.~\eqref{eq:refdecomp}). Small clean subsets (MetaQA $n{=}407$, with 4--7pt rank-gap resolution), C3 tested on LLM lists only (pipeline shuffling is future work), and tiny pools (median 3) are flagged on the card.
 
 \section{Conclusion}
 \label{sec:conclusion}
@@ -861,7 +853,6 @@ inexpensive items alongside its scores: coverage $c$, leakage statistics
 scores compare different ceilings as if they measured one ability (GNN-RAG's 5.10pt
 rule gap; ProgRAG's missing dumps).
 
-\enlargethispage{4\baselineskip}
 \section*{Generative AI Disclosure}
 Kimi K3.2 Flash was used for language and format proofreading and translation
 polishing; DeepSeek V4.1 Flash was used to assist with code generation. All

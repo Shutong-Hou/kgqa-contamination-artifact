@@ -11,12 +11,12 @@
 
 ## 2. Ground truth：无泄漏 disjoint split（clean split）
 
-- **换轨（2026-12-05 the lead author指示）**：E4 只在 **WebQSP（clean n=588）与 CWQ（clean n=1391）**
+- **换轨（2026-12-05 主控指示）**：E4 只在 **WebQSP（clean n=588）与 CWQ（clean n=1391）**
   上做；构造 = 从标准 test 保留 G(q) ∩ E_train = ∅ 的题（E_train = train gold 实体，RoG split）。
 - **MetaQA 退出 E4**：clean 残余 52/2000（抽样口径）过小；MetaQA 改为正文统计
   （"七年基准、答案实体级干净残余 <2%"），其泄漏证据由 in-domain DID（27.0pt, z=5.35）
   与 Mem/random 双基线承担。若 E2 全量候选后全量 clean 残余 ≥300，可恢复 MetaQA 进 E4
-  （需the lead author书面同意，否则保持退出）。
+  （需主控书面同意，否则保持退出）。
 - 核验（必须落盘）：clean test 的 gold 与 E_train 交集 = 0（已由 audit mem dump 的
   gold_in_train 字段逐题核验：WebQSP 588、CWQ 1391）。
 - 真实指标：r* = clean split 上的覆盖条件命中精度；Hits@1* 为次要指标。
